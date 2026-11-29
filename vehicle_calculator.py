@@ -1,0 +1,386 @@
+#!/usr/bin/env python3
+"""
+Punjab Excise, Taxation & Narcotics Control (ET&NC) + FBR Motor Vehicle Calculator
+Covers:
+  1. New Vehicle Registration (Provincial Reg Fee, Token/LTT, Sec 231B(1), Sec 234, CVT, Smart Card, Late Reg)
+  2. Ownership Transfer (Provincial Transfer Fee, Fee Transfer LTT, Sec 231B(2)/(2A), Rule 47(3) Late Transfer, Biometrics)
+Verified against FY 2024-25 through FY 2026-27 Punjab & Federal Finance Acts.
+"""
+
+import datetime
+import math
+
+SMART_CARD_FEE = 1300
+EPAY_PLATFORM_FEE = 15
+TO_FORM_FEE = 300
+POSTAL_DELIVERY_FEE = 48
+DASTAK_DOORSTEP_FEE = 950
+ESAHULAT_BIOMETRIC_BOTH = 300  # Rs. 150 x 2 (Seller + Buyer)
+PROF_TAX_ANNUAL = 200
+
+SEC_231B1_RATES = [
+    (850, 0.005),
+    (1000, 0.010),
+    (1300, 0.015),
+    (1600, 0.020),
+    (1800, 0.030),
+    (2000, 0.050),
+    (2500, 0.070),
+    (3000, 0.090),
+    (float("inf"), 0.120),
+]
+
+SEC_231B2_BASE = [
+    (850, 0),
+    (1000, 5000),
+    (1300, 7500),
+    (1600, 12500),
+    (1800, 18750),
+    (2000, 25000),
+    (2500, 37500),
+    (3000, 50000),
+    (float("inf"), 62500),
+]
+
+SEC_234_PRIVATE_CARS = [
+    (1000, 800, 10000),
+    (1199, 1500, 18000),
+    (1299, 1750, 20000),
+    (1499, 2500, 30000),
+    (1599, 3750, 45000),
+    (1999, 4500, 60000),
+    (float("inf"), 10000, 120000),
+]
+
+
+def _lookup_slab(val, slabs):
+    for upper, *rest in slabs:
+        if val <= upper:
+            return rest[0] if len(rest) == 1 else tuple(rest)
+    return slabs[-1][1:]
+
+
+def get_hpa_fee(vehicle_type, cc):
+    if vehicle_type in ("motorcycle", "ev_bike"):
+        return 150
+    if cc <= 1000 and vehicle_type not in ("htv_ltv", "commercial", "tractor_com"):
+        return 1200
+    if cc <= 1800 or vehicle_type in ("htv_ltv", "commercial", "tractor_com"):
+        return 9075
+    return 18150  # Note: static Excise web table shows 1,850 anomaly for >1800cc
+
+
+def get_sec_234_car(cc, is_filer, lump_sum=False):
+    annual, ls = _lookup_slab(cc, SEC_234_PRIVATE_CARS)
+    base = ls if lump_sum else annual
+    return base if is_filer else base * 2
+
+
+def get_provincial_reg_fee(vehicle_type, cc, value, ev_kw=100):
+    if vehicle_type == "machinery":
+        return 300
+
+    if vehicle_type in ("motorcycle", "ev_bike"):
+        if cc <= 70:
+            base = 1000
+        elif cc <= 100:
+            base = 1500
+        elif cc <= 125:
+            base = 2000
+        elif cc <= 150:
+            base = 2500
+        else:
+            base = round(value * 0.02)
+        return round(base * 0.05) if vehicle_type == "ev_bike" else base
+
+    if vehicle_type in ("rickshaw", "tractor_agri", "tractor_com", "commercial"):
+        return round(value * 0.01)
+
+    eff_cc = round(ev_kw * 18.77) if vehicle_type == "ev_car" else cc
+    if eff_cc <= 1000:
+        pct = 0.01
+    elif eff_cc <= 2000:
+        pct = 0.02
+    else:
+        pct = 0.04
+
+    base = round(value * pct)
+    return round(base * 0.05) if vehicle_type == "ev_car" else base
+
+
+def get_initial_token_and_234(vehicle_type, cc, value, is_filer, ev_kw=100, laden_weight_kg=3000, lump_sum_1000=False):
+    if vehicle_type == "motorcycle":
+        return {"prov_token": 1500, "sec_234": 0, "prof_tax": 0, "note": "Lifetime Token Tax"}
+    if vehicle_type == "ev_bike":
+        return {"prov_token": round(1500 * 0.01), "sec_234": 0, "prof_tax": 0, "note": "99% EV Exempt (Pay 1%)"}
+    if vehicle_type == "tractor_agri":
+        return {"prov_token": 0, "sec_234": 0, "prof_tax": 0, "note": "Agricultural Tractor Exempt"}
+    if vehicle_type == "tractor_com":
+        return {"prov_token": 2600, "sec_234": 7200 if is_filer else 14400, "prof_tax": PROF_TAX_ANNUAL, "note": "Commercial Tractor Annual"}
+    if vehicle_type == "rickshaw":
+        return {"prov_token": 300, "sec_234": 0, "prof_tax": 0, "note": "Rickshaw Annual MVT Baseline"}
+    if vehicle_type == "machinery":
+        return {"prov_token": 0, "sec_234": 0, "prof_tax": 0, "note": "Specialized Machinery"}
+    if vehicle_type == "commercial":
+        if laden_weight_kg <= 4060:
+            mvt = 1000
+        elif laden_weight_kg <= 8120:
+            mvt = 6600
+        elif laden_weight_kg <= 12000:
+            mvt = 12000
+        elif laden_weight_kg <= 16000:
+            mvt = 18000
+        else:
+            mvt = 24000
+        sec234 = round(laden_weight_kg * (2.5 if is_filer else 5.0))
+        return {"prov_token": mvt, "sec_234": sec234, "prof_tax": PROF_TAX_ANNUAL, "note": f"Goods Carrier ({laden_weight_kg:,} kg)"}
+
+    eff_cc = round(ev_kw * 18.77) if vehicle_type == "ev_car" else cc
+    is_ev = vehicle_type == "ev_car"
+
+    if eff_cc <= 1000:
+        mvt = round(20000 * 0.01) if is_ev else 20000
+        sec234 = 0 if is_ev else get_sec_234_car(eff_cc, is_filer, lump_sum=lump_sum_1000)
+        return {"prov_token": mvt, "sec_234": sec234, "prof_tax": 0, "note": "Lifetime Token Tax (<=1000cc)" if not is_ev else "EV 99% Token Exemption"}
+
+    if eff_cc <= 2000:
+        if eff_cc <= 1300:
+            floor = 1800
+        elif eff_cc <= 1500:
+            floor = 6000
+        else:
+            floor = 9000
+        std_mvt = max(round(value * 0.003), floor)
+    else:
+        floor = 12000 if eff_cc <= 2500 else 15000
+        std_mvt = max(round(value * 0.004), floor)
+
+    mvt = round(std_mvt * 0.01) if is_ev else std_mvt
+    sec234 = 0 if is_ev else get_sec_234_car(eff_cc, is_filer, lump_sum=False)
+    return {
+        "prov_token": mvt,
+        "sec_234": sec234,
+        "prof_tax": 0 if is_ev else PROF_TAX_ANNUAL,
+        "note": "EV 99% Token Exemption" if is_ev else "FY 2026-27 Annual Token + Sec 234 + Prof. Tax"
+    }
+
+
+def get_late_new_reg_penalty(vehicle_type, reg_fee, delay_days):
+    if delay_days <= 0:
+        return 0
+    if vehicle_type in ("motorcycle", "ev_bike", "rickshaw"):
+        return 500 if delay_days > 30 else 0
+    if vehicle_type == "tractor_agri":
+        if delay_days <= 180:
+            return 0
+        if delay_days <= 240:
+            return round(reg_fee * 1.25)
+        if delay_days <= 360:
+            return round(reg_fee * 1.50)
+        return round(reg_fee * 2.00)
+    # Cars, SUVs, EV cars, commercial, tractors com
+    if delay_days <= 60:
+        return 0
+    if delay_days <= 180:
+        return 2000
+    return 5000
+
+
+def calculate_new_registration(
+    vehicle_type="car",
+    cc=1300,
+    value=4500000,
+    is_filer=True,
+    delay_days=0,
+    ev_kw=100,
+    ev_kwh=55,
+    laden_weight_kg=3000,
+    wht_231b_paid=False,
+    cvt_paid=False,
+    include_token=True,
+    lump_sum_1000=False,
+    is_leased=False,
+    include_postal=False,
+    include_dvrs=False,
+    include_dastak=False,
+    include_platform=True,
+):
+    prov_reg = get_provincial_reg_fee(vehicle_type, cc, value, ev_kw=ev_kw)
+    late_penalty = get_late_new_reg_penalty(vehicle_type, prov_reg, delay_days)
+
+    # FBR Sec 231B(1)
+    if wht_231b_paid or vehicle_type in ("motorcycle", "ev_bike", "rickshaw", "tractor_agri", "tractor_com", "commercial", "machinery"):
+        sec_231b = 0
+    elif vehicle_type == "ev_car":
+        if value < 5000000:
+            sec_231b = 0
+        else:
+            sec_231b = round(value * (0.03 if is_filer else 0.09))
+    else:
+        rate = _lookup_slab(cc, SEC_231B1_RATES)
+        if not is_filer:
+            rate *= 3
+        sec_231b = round(value * rate)
+
+    # Federal CVT (1% if >1300cc ICE/Hybrid or EV >50 kWh)
+    if cvt_paid:
+        cvt = 0
+    elif vehicle_type == "car" and cc > 1300:
+        cvt = round(value * 0.01)
+    elif vehicle_type == "ev_car" and ev_kwh > 50:
+        cvt = round(value * 0.01)
+    else:
+        cvt = 0
+
+    tok = get_initial_token_and_234(
+        vehicle_type, cc, value, is_filer,
+        ev_kw=ev_kw, laden_weight_kg=laden_weight_kg, lump_sum_1000=lump_sum_1000
+    ) if include_token else {"prov_token": 0, "sec_234": 0, "prof_tax": 0, "note": "Excluded"}
+
+    hpa = get_hpa_fee(vehicle_type, cc) if is_leased else 0
+    postal = POSTAL_DELIVERY_FEE if include_postal else 0
+    dvrs = (500 if vehicle_type in ("motorcycle", "ev_bike", "rickshaw") else 2000) if include_dvrs else 0
+    dastak = DASTAK_DOORSTEP_FEE if include_dastak else 0
+    plat = EPAY_PLATFORM_FEE if include_platform else 0
+
+    total = (
+        prov_reg + SMART_CARD_FEE + tok["prov_token"] + tok["sec_234"] + tok["prof_tax"]
+        + sec_231b + cvt + late_penalty + hpa + postal + dvrs + dastak + plat
+    )
+
+    return {
+        "service": "New Vehicle Registration",
+        "vehicle_type": vehicle_type,
+        "cc": cc,
+        "value": value,
+        "is_filer": is_filer,
+        "provincial_reg_fee": prov_reg,
+        "smart_card_fee": SMART_CARD_FEE,
+        "number_plate_gov_fee": 0,
+        "provincial_token_fee": tok["prov_token"],
+        "sec_234_fee": tok["sec_234"],
+        "prof_tax": tok["prof_tax"],
+        "sec_231b_fee": sec_231b,
+        "cvt_fee": cvt,
+        "late_penalty": late_penalty,
+        "hpa_fee": hpa,
+        "postal_fee": postal,
+        "dvrs_fee": dvrs,
+        "dastak_fee": dastak,
+        "platform_fee": plat,
+        "sec_114c_warning": (not is_filer) and (value > 7000000),
+        "total_fee": total,
+    }
+
+
+def calculate_vehicle_transfer(
+    vehicle_type="car",
+    cc=1300,
+    is_filer=True,
+    vehicle_age_years=2,
+    delay_days=0,
+    ev_kw=100,
+    ev_value=6000000,
+    include_to_form=True,
+    biometric_mode="pak_id",  # 'pak_id' (0) or 'esahulat' (300)
+    is_pre_reg_resale=False,
+    is_leased=False,
+    include_postal=False,
+    include_dastak=False,
+    include_platform=True,
+):
+    eff_cc = round(ev_kw * 18.77) if vehicle_type == "ev_car" else cc
+
+    # 1. Provincial Transfer Fee
+    if vehicle_type in ("motorcycle", "ev_bike"):
+        prov_transfer = 910
+    elif vehicle_type in ("htv_ltv", "commercial", "tractor_agri", "tractor_com"):
+        prov_transfer = 9075
+    elif vehicle_type == "rickshaw" or eff_cc <= 1000:
+        prov_transfer = 4540
+    elif eff_cc <= 1800:
+        prov_transfer = 9075
+    else:
+        prov_transfer = 18150
+
+    # 2. Lifetime Token Tax Re-Application (within 10 years for bikes and <=1000cc cars)
+    ltt_transfer = 0
+    if vehicle_age_years < 10:
+        factor_10 = max(0.0, 1.0 - 0.10 * vehicle_age_years)
+        if vehicle_type == "motorcycle":
+            ltt_transfer = round(1500 * factor_10)
+        elif vehicle_type == "car" and eff_cc <= 1000:
+            ltt_transfer = round(20000 * factor_10)
+
+    # 3. Federal Sec 231B(2) Used Transfer WHT (tapers 10%/yr, PKR 0 after 5 years)
+    if vehicle_type in ("motorcycle", "ev_bike", "rickshaw", "htv_ltv", "commercial", "tractor_agri", "tractor_com"):
+        sec_231b = 0
+    elif is_pre_reg_resale:
+        if eff_cc <= 1000:
+            base_pre = 100000
+        elif eff_cc <= 2000:
+            base_pre = 200000
+        else:
+            base_pre = 400000
+        sec_231b = base_pre if is_filer else base_pre * 3
+    elif vehicle_age_years >= 5:
+        sec_231b = 0
+    else:
+        if vehicle_type == "ev_car":
+            base_wht = 20000 if ev_value >= 5000000 else 0
+        else:
+            base_wht = _lookup_slab(cc, SEC_231B2_BASE)
+        if not is_filer:
+            base_wht *= 3
+        taper = max(0.0, 1.0 - 0.10 * vehicle_age_years)
+        sec_231b = round(base_wht * taper)
+
+    # 4. Rule 47(3) Late Ownership Transfer Penalty (>30 days)
+    if delay_days <= 30:
+        late_penalty = 0
+    elif vehicle_type == "motorcycle":
+        if delay_days <= 60:
+            late_penalty = 1000
+        elif delay_days <= 90:
+            late_penalty = 2000
+        else:
+            late_penalty = 4000
+    else:
+        if delay_days <= 60:
+            late_penalty = 10000
+        elif delay_days <= 90:
+            late_penalty = 20000
+        else:
+            late_penalty = 30000
+
+    to_form = TO_FORM_FEE if include_to_form else 0
+    biometric = ESAHULAT_BIOMETRIC_BOTH if biometric_mode == "esahulat" else 0
+    hpa = get_hpa_fee(vehicle_type, eff_cc) if is_leased else 0
+    postal = POSTAL_DELIVERY_FEE if include_postal else 0
+    dastak = DASTAK_DOORSTEP_FEE if include_dastak else 0
+    plat = EPAY_PLATFORM_FEE if include_platform else 0
+
+    total = (
+        prov_transfer + SMART_CARD_FEE + to_form + ltt_transfer + sec_231b
+        + late_penalty + biometric + hpa + postal + dastak + plat
+    )
+
+    return {
+        "service": "Vehicle Ownership Transfer",
+        "vehicle_type": vehicle_type,
+        "cc": cc,
+        "is_filer": is_filer,
+        "vehicle_age_years": vehicle_age_years,
+        "provincial_transfer_fee": prov_transfer,
+        "smart_card_fee": SMART_CARD_FEE,
+        "to_form_fee": to_form,
+        "ltt_transfer_fee": ltt_transfer,
+        "sec_231b_fee": sec_231b,
+        "late_penalty": late_penalty,
+        "biometric_fee": biometric,
+        "hpa_fee": hpa,
+        "postal_fee": postal,
+        "dastak_fee": dastak,
+        "platform_fee": plat,
+        "total_fee": total,
+    }

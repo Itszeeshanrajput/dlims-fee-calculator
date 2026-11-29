@@ -52,7 +52,7 @@
       background: #131c2e;
       border-color: #283548;
     }
-    [data-theme="dark"] select, [data-theme="dark"] input[type="date"] {
+    [data-theme="dark"] select, [data-theme="dark"] input[type="date"], [data-theme="dark"] input[type="number"] {
       background: #1e293b;
       border-color: #334155;
       color: #f8fafc;
@@ -179,7 +179,7 @@
       color: #334155;
     }
 
-    select, input[type="date"] {
+    select, input[type="date"], input[type="number"] {
       width: 100%;
       padding: 0.65rem 0.75rem;
       font-size: 0.9rem;
@@ -190,10 +190,72 @@
       outline: none;
     }
 
-    select:focus, input[type="date"]:focus {
+    select:focus, input[type="date"]:focus, input[type="number"]:focus {
       border-color: #059669;
       background: #ffffff;
       box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15);
+    }
+
+    /* TOP SERVICE MODE TABS */
+    .mode-tabs {
+      display: flex;
+      background: #f1f5f9;
+      border-bottom: 1.5px solid #e2e8f0;
+      padding: 0.45rem 0.75rem;
+      gap: 0.4rem;
+    }
+    [data-theme="dark"] .mode-tabs {
+      background: #0f172a;
+      border-bottom-color: #283548;
+    }
+    .mode-tab {
+      flex: 1;
+      padding: 0.55rem 0.5rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: transparent;
+      color: #475569;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mode-tab:hover {
+      background: rgba(5, 150, 105, 0.08);
+      color: #059669;
+    }
+    .mode-tab.active {
+      background: #059669;
+      color: #ffffff;
+      box-shadow: 0 2px 4px rgba(5, 150, 105, 0.25);
+    }
+    [data-theme="dark"] .mode-tab {
+      color: #94a3b8;
+    }
+    [data-theme="dark"] .mode-tab.active {
+      color: #ffffff;
+    }
+    @media (max-width: 500px) {
+      .mode-tabs {
+        flex-direction: column;
+      }
+    }
+
+    .tab-panel {
+      display: none !important;
+    }
+    .tab-panel.active {
+      display: flex !important;
+    }
+
+    .helper-note {
+      font-size: 0.73rem;
+      color: #64748b;
+      line-height: 1.35;
+      margin-top: 0.15rem;
+    }
+    [data-theme="dark"] .helper-note {
+      color: #94a3b8;
     }
 
     /* SHORTCUT CHIPS FOR DATES */
@@ -876,8 +938,11 @@
         box-shadow: none;
         max-width: 100%;
       }
-      .header-actions, .date-shortcuts-bar, .actions-grid, .footer, .btn-secondary,
+      .header-actions, .mode-tabs, .date-shortcuts-bar, .actions-grid, .footer, .btn-secondary,
       .quick-category-pills, .custom-combo-panel, .years-pill-group, .all-years-actions, .toast-notice {
+        display: none !important;
+      }
+      .tab-panel:not(.active) {
         display: none !important;
       }
       .result-box {
@@ -895,8 +960,8 @@
     <!-- HEADER -->
     <div class="header">
       <div class="header-titles">
-        <h1 id="ui-title">Punjab Driving License Renewal Calculator</h1>
-        <p id="ui-subtitle">Official DLIMS & Dastak Platform Fee Schedule</p>
+        <h1 id="ui-title">Punjab License &amp; Vehicle Fee Calculator</h1>
+        <p id="ui-subtitle">Official DLIMS, Punjab Excise &amp; FBR Fee Schedule</p>
       </div>
       <div class="header-actions">
         <button class="btn-top" onclick="resetDefaults()" title="Reset to default">🔄 Reset</button>
@@ -905,8 +970,15 @@
       </div>
     </div>
 
-    <!-- FORM BODY -->
-    <div class="form-body">
+    <!-- SERVICE MODE TABS -->
+    <div class="mode-tabs" id="mode-tabs">
+      <button type="button" class="mode-tab active" onclick="switchMode('license')" id="tab-license">🪪 License Renewal</button>
+      <button type="button" class="mode-tab" onclick="switchMode('veh_reg')" id="tab-veh-reg">🚗 New Vehicle Reg</button>
+      <button type="button" class="mode-tab" onclick="switchMode('veh_transfer')" id="tab-veh-transfer">🔄 Vehicle Transfer</button>
+    </div>
+
+    <!-- TAB 1: DRIVING LICENSE RENEWAL -->
+    <div class="form-body tab-panel active" id="panel-license">
 
       <!-- 1. DATES: ISSUE & EXPIRY -->
       <div class="form-row">
@@ -1162,11 +1234,453 @@
       </div>
 
     </div>
+
+    <!-- TAB 2: NEW VEHICLE REGISTRATION (PUNJAB EXCISE + FBR) -->
+    <div class="form-body tab-panel" id="panel-veh-reg">
+
+      <!-- 1. VEHICLE TYPE -->
+      <div class="form-group">
+        <label for="reg-type" id="lbl-reg-type">1. Vehicle Category (گاڑی کی قسم)</label>
+        <select id="reg-type" onchange="onRegTypeChange()">
+          <option value="car" selected>🚗 Private Motor Car / Jeep / SUV / Hybrid</option>
+          <option value="motorcycle">🏍️ Motorcycle / Scooter</option>
+          <option value="ev_car">⚡ Pure Electric Car / SUV (BEV — 95% Reg Exempt)</option>
+          <option value="ev_bike">🛵 Pure Electric Bike / Scooter (BEV — 95% Reg Exempt)</option>
+          <option value="commercial">🚛 Commercial LTV / HTV / Bus / Truck / Pickup</option>
+          <option value="rickshaw">🛺 Auto-Rickshaw / Qingqi</option>
+          <option value="tractor_agri">🌾 Agricultural Tractor</option>
+          <option value="tractor_com">🚜 Commercial Tractor</option>
+          <option value="machinery">🏗️ Specialized Industrial / Agri Machinery (Rs. 300 Flat)</option>
+        </select>
+        <div class="quick-category-pills" id="reg-cat-pills">
+          <span class="cat-pill active" onclick="setRegTypePill('car')" data-regcat="car">🚗 Car/Jeep</span>
+          <span class="cat-pill" onclick="setRegTypePill('motorcycle')" data-regcat="motorcycle">🏍️ Bike</span>
+          <span class="cat-pill" onclick="setRegTypePill('ev_car')" data-regcat="ev_car">⚡ EV Car</span>
+          <span class="cat-pill" onclick="setRegTypePill('ev_bike')" data-regcat="ev_bike">🛵 EV Bike</span>
+          <span class="cat-pill" onclick="setRegTypePill('commercial')" data-regcat="commercial">🚛 Commercial</span>
+          <span class="cat-pill" onclick="setRegTypePill('rickshaw')" data-regcat="rickshaw">🛺 Rickshaw</span>
+          <span class="cat-pill" onclick="setRegTypePill('tractor_agri')" data-regcat="tractor_agri">🌾 Tractor Agri</span>
+        </div>
+      </div>
+
+      <!-- 2. ENGINE CC / EV SPECS & VEHICLE VALUE -->
+      <div class="form-row">
+        <div class="form-group" id="reg-cc-group">
+          <label for="reg-cc" id="lbl-reg-cc">2. Engine Capacity (CC)</label>
+          <input type="number" id="reg-cc" value="1300" min="50" max="10000" oninput="calculateVehicleReg()">
+          <div class="date-shortcuts-bar" id="reg-cc-pills">
+            <span class="date-chip" onclick="setRegCC(70)">70cc</span>
+            <span class="date-chip" onclick="setRegCC(125)">125cc</span>
+            <span class="date-chip" onclick="setRegCC(660)">660cc</span>
+            <span class="date-chip" onclick="setRegCC(1000)">1000cc</span>
+            <span class="date-chip" onclick="setRegCC(1300)">1300cc</span>
+            <span class="date-chip" onclick="setRegCC(1500)">1500cc</span>
+            <span class="date-chip" onclick="setRegCC(1800)">1800cc</span>
+            <span class="date-chip" onclick="setRegCC(2000)">2000cc</span>
+            <span class="date-chip" onclick="setRegCC(2800)">2800cc</span>
+          </div>
+        </div>
+
+        <div class="form-group" id="reg-ev-group" style="display:none;">
+          <label for="reg-ev-kw">2. EV Motor Power (kW)</label>
+          <input type="number" id="reg-ev-kw" value="100" min="1" max="1000" oninput="calculateVehicleReg()">
+          <label class="checkbox-label" style="margin-top:0.3rem; font-size:0.76rem;">
+            <input type="checkbox" id="reg-ev-kwh50" checked onchange="calculateVehicleReg()">
+            <span>Battery &gt; 50 kWh (1% Federal CVT applies)</span>
+          </label>
+        </div>
+
+        <div class="form-group" id="reg-weight-group" style="display:none;">
+          <label for="reg-weight">2. Registered Laden Weight (kg)</label>
+          <input type="number" id="reg-weight" value="3000" min="500" max="60000" oninput="calculateVehicleReg()">
+          <div class="helper-note">Used for FY 2026–27 Commercial Token (Rs. 1,000–24,000) &amp; Sec 234 (Rs. 2.50/kg).</div>
+        </div>
+
+        <div class="form-group" id="reg-value-group">
+          <label for="reg-value" id="lbl-reg-value">3. Invoice / Import Value (PKR)</label>
+          <input type="number" id="reg-value" value="4500000" min="0" step="10000" oninput="calculateVehicleReg()">
+          <div class="date-shortcuts-bar">
+            <span class="date-chip" onclick="setRegValue(160000)">1.6 Lac (Bike)</span>
+            <span class="date-chip" onclick="setRegValue(2500000)">25 Lac</span>
+            <span class="date-chip" onclick="setRegValue(4500000)">45 Lac</span>
+            <span class="date-chip" onclick="setRegValue(6500000)">65 Lac</span>
+            <span class="date-chip" onclick="setRegValue(10000000)">1 Crore</span>
+          </div>
+          <div class="helper-note" id="lbl-reg-val-note">Local: Factory Invoice incl. GST/FED | Imported: Customs GD Value incl. duties &amp; taxes.</div>
+        </div>
+      </div>
+
+      <!-- 3. FILER STATUS & INVOICE DATE -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="reg-filer" id="lbl-reg-filer">4. FBR Tax Status (ATL Check)</label>
+          <select id="reg-filer" onchange="calculateVehicleReg()">
+            <option value="filer" selected>✓ Active Filer (On FBR ATL — 1x Rate)</option>
+            <option value="non_filer">✕ Non-Filer / Late-Filer Off-ATL (3x Sec 231B, 2x Sec 234)</option>
+          </select>
+          <div class="helper-note">Finance Act 2026 abolished the "Late-Filer" tier; off-ATL pays Non-Filer rates.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="reg-invoice-date" id="lbl-reg-date">5. Invoice / Import Date (Late Penalty)</label>
+          <input type="date" id="reg-invoice-date" onchange="calculateVehicleReg()">
+          <div class="date-shortcuts-bar">
+            <span class="date-chip" onclick="setRegDelayDays(0)">On Time (0d)</span>
+            <span class="date-chip" onclick="setRegDelayDays(45)">45d Delayed</span>
+            <span class="date-chip" onclick="setRegDelayDays(90)">90d Delayed</span>
+            <span class="date-chip" onclick="setRegDelayDays(200)">&gt;180d Delayed</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- STATUS & ADVISORIES -->
+      <div id="reg-status-box" class="status-msg status-valid">
+        <span id="reg-status-icon">✓</span>
+        <span id="reg-status-text">On-time registration (No late penalty applies).</span>
+      </div>
+
+      <div id="reg-alert-114c" class="alert-box alert-retest" style="display:none;">
+        <span>🚨</span>
+        <div>
+          <strong>Section 114C Statutory Restriction (&gt; PKR 7,000,000):</strong>
+          Under Income Tax Ordinance Section 114C, ineligible persons / Non-Filers face statutory restrictions on purchasing or registering vehicles above PKR 7,000,000 (subject to Federal enforcement notification).
+        </div>
+      </div>
+
+      <!-- 4. TAX & SERVICE TOGGLES -->
+      <div class="checkbox-group">
+        <label class="checkbox-label">
+          <input type="checkbox" id="reg-chk-wht-paid" onchange="calculateVehicleReg()">
+          <div>
+            <strong>Sec 231B Advance Tax Already Paid to Dealer/Customs (u/s 231B(4))</strong>
+            <div style="font-size:0.74rem; color:#64748b;">Check this if your OEM invoice or Customs GD already includes Sec 231B WHT (avoids double charge at Excise).</div>
+          </div>
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="reg-chk-cvt-paid" onchange="calculateVehicleReg()">
+          <div>
+            <strong>1% Federal CVT Already Paid at Import / OEM (&gt;1300cc / &gt;50kWh)</strong>
+            <div style="font-size:0.74rem; color:#64748b;">Check if Capital Value Tax was already collected on GD or factory invoice.</div>
+          </div>
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="reg-chk-token" checked onchange="calculateVehicleReg()">
+          <div>
+            <strong>Include Initial Token Tax / Lifetime Token + Sec 234 + Prof. Tax (Rs. 200)</strong>
+            <div style="font-size:0.74rem; color:#64748b;">Includes FY 2026–27 Punjab Token Tax (0.3% / 0.4% or Rs. 20k/1.5k LTT).</div>
+          </div>
+        </label>
+        <label class="checkbox-label" id="reg-lump-row" style="display:none;">
+          <input type="checkbox" id="reg-chk-lump1000" onchange="calculateVehicleReg()">
+          <div>
+            <strong>Pay Sec 234 Lifetime Lump-Sum Instead of Annual (Cars &le;1000cc: Rs. 10k / 20k)</strong>
+          </div>
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="reg-chk-leased" onchange="calculateVehicleReg()">
+          <div>
+            <strong>Bank Financed / Leased (HPA Endorsement Fee)</strong>
+          </div>
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="reg-chk-postal" onchange="calculateVehicleReg()">
+          <div>
+            <strong>Pakistan Post Smart Card Dispatch (+Rs. 48)</strong>
+          </div>
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="reg-chk-dvrs" onchange="calculateVehicleReg()">
+          <div>
+            <strong>Authorized Dealer DVRS Service Cap (Rs. 500 Bike / Rs. 2,000 Car)</strong>
+          </div>
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="reg-chk-dastak" onchange="calculateVehicleReg()">
+          <div>
+            <strong>Maryam Ki Dastak Doorstep Service (+Rs. 950)</strong>
+          </div>
+        </label>
+      </div>
+
+      <!-- 5. REGISTRATION BREAKDOWN -->
+      <div class="result-box">
+        <div class="result-title" id="lbl-reg-res-title">New Registration PSID Breakdown &amp; Total</div>
+        <div class="breakdown-row">
+          <span id="reg-txt-prov">Provincial Registration Fee:</span>
+          <strong id="reg-val-prov">Rs. 90,000</strong>
+        </div>
+        <div class="breakdown-row">
+          <span>Data-Embedded Smart Card:</span>
+          <strong id="reg-val-card">Rs. 1,300</strong>
+        </div>
+        <div class="breakdown-row">
+          <span>Gov. Number Plate Fee:</span>
+          <strong id="reg-val-plate">Rs. 0 (Buy Private Plate)</strong>
+        </div>
+        <div class="breakdown-row" id="reg-row-token">
+          <span id="reg-txt-token">Initial Provincial Token / LTT:</span>
+          <strong id="reg-val-token">Rs. 13,500</strong>
+        </div>
+        <div class="breakdown-row" id="reg-row-234">
+          <span>FBR Sec 234 Advance Tax:</span>
+          <strong id="reg-val-234">Rs. 2,500</strong>
+        </div>
+        <div class="breakdown-row" id="reg-row-prof">
+          <span>Punjab Professional Tax:</span>
+          <strong>Rs. 200</strong>
+        </div>
+        <div class="breakdown-row" id="reg-row-231b">
+          <span>FBR Sec 231B(1) Advance Tax:</span>
+          <strong id="reg-val-231b">Rs. 67,500</strong>
+        </div>
+        <div class="breakdown-row" id="reg-row-cvt">
+          <span>Federal CVT (1%):</span>
+          <strong id="reg-val-cvt">Rs. 0</strong>
+        </div>
+        <div class="breakdown-row" id="reg-row-late" style="display:none; color:#b91c1c;">
+          <span>Late Registration Penalty:</span>
+          <strong id="reg-val-late">Rs. 0</strong>
+        </div>
+        <div class="breakdown-row" id="reg-row-hpa" style="display:none;">
+          <span>HPA Lease Endorsement:</span>
+          <strong id="reg-val-hpa">Rs. 0</strong>
+        </div>
+        <div class="breakdown-row" id="reg-row-extras" style="display:none;">
+          <span>Optional Add-ons (Post/DVRS/Dastak):</span>
+          <strong id="reg-val-extras">Rs. 0</strong>
+        </div>
+        <div class="breakdown-row">
+          <span>ePay Punjab Platform Fee:</span>
+          <strong>Rs. 15</strong>
+        </div>
+        <div class="breakdown-row total-row">
+          <span id="reg-txt-total">Total Registration Payable:</span>
+          <span class="val" id="reg-val-total">Rs. 175,015 PKR</span>
+        </div>
+      </div>
+
+      <!-- ACTION BUTTONS -->
+      <div class="actions-grid">
+        <button class="btn-whatsapp" onclick="shareVehicleRegWhatsApp()">
+          <span>📲</span> WhatsApp Reg Quote
+        </button>
+        <button class="btn-primary" onclick="copyVehicleRegQuote()">
+          <span>📋</span> Copy Reg Quote
+        </button>
+        <button class="btn-secondary" onclick="window.print()">
+          <span>🖨️</span> Print Slip / Challan
+        </button>
+        <button class="btn-secondary" onclick="openPaymentGuide()">
+          <span>💳</span> PSID Payment Guide
+        </button>
+      </div>
+
+    </div>
+
+    <!-- TAB 3: VEHICLE OWNERSHIP TRANSFER (PUNJAB EXCISE + FBR) -->
+    <div class="form-body tab-panel" id="panel-veh-transfer">
+
+      <!-- 1. VEHICLE TYPE -->
+      <div class="form-group">
+        <label for="tr-type" id="lbl-tr-type">1. Vehicle Category (منتقل ہونے والی گاڑی)</label>
+        <select id="tr-type" onchange="onTransferTypeChange()">
+          <option value="car" selected>🚗 Motor Car / Jeep / SUV / Pickup (By CC)</option>
+          <option value="motorcycle">🏍️ Motorcycle / Scooter</option>
+          <option value="ev_car">⚡ Pure Electric Car / SUV (BEV)</option>
+          <option value="htv_ltv">🚛 HTV / Bus / Truck / Tractor</option>
+          <option value="rickshaw">🛺 Auto-Rickshaw / Qingqi</option>
+        </select>
+        <div class="quick-category-pills" id="tr-cat-pills">
+          <span class="cat-pill active" onclick="setTrTypePill('car')" data-trcat="car">🚗 Car/Jeep</span>
+          <span class="cat-pill" onclick="setTrTypePill('motorcycle')" data-trcat="motorcycle">🏍️ Bike</span>
+          <span class="cat-pill" onclick="setTrTypePill('ev_car')" data-trcat="ev_car">⚡ EV Car</span>
+          <span class="cat-pill" onclick="setTrTypePill('htv_ltv')" data-trcat="htv_ltv">🚛 HTV/Tractor</span>
+          <span class="cat-pill" onclick="setTrTypePill('rickshaw')" data-trcat="rickshaw">🛺 Rickshaw</span>
+        </div>
+      </div>
+
+      <!-- 2. ENGINE CC / EV SPECS & VEHICLE AGE -->
+      <div class="form-row">
+        <div class="form-group" id="tr-cc-group">
+          <label for="tr-cc">2. Engine Capacity (CC)</label>
+          <input type="number" id="tr-cc" value="1300" min="50" max="10000" oninput="calculateVehicleTransfer()">
+          <div class="date-shortcuts-bar">
+            <span class="date-chip" onclick="setTrCC(125)">125cc</span>
+            <span class="date-chip" onclick="setTrCC(660)">660cc</span>
+            <span class="date-chip" onclick="setTrCC(1000)">1000cc</span>
+            <span class="date-chip" onclick="setTrCC(1300)">1300cc</span>
+            <span class="date-chip" onclick="setTrCC(1500)">1500cc</span>
+            <span class="date-chip" onclick="setTrCC(1800)">1800cc</span>
+            <span class="date-chip" onclick="setTrCC(2000)">2000cc</span>
+            <span class="date-chip" onclick="setTrCC(2800)">2800cc</span>
+          </div>
+        </div>
+
+        <div class="form-group" id="tr-ev-group" style="display:none;">
+          <label for="tr-ev-kw">2. EV Motor Power (kW) &amp; Value (PKR)</label>
+          <div style="display:flex; gap:0.4rem;">
+            <input type="number" id="tr-ev-kw" value="100" min="1" max="1000" oninput="calculateVehicleTransfer()" title="Motor kW">
+            <input type="number" id="tr-ev-value" value="6000000" min="0" step="100000" oninput="calculateVehicleTransfer()" title="Value PKR">
+          </div>
+          <div class="helper-note">EV &ge; PKR 5M incurs Rs. 20k/60k Sec 231B(2); confirm Punjab EV transfer slab on PSID.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="tr-age">3. Years Since 1st Reg. in Pakistan</label>
+          <select id="tr-age" onchange="calculateVehicleTransfer()">
+            <option value="0">Less than 1 Year (100% Sec 231B(2) &amp; LTT)</option>
+            <option value="1">1 Completed Year (90% Rate)</option>
+            <option value="2" selected>2 Completed Years (80% Rate)</option>
+            <option value="3">3 Completed Years (70% Rate)</option>
+            <option value="4">4 Completed Years (60% Rate)</option>
+            <option value="5">5 – 9 Years (Sec 231B(2) = Rs. 0 Exempt; LTT Rebate Applies)</option>
+            <option value="10">10+ Years (Both Sec 231B(2) &amp; LTT = Rs. 0 Exempt)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 3. BUYER FILER STATUS & SALE / BIOMETRIC DATE -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="tr-filer">4. Buyer FBR Tax Status (ATL Check)</label>
+          <select id="tr-filer" onchange="calculateVehicleTransfer()">
+            <option value="filer" selected>✓ Active Filer (On FBR ATL — 1x Rate)</option>
+            <option value="non_filer">✕ Non-Filer / Late-Filer Off-ATL (3x Sec 231B(2))</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="tr-sale-date">5. Sale / Seller Biometric Date (Rule 47(3))</label>
+          <input type="date" id="tr-sale-date" onchange="calculateVehicleTransfer()">
+          <div class="date-shortcuts-bar">
+            <span class="date-chip" onclick="setTrDelayDays(10)">0–30d (On Time)</span>
+            <span class="date-chip" onclick="setTrDelayDays(45)">31–60d Late</span>
+            <span class="date-chip" onclick="setTrDelayDays(75)">61–90d Late</span>
+            <span class="date-chip" onclick="setTrDelayDays(105)">91–120d Late</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- LATE TRANSFER STATUS -->
+      <div id="tr-status-box" class="status-msg status-valid">
+        <span id="tr-status-icon">✓</span>
+        <span id="tr-status-text">Within 30-day statutory transfer window (No Rule 47(3) penalty).</span>
+      </div>
+
+      <!-- 4. BIOMETRICS & ADDONS -->
+      <div class="form-group">
+        <label for="tr-biometric">6. NADRA Biometric Method (Seller + Buyer)</label>
+        <select id="tr-biometric" onchange="calculateVehicleTransfer()">
+          <option value="pak_id" selected>📱 NADRA Pak-ID Mobile App (Rs. 0 Extra Fee)</option>
+          <option value="esahulat">🏪 NADRA e-Sahulat Franchise (~Rs. 150 × 2 = Rs. 300)</option>
+        </select>
+      </div>
+
+      <div class="checkbox-group">
+        <label class="checkbox-label">
+          <input type="checkbox" id="tr-chk-to" checked onchange="calculateVehicleTransfer()">
+          <div>
+            <strong>Transfer Deed / Form T.O. (Rs. 300)</strong>
+          </div>
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="tr-chk-prereg" onchange="calculateVehicleTransfer()">
+          <div>
+            <strong>Pre-Registration Resale Within 90 Days ("Own-Money" Sec 231B(2A))</strong>
+            <div style="font-size:0.74rem; color:#64748b;">Rs. 100k / 200k / 400k (Filer) or 3x (Non-Filer) on locally assembled unit sold before 1st registration.</div>
+          </div>
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="tr-chk-leased" onchange="calculateVehicleTransfer()">
+          <div>
+            <strong>Bank Financed / HPA Endorsement Fee</strong>
+          </div>
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="tr-chk-postal" onchange="calculateVehicleTransfer()">
+          <div>
+            <strong>Pakistan Post Smart Card Dispatch (+Rs. 48)</strong>
+          </div>
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="tr-chk-dastak" onchange="calculateVehicleTransfer()">
+          <div>
+            <strong>Maryam Ki Dastak Doorstep Service (+Rs. 950)</strong>
+          </div>
+        </label>
+      </div>
+
+      <!-- 5. TRANSFER BREAKDOWN -->
+      <div class="result-box">
+        <div class="result-title">Ownership Transfer PSID Breakdown &amp; Total</div>
+        <div class="breakdown-row">
+          <span>Provincial Transfer Fee:</span>
+          <strong id="tr-val-prov">Rs. 9,075</strong>
+        </div>
+        <div class="breakdown-row">
+          <span>Data-Embedded Smart Card:</span>
+          <strong id="tr-val-card">Rs. 1,300</strong>
+        </div>
+        <div class="breakdown-row" id="tr-row-to">
+          <span>Transfer Deed / Form T.O.:</span>
+          <strong id="tr-val-to">Rs. 300</strong>
+        </div>
+        <div class="breakdown-row" id="tr-row-ltt" style="display:none;">
+          <span>Lifetime Token Tax Transfer (`Fee Transfer LTT`):</span>
+          <strong id="tr-val-ltt">Rs. 0</strong>
+        </div>
+        <div class="breakdown-row" id="tr-row-231b">
+          <span id="tr-txt-231b-lbl">FBR Sec 231B(2) Transfer WHT (80%):</span>
+          <strong id="tr-val-231b">Rs. 6,000</strong>
+        </div>
+        <div class="breakdown-row" id="tr-row-late" style="display:none; color:#b91c1c;">
+          <span>Rule 47(3) Late Transfer Fine:</span>
+          <strong id="tr-val-late">Rs. 0</strong>
+        </div>
+        <div class="breakdown-row" id="tr-row-bio" style="display:none;">
+          <span>NADRA e-Sahulat Biometrics (2x):</span>
+          <strong id="tr-val-bio">Rs. 0</strong>
+        </div>
+        <div class="breakdown-row" id="tr-row-hpa" style="display:none;">
+          <span>HPA Lease Endorsement:</span>
+          <strong id="tr-val-hpa">Rs. 0</strong>
+        </div>
+        <div class="breakdown-row" id="tr-row-extras" style="display:none;">
+          <span>Optional Add-ons (Post / Dastak):</span>
+          <strong id="tr-val-extras">Rs. 0</strong>
+        </div>
+        <div class="breakdown-row">
+          <span>ePay Punjab Platform Fee:</span>
+          <strong>Rs. 15</strong>
+        </div>
+        <div class="breakdown-row total-row">
+          <span>Total Transfer Payable:</span>
+          <span class="val" id="tr-val-total">Rs. 16,690 PKR</span>
+        </div>
+      </div>
+
+      <!-- ACTION BUTTONS -->
+      <div class="actions-grid">
+        <button class="btn-whatsapp" onclick="shareVehicleTransferWhatsApp()">
+          <span>📲</span> WhatsApp Transfer Quote
+        </button>
+        <button class="btn-primary" onclick="copyVehicleTransferQuote()">
+          <span>📋</span> Copy Transfer Quote
+        </button>
+        <button class="btn-secondary" onclick="window.print()">
+          <span>🖨️</span> Print Slip / Challan
+        </button>
+        <button class="btn-secondary" onclick="openPaymentGuide()">
+          <span>💳</span> PSID Payment Guide
+        </button>
+      </div>
+
+    </div>
   </div>
 
   <!-- FOOTER -->
   <div class="footer">
-    Official Punjab Driving License Data: <a href="https://dlims.punjab.gov.pk/fee_structure" target="_blank" rel="noopener noreferrer">dlims.punjab.gov.pk/fee_structure</a> & Dastak Platform
+    Official Punjab Data: <a href="https://dlims.punjab.gov.pk/fee_structure" target="_blank" rel="noopener noreferrer">DLIMS</a> &bull; <a href="https://excise.punjab.gov.pk" target="_blank" rel="noopener noreferrer">Punjab Excise</a> &bull; <a href="https://epay.punjab.gov.pk" target="_blank" rel="noopener noreferrer">ePay Punjab</a> &bull; <a href="https://www.fbr.gov.pk" target="_blank" rel="noopener noreferrer">FBR</a>
   </div>
 
   <!-- PAYMENT GUIDE MODAL -->
@@ -1303,6 +1817,8 @@
 
       document.getElementById("expiry-date").value = formatLocalDate(today);
       document.getElementById("issue-date").value = formatLocalDate(past);
+      document.getElementById("reg-invoice-date").value = formatLocalDate(today);
+      document.getElementById("tr-sale-date").value = formatLocalDate(today);
 
       // Register PWA service worker if supported
       if ('serviceWorker' in navigator) {
@@ -1310,6 +1826,8 @@
       }
 
       calculate();
+      onRegTypeChange();
+      onTransferTypeChange();
     }
 
     function resetDefaults() {
@@ -1329,7 +1847,32 @@
       toggleCustomComboPanel("Car/Jeep");
       syncYearButtons(5);
       onTypeChange();
-      showToast(isUrdu ? "فارم دوبارہ ری سیٹ کر دیا گیا ہے" : "Reset to default settings", "🔄");
+
+      // Also reset vehicle tabs
+      document.getElementById("reg-type").value = "car";
+      document.getElementById("reg-cc").value = "1300";
+      document.getElementById("reg-value").value = "4500000";
+      document.getElementById("reg-filer").value = "filer";
+      document.getElementById("reg-invoice-date").value = formatLocalDate(today);
+      ["reg-chk-wht-paid", "reg-chk-cvt-paid", "reg-chk-lump1000", "reg-chk-leased", "reg-chk-postal", "reg-chk-dvrs", "reg-chk-dastak"].forEach(id => {
+        document.getElementById(id).checked = false;
+      });
+      document.getElementById("reg-chk-token").checked = true;
+      setRegTypePill("car");
+
+      document.getElementById("tr-type").value = "car";
+      document.getElementById("tr-cc").value = "1300";
+      document.getElementById("tr-age").value = "2";
+      document.getElementById("tr-filer").value = "filer";
+      document.getElementById("tr-sale-date").value = formatLocalDate(today);
+      document.getElementById("tr-biometric").value = "pak_id";
+      document.getElementById("tr-chk-to").checked = true;
+      ["tr-chk-prereg", "tr-chk-leased", "tr-chk-postal", "tr-chk-dastak"].forEach(id => {
+        document.getElementById(id).checked = false;
+      });
+      setTrTypePill("car");
+
+      showToast(isUrdu ? "تمام فارمز ری سیٹ کر دیے گئے ہیں" : "Reset all calculators to default", "🔄");
     }
 
     // Shortcut date chips
@@ -1807,8 +2350,11 @@
       const yearBtns = document.querySelectorAll("#years-pill-group .year-btn");
 
       const textMap = isUrdu ? {
-        "ui-title": "پنجاب ڈرائیونگ لائسنس تجدید فیس کیلکولیٹر",
-        "ui-subtitle": "حکومت پنجاب • DLIMS اور دستک فیس شیڈول",
+        "ui-title": "پنجاب لائسنس اور وہیکل فیس کیلکولیٹر",
+        "ui-subtitle": "حکومت پنجاب • DLIMS، محکمہ ایکسائز اور FBR شیڈول",
+        "tab-license": "🪪 لائسنس تجدید",
+        "tab-veh-reg": "🚗 نئی گاڑی رجسٹریشن",
+        "tab-veh-transfer": "🔄 گاڑی ٹرانسفر",
         "lbl-issue": "1. لائسنس جاری ہونے کی تاریخ (تاریخ اجراء)",
         "lbl-expiry": "2. لائسنس کی معیاد ختم ہونے کی تاریخ (تاریخ تنسیخ)",
         "lbl-type": "3. لائسنس کی قسم",
@@ -1825,10 +2371,22 @@
         "txt-fac-label": "دستک ڈور سٹیپ فیسیلیٹیٹر فیس:",
         "txt-cour-label": "کوریئر ڈلیوری فیس:",
         "txt-plat-label": "حکومتی پلیٹ فارم / آئی ٹی فیس:",
-        "txt-total-label": "کل واجب الادا رقم:"
+        "txt-total-label": "کل واجب الادا رقم:",
+        "lbl-reg-type": "1. گاڑی کی قسم",
+        "lbl-reg-cc": "2. انجن کی طاقت (CC)",
+        "lbl-reg-value": "3. انوائس / امپورٹ قیمت (روپے)",
+        "lbl-reg-filer": "4. FBR ٹیکس حیثیت (فائلر / نان فائلر)",
+        "lbl-reg-date": "5. انوائس / امپورٹ کی تاریخ (تاخیری جرمانہ)",
+        "lbl-reg-res-title": "نئی رجسٹریشن PSID تفصیل اور کل رقم",
+        "reg-txt-prov": "صوبائی رجسٹریشن فیس:",
+        "reg-txt-total": "کل واجب الادا رقم:",
+        "lbl-tr-type": "1. منتقل ہونے والی گاڑی کی قسم"
       } : {
-        "ui-title": "Punjab Driving License Renewal Calculator",
-        "ui-subtitle": "Official DLIMS & Dastak Platform Fee Schedule",
+        "ui-title": "Punjab License & Vehicle Fee Calculator",
+        "ui-subtitle": "Official DLIMS, Punjab Excise & FBR Fee Schedule",
+        "tab-license": "🪪 License Renewal",
+        "tab-veh-reg": "🚗 New Vehicle Reg",
+        "tab-veh-transfer": "🔄 Vehicle Transfer",
         "lbl-issue": "1. License Issue Date (تاریخ اجراء)",
         "lbl-expiry": "2. License Expiry Date (تاریخ تنسیخ)",
         "lbl-type": "3. License Type",
@@ -1845,7 +2403,16 @@
         "txt-fac-label": "Dastak Doorstep Facilitator Fee:",
         "txt-cour-label": "Courier Delivery Fee:",
         "txt-plat-label": "Government Platform / IT Fee:",
-        "txt-total-label": "Total Payable Amount:"
+        "txt-total-label": "Total Payable Amount:",
+        "lbl-reg-type": "1. Vehicle Category (گاڑی کی قسم)",
+        "lbl-reg-cc": "2. Engine Capacity (CC)",
+        "lbl-reg-value": "3. Invoice / Import Value (PKR)",
+        "lbl-reg-filer": "4. FBR Tax Status (ATL Check)",
+        "lbl-reg-date": "5. Invoice / Import Date (Late Penalty)",
+        "lbl-reg-res-title": "New Registration PSID Breakdown & Total",
+        "reg-txt-prov": "Provincial Registration Fee:",
+        "reg-txt-total": "Total Registration Payable:",
+        "lbl-tr-type": "1. Vehicle Category (منتقل ہونے والی گاڑی)"
       };
 
       const htmlMap = isUrdu ? {
@@ -1888,6 +2455,519 @@
       yearBtns.forEach((btn, i) => { if (yearLabels[i]) btn.textContent = yearLabels[i]; });
 
       calculate();
+      calculateVehicleReg();
+      calculateVehicleTransfer();
+    }
+
+    // =========================================================================
+    // PUNJAB VEHICLE REGISTRATION & OWNERSHIP TRANSFER ENGINE (EXCISE + FBR)
+    // =========================================================================
+    const SEC_231B1_SLABS = [
+      [850, 0.005], [1000, 0.010], [1300, 0.015], [1600, 0.020],
+      [1800, 0.030], [2000, 0.050], [2500, 0.070], [3000, 0.090], [Infinity, 0.120]
+    ];
+
+    const SEC_231B2_SLABS = [
+      [850, 0], [1000, 5000], [1300, 7500], [1600, 12500],
+      [1800, 18750], [2000, 25000], [2500, 37500], [3000, 50000], [Infinity, 62500]
+    ];
+
+    const SEC_234_CAR_SLABS = [
+      [1000, 800, 10000], [1199, 1500, 18000], [1299, 1750, 20000],
+      [1499, 2500, 30000], [1599, 3750, 45000], [1999, 4500, 60000], [Infinity, 10000, 120000]
+    ];
+
+    function lookupSlab(val, slabs) {
+      for (const row of slabs) {
+        if (val <= row[0]) return row.length === 2 ? row[1] : row.slice(1);
+      }
+      const last = slabs[slabs.length - 1];
+      return last.length === 2 ? last[1] : last.slice(1);
+    }
+
+    function getDaysElapsed(dateStr) {
+      if (!dateStr) return 0;
+      const dt = new Date(dateStr + "T00:00:00");
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      return Math.max(0, Math.round((today.getTime() - dt.getTime()) / (1000 * 60 * 60 * 24)));
+    }
+
+    function getHPAFee(type, cc) {
+      if (type === "motorcycle" || type === "ev_bike") return 150;
+      if (cc <= 1000 && type !== "htv_ltv" && type !== "commercial" && type !== "tractor_com") return 1200;
+      if (cc <= 1800 || type === "htv_ltv" || type === "commercial" || type === "tractor_com") return 9075;
+      return 18150; // Note: Excise table displays 1,850 typo for >1800cc
+    }
+
+    function switchMode(mode) {
+      const tabs = {
+        "license": ["tab-license", "panel-license"],
+        "veh_reg": ["tab-veh-reg", "panel-veh-reg"],
+        "veh_transfer": ["tab-veh-transfer", "panel-veh-transfer"]
+      };
+      Object.entries(tabs).forEach(([k, [tabId, panelId]]) => {
+        const active = (k === mode);
+        document.getElementById(tabId).classList.toggle("active", active);
+        document.getElementById(panelId).classList.toggle("active", active);
+      });
+      if (mode === "veh_reg") calculateVehicleReg();
+      if (mode === "veh_transfer") calculateVehicleTransfer();
+    }
+
+    function syncPills(selector, attr, val) {
+      document.querySelectorAll(selector).forEach(p => {
+        p.classList.toggle("active", p.getAttribute(attr) === val);
+      });
+    }
+
+    function setToggleRow(rowId, valId, amount, labelSuffix) {
+      const row = document.getElementById(rowId);
+      if (!row) return;
+      row.style.display = amount > 0 ? "flex" : "none";
+      if (valId && amount > 0) {
+        document.getElementById(valId).textContent = `Rs. ${amount.toLocaleString()}${labelSuffix || ""}`;
+      }
+    }
+
+    function shareOrCopy(text, isWhatsApp, toastMsg, toastIcon) {
+      if (isWhatsApp) {
+        window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+      } else {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(toastMsg, toastIcon);
+        }).catch(() => {
+          prompt("Copy text:", text);
+        });
+      }
+    }
+
+    // --- NEW VEHICLE REGISTRATION ---
+    function setRegTypePill(val) {
+      document.getElementById("reg-type").value = val;
+      onRegTypeChange();
+    }
+
+    function setRegCC(cc) {
+      document.getElementById("reg-cc").value = cc;
+      calculateVehicleReg();
+    }
+
+    function setRegValue(val) {
+      document.getElementById("reg-value").value = val;
+      calculateVehicleReg();
+    }
+
+    function setRegDelayDays(days) {
+      const d = new Date();
+      d.setDate(d.getDate() - days);
+      document.getElementById("reg-invoice-date").value = formatLocalDate(d);
+      calculateVehicleReg();
+    }
+
+    function onRegTypeChange() {
+      const type = document.getElementById("reg-type").value;
+      syncPills("#reg-cat-pills .cat-pill", "data-regcat", type);
+
+      const isEvCar = (type === "ev_car");
+      const isComm = (type === "commercial");
+      const showCC = !isEvCar && !isComm && type !== "tractor_agri" && type !== "tractor_com" && type !== "machinery";
+
+      document.getElementById("reg-cc-group").style.display = showCC ? "flex" : "none";
+      document.getElementById("reg-ev-group").style.display = isEvCar ? "flex" : "none";
+      document.getElementById("reg-weight-group").style.display = isComm ? "flex" : "none";
+
+      // Smart defaults when flipping between bike/car/tractor
+      const ccEl = document.getElementById("reg-cc");
+      const valEl = document.getElementById("reg-value");
+      if (type === "motorcycle" || type === "ev_bike") {
+        if (parseInt(ccEl.value, 10) > 250) ccEl.value = 125;
+        if (parseInt(valEl.value, 10) > 600000) valEl.value = 160000;
+      } else if (type === "car") {
+        if (parseInt(ccEl.value, 10) < 600) ccEl.value = 1300;
+        if (parseInt(valEl.value, 10) < 500000) valEl.value = 4500000;
+      } else if (type === "ev_car" && parseInt(valEl.value, 10) < 1000000) {
+        valEl.value = 6500000;
+      }
+
+      calculateVehicleReg();
+    }
+
+    function computeVehicleRegData() {
+      const type = document.getElementById("reg-type").value;
+      const cc = parseInt(document.getElementById("reg-cc").value, 10) || 1300;
+      const value = parseFloat(document.getElementById("reg-value").value) || 0;
+      const evKw = parseFloat(document.getElementById("reg-ev-kw").value) || 100;
+      const evKwh50 = document.getElementById("reg-ev-kwh50").checked;
+      const weight = parseInt(document.getElementById("reg-weight").value, 10) || 3000;
+      const isFiler = document.getElementById("reg-filer").value === "filer";
+      const delayDays = getDaysElapsed(document.getElementById("reg-invoice-date").value);
+
+      const whtPaid = document.getElementById("reg-chk-wht-paid").checked;
+      const cvtPaid = document.getElementById("reg-chk-cvt-paid").checked;
+      const includeToken = document.getElementById("reg-chk-token").checked;
+      const lump1000 = document.getElementById("reg-chk-lump1000").checked;
+      const isLeased = document.getElementById("reg-chk-leased").checked;
+      const hasPostal = document.getElementById("reg-chk-postal").checked;
+      const hasDvrs = document.getElementById("reg-chk-dvrs").checked;
+      const hasDastak = document.getElementById("reg-chk-dastak").checked;
+
+      // 1. Provincial Registration Fee
+      let provReg = 0;
+      const effCC = (type === "ev_car") ? Math.round(evKw * 18.77) : cc;
+      if (type === "machinery") {
+        provReg = 300;
+      } else if (type === "motorcycle" || type === "ev_bike") {
+        let base = cc <= 70 ? 1000 : cc <= 100 ? 1500 : cc <= 125 ? 2000 : cc <= 150 ? 2500 : Math.round(value * 0.02);
+        provReg = (type === "ev_bike") ? Math.round(base * 0.05) : base;
+      } else if (type === "rickshaw" || type === "tractor_agri" || type === "tractor_com" || type === "commercial") {
+        provReg = Math.round(value * 0.01);
+      } else {
+        const pct = effCC <= 1000 ? 0.01 : effCC <= 2000 ? 0.02 : 0.04;
+        const base = Math.round(value * pct);
+        provReg = (type === "ev_car") ? Math.round(base * 0.05) : base;
+      }
+
+      // 2. Late Registration Penalty
+      let latePenalty = 0;
+      if (type === "motorcycle" || type === "ev_bike" || type === "rickshaw") {
+        latePenalty = delayDays > 30 ? 500 : 0;
+      } else if (type === "tractor_agri") {
+        latePenalty = delayDays <= 180 ? 0 : delayDays <= 240 ? Math.round(provReg * 1.25) : delayDays <= 360 ? Math.round(provReg * 1.5) : Math.round(provReg * 2.0);
+      } else {
+        latePenalty = delayDays <= 60 ? 0 : delayDays <= 180 ? 2000 : 5000;
+      }
+
+      // 3. FBR Sec 231B(1)
+      let sec231b = 0;
+      const exempt231b = ["motorcycle", "ev_bike", "rickshaw", "tractor_agri", "tractor_com", "commercial", "machinery"].includes(type);
+      if (!whtPaid && !exempt231b) {
+        if (type === "ev_car") {
+          sec231b = value < 5000000 ? 0 : Math.round(value * (isFiler ? 0.03 : 0.09));
+        } else {
+          let r = lookupSlab(cc, SEC_231B1_SLABS);
+          if (!isFiler) r *= 3;
+          sec231b = Math.round(value * r);
+        }
+      }
+
+      // 4. Federal CVT (1% if >1300cc or EV >50 kWh)
+      let cvt = 0;
+      if (!cvtPaid) {
+        if ((type === "car" && cc > 1300) || (type === "ev_car" && evKwh50)) {
+          cvt = Math.round(value * 0.01);
+        }
+      }
+
+      // 5. Initial Token / LTT + Sec 234 + Prof. Tax
+      let provToken = 0, sec234 = 0, profTax = 0;
+      if (includeToken) {
+        if (type === "motorcycle") {
+          provToken = 1500;
+        } else if (type === "ev_bike") {
+          provToken = 15; // 99% EV exemption
+        } else if (type === "tractor_com") {
+          provToken = 2600;
+          sec234 = isFiler ? 7200 : 14400;
+          profTax = 200;
+        } else if (type === "rickshaw") {
+          provToken = 300;
+        } else if (type === "commercial") {
+          provToken = weight <= 4060 ? 1000 : weight <= 8120 ? 6600 : weight <= 12000 ? 12000 : weight <= 16000 ? 18000 : 24000;
+          sec234 = Math.round(weight * (isFiler ? 2.5 : 5.0));
+          profTax = 200;
+        } else if (type === "car" || type === "ev_car") {
+          const isEv = (type === "ev_car");
+          if (effCC <= 1000) {
+            provToken = isEv ? 200 : 20000;
+            if (!isEv) {
+              const [ann, ls] = lookupSlab(effCC, SEC_234_CAR_SLABS);
+              sec234 = (lump1000 ? ls : ann) * (isFiler ? 1 : 2);
+            }
+          } else {
+            let stdMvt = 0;
+            if (effCC <= 2000) {
+              const fl = effCC <= 1300 ? 1800 : effCC <= 1500 ? 6000 : 9000;
+              stdMvt = Math.max(Math.round(value * 0.003), fl);
+            } else {
+              const fl = effCC <= 2500 ? 12000 : 15000;
+              stdMvt = Math.max(Math.round(value * 0.004), fl);
+            }
+            provToken = isEv ? Math.round(stdMvt * 0.01) : stdMvt;
+            if (!isEv) {
+              const [ann] = lookupSlab(effCC, SEC_234_CAR_SLABS);
+              sec234 = ann * (isFiler ? 1 : 2);
+              profTax = 200;
+            }
+          }
+        }
+      }
+
+      const showLumpToggle = (type === "car" && cc <= 1000 && includeToken);
+      document.getElementById("reg-lump-row").style.display = showLumpToggle ? "flex" : "none";
+
+      const smartCard = 1300;
+      const hpa = isLeased ? getHPAFee(type, effCC) : 0;
+      const dvrsFee = hasDvrs ? ((type === "motorcycle" || type === "ev_bike" || type === "rickshaw") ? 500 : 2000) : 0;
+      const extras = (hasPostal ? 48 : 0) + dvrsFee + (hasDastak ? 950 : 0);
+      const platform = 15;
+      const total = provReg + smartCard + provToken + sec234 + profTax + sec231b + cvt + latePenalty + hpa + extras + platform;
+
+      return {
+        type, cc, effCC, weight, value, isFiler, delayDays,
+        provReg, smartCard, provToken, sec234, profTax, sec231b, cvt, latePenalty, hpa, extras, platform, total
+      };
+    }
+
+    function calculateVehicleReg() {
+      const d = computeVehicleRegData();
+      const statusBox = document.getElementById("reg-status-box");
+      const statusIcon = document.getElementById("reg-status-icon");
+      const statusText = document.getElementById("reg-status-text");
+
+      if (d.latePenalty > 0) {
+        statusBox.className = "status-msg status-fine";
+        statusIcon.textContent = "⚠️";
+        statusText.textContent = `Delayed ${d.delayDays} days: Late Registration Fine (+Rs. ${d.latePenalty.toLocaleString()}) applies.`;
+      } else {
+        statusBox.className = "status-msg status-valid";
+        statusIcon.textContent = "✓";
+        statusText.textContent = `Invoice date within grace window (${d.delayDays} days elapsed — Rs. 0 late penalty).`;
+      }
+
+      document.getElementById("reg-alert-114c").style.display = (!d.isFiler && d.value > 7000000) ? "flex" : "none";
+
+      document.getElementById("reg-val-prov").textContent = `Rs. ${d.provReg.toLocaleString()}`;
+      document.getElementById("reg-val-card").textContent = `Rs. ${d.smartCard.toLocaleString()}`;
+      setToggleRow("reg-row-token", "reg-val-token", d.provToken);
+      setToggleRow("reg-row-234", "reg-val-234", d.sec234);
+      document.getElementById("reg-row-prof").style.display = d.profTax > 0 ? "flex" : "none";
+      setToggleRow("reg-row-231b", "reg-val-231b", d.sec231b);
+      setToggleRow("reg-row-cvt", "reg-val-cvt", d.cvt);
+      setToggleRow("reg-row-late", "reg-val-late", d.latePenalty);
+      setToggleRow("reg-row-hpa", "reg-val-hpa", d.hpa);
+      setToggleRow("reg-row-extras", "reg-val-extras", d.extras);
+      document.getElementById("reg-val-total").textContent = `Rs. ${d.total.toLocaleString()} PKR`;
+    }
+
+    function buildVehicleRegQuoteText() {
+      const d = computeVehicleRegData();
+      const typeLabel = document.getElementById("reg-type").options[document.getElementById("reg-type").selectedIndex].text;
+      const specNote = (d.type === "ev_car") ? ` (${d.effCC}cc eq)`
+        : (d.type === "commercial") ? ` (${d.weight.toLocaleString()} kg)`
+        : (d.type === "car" || d.type === "motorcycle" || d.type === "ev_bike") ? ` (${d.cc}cc)`
+        : "";
+      const lines = [
+        `*PUNJAB NEW VEHICLE REGISTRATION QUOTE*`,
+        `• Vehicle: ${typeLabel}${specNote}`,
+        `• Value: Rs. ${d.value.toLocaleString()} | Status: ${d.isFiler ? "Active Filer (ATL)" : "Non-Filer (Off-ATL)"}`,
+        `• Provincial Reg Fee: Rs. ${d.provReg.toLocaleString()}`,
+        `• Smart Card: Rs. 1,300 | Gov Plate Fee: Rs. 0`,
+        d.provToken > 0 ? `• Initial Token / LTT: Rs. ${d.provToken.toLocaleString()}` : null,
+        d.sec234 > 0 ? `• FBR Sec 234 Tax: Rs. ${d.sec234.toLocaleString()}` : null,
+        d.profTax > 0 ? `• Professional Tax: Rs. 200` : null,
+        d.sec231b > 0 ? `• FBR Sec 231B(1) WHT: Rs. ${d.sec231b.toLocaleString()}` : null,
+        d.cvt > 0 ? `• Federal CVT (1%): Rs. ${d.cvt.toLocaleString()}` : null,
+        d.latePenalty > 0 ? `• Late Reg Penalty: Rs. ${d.latePenalty.toLocaleString()}` : null,
+        d.hpa > 0 ? `• HPA Lease Fee: Rs. ${d.hpa.toLocaleString()}` : null,
+        d.extras > 0 ? `• Add-ons (Post/DVRS/Dastak): Rs. ${d.extras.toLocaleString()}` : null,
+        `• ePay Platform Fee: Rs. 15`,
+        `*TOTAL PAYABLE: Rs. ${d.total.toLocaleString()} PKR*`,
+        ``,
+        `Note: Standard number plates are purchased privately (Rs. 0 Excise fee).`,
+        `Source: Punjab Excise & FBR | https://itszeeshanrajput.github.io/dlims-fee-calculator/`
+      ].filter(Boolean);
+      return lines.join("\n");
+    }
+
+    function copyVehicleRegQuote() {
+      shareOrCopy(buildVehicleRegQuoteText(), false, "New Registration Quote copied!", "📋");
+    }
+
+    function shareVehicleRegWhatsApp() {
+      shareOrCopy(buildVehicleRegQuoteText(), true);
+    }
+
+    // --- VEHICLE OWNERSHIP TRANSFER ---
+    function setTrTypePill(val) {
+      document.getElementById("tr-type").value = val;
+      onTransferTypeChange();
+    }
+
+    function setTrCC(cc) {
+      document.getElementById("tr-cc").value = cc;
+      calculateVehicleTransfer();
+    }
+
+    function setTrDelayDays(days) {
+      const d = new Date();
+      d.setDate(d.getDate() - days);
+      document.getElementById("tr-sale-date").value = formatLocalDate(d);
+      calculateVehicleTransfer();
+    }
+
+    function onTransferTypeChange() {
+      const type = document.getElementById("tr-type").value;
+      syncPills("#tr-cat-pills .cat-pill", "data-trcat", type);
+
+      const isEvCar = (type === "ev_car");
+      const showCC = (type === "car" || type === "motorcycle");
+      document.getElementById("tr-cc-group").style.display = showCC ? "flex" : "none";
+      document.getElementById("tr-ev-group").style.display = isEvCar ? "flex" : "none";
+
+      if (type === "motorcycle" && parseInt(document.getElementById("tr-cc").value, 10) > 250) {
+        document.getElementById("tr-cc").value = 125;
+      } else if (type === "car" && parseInt(document.getElementById("tr-cc").value, 10) < 600) {
+        document.getElementById("tr-cc").value = 1300;
+      }
+      calculateVehicleTransfer();
+    }
+
+    function computeVehicleTransferData() {
+      const type = document.getElementById("tr-type").value;
+      const cc = parseInt(document.getElementById("tr-cc").value, 10) || 1300;
+      const evKw = parseFloat(document.getElementById("tr-ev-kw").value) || 100;
+      const evValue = parseFloat(document.getElementById("tr-ev-value").value) || 0;
+      const age = parseInt(document.getElementById("tr-age").value, 10) || 0;
+      const isFiler = document.getElementById("tr-filer").value === "filer";
+      const delayDays = getDaysElapsed(document.getElementById("tr-sale-date").value);
+      const bioMode = document.getElementById("tr-biometric").value;
+
+      const hasToForm = document.getElementById("tr-chk-to").checked;
+      const isPreReg = document.getElementById("tr-chk-prereg").checked;
+      const isLeased = document.getElementById("tr-chk-leased").checked;
+      const hasPostal = document.getElementById("tr-chk-postal").checked;
+      const hasDastak = document.getElementById("tr-chk-dastak").checked;
+
+      const effCC = (type === "ev_car") ? Math.round(evKw * 18.77) : cc;
+
+      // 1. Provincial Transfer Fee
+      let provTransfer = 4540;
+      if (type === "motorcycle") provTransfer = 910;
+      else if (type === "htv_ltv") provTransfer = 9075;
+      else if (type === "rickshaw" || effCC <= 1000) provTransfer = 4540;
+      else if (effCC <= 1800) provTransfer = 9075;
+      else provTransfer = 18150;
+
+      // 2. Lifetime Token Tax Transfer Re-application (< 10 yrs)
+      let lttTransfer = 0;
+      if (age < 10) {
+        const f10 = Math.max(0, 1 - 0.10 * age);
+        if (type === "motorcycle") lttTransfer = Math.round(1500 * f10);
+        else if (type === "car" && effCC <= 1000) lttTransfer = Math.round(20000 * f10);
+      }
+
+      // 3. FBR Sec 231B(2) / (2A)
+      let sec231b = 0;
+      let whtPctLabel = "0%";
+      if (type !== "motorcycle" && type !== "rickshaw" && type !== "htv_ltv") {
+        if (isPreReg) {
+          const basePre = effCC <= 1000 ? 100000 : effCC <= 2000 ? 200000 : 400000;
+          sec231b = isFiler ? basePre : basePre * 3;
+          whtPctLabel = "Pre-Reg 90d";
+        } else if (type === "car" && cc <= 850) {
+          whtPctLabel = "Exempt <=850cc";
+        } else if (age < 5) {
+          let baseWht = (type === "ev_car") ? (evValue >= 5000000 ? 20000 : 0) : lookupSlab(cc, SEC_231B2_SLABS);
+          if (!isFiler) baseWht *= 3;
+          const taper = Math.max(0, 1 - 0.10 * age);
+          sec231b = Math.round(baseWht * taper);
+          whtPctLabel = (type === "ev_car" && evValue < 5000000) ? "EV <5M Exempt" : `${Math.round(taper * 100)}%`;
+        } else {
+          whtPctLabel = ">5 Yrs Exempt";
+        }
+      }
+
+      // 4. Rule 47(3) Late Transfer Penalty
+      let latePenalty = 0;
+      if (delayDays > 30) {
+        if (type === "motorcycle") {
+          latePenalty = delayDays <= 60 ? 1000 : delayDays <= 90 ? 2000 : 4000;
+        } else {
+          latePenalty = delayDays <= 60 ? 10000 : delayDays <= 90 ? 20000 : 30000;
+        }
+      }
+
+      const smartCard = 1300;
+      const toForm = hasToForm ? 300 : 0;
+      const bioFee = (bioMode === "esahulat") ? 300 : 0;
+      const hpa = isLeased ? getHPAFee(type, effCC) : 0;
+      const extras = (hasPostal ? 48 : 0) + (hasDastak ? 950 : 0);
+      const platform = 15;
+      const total = provTransfer + smartCard + toForm + lttTransfer + sec231b + latePenalty + bioFee + hpa + extras + platform;
+
+      return {
+        type, cc, effCC, age, isFiler, delayDays, whtPctLabel,
+        provTransfer, smartCard, toForm, lttTransfer, sec231b, latePenalty, bioFee, hpa, extras, platform, total
+      };
+    }
+
+    function calculateVehicleTransfer() {
+      const d = computeVehicleTransferData();
+      const statusBox = document.getElementById("tr-status-box");
+      const statusIcon = document.getElementById("tr-status-icon");
+      const statusText = document.getElementById("tr-status-text");
+
+      if (d.delayDays > 120) {
+        statusBox.className = "status-msg status-severe";
+        statusIcon.textContent = "🚨";
+        statusText.textContent = `Delayed ${d.delayDays} days (>120d): Maximum Rule 47(3) Fine (Rs. ${d.latePenalty.toLocaleString()}) + Seller/Buyer Biometric Expires!`;
+      } else if (d.latePenalty > 0) {
+        statusBox.className = "status-msg status-fine";
+        statusIcon.textContent = "⚠️";
+        statusText.textContent = `Delayed ${d.delayDays} days: Rule 47(3) Late Transfer Fine (+Rs. ${d.latePenalty.toLocaleString()}) applies.`;
+      } else {
+        statusBox.className = "status-msg status-valid";
+        statusIcon.textContent = "✓";
+        statusText.textContent = `Within 30-day statutory window (${d.delayDays} days elapsed — Rs. 0 late penalty).`;
+      }
+
+      document.getElementById("tr-val-prov").textContent = `Rs. ${d.provTransfer.toLocaleString()}`;
+      document.getElementById("tr-val-card").textContent = `Rs. ${d.smartCard.toLocaleString()}`;
+      setToggleRow("tr-row-to", "tr-val-to", d.toForm);
+      setToggleRow("tr-row-ltt", "tr-val-ltt", d.lttTransfer);
+      document.getElementById("tr-txt-231b-lbl").textContent = `FBR Sec 231B(2) WHT (${d.whtPctLabel}):`;
+      document.getElementById("tr-val-231b").textContent = `Rs. ${d.sec231b.toLocaleString()}`;
+      setToggleRow("tr-row-late", "tr-val-late", d.latePenalty);
+      setToggleRow("tr-row-bio", "tr-val-bio", d.bioFee);
+      setToggleRow("tr-row-hpa", "tr-val-hpa", d.hpa);
+      setToggleRow("tr-row-extras", "tr-val-extras", d.extras);
+      document.getElementById("tr-val-total").textContent = `Rs. ${d.total.toLocaleString()} PKR`;
+    }
+
+    function buildVehicleTransferQuoteText() {
+      const d = computeVehicleTransferData();
+      const typeLabel = document.getElementById("tr-type").options[document.getElementById("tr-type").selectedIndex].text;
+      const specNote = (d.type === "ev_car") ? ` (${d.effCC}cc eq)`
+        : (d.type === "car" || d.type === "motorcycle") ? ` (${d.cc}cc)`
+        : "";
+      const lines = [
+        `*PUNJAB VEHICLE OWNERSHIP TRANSFER QUOTE*`,
+        `• Vehicle: ${typeLabel}${specNote}`,
+        `• Age: ${d.age >= 10 ? "10+ Years" : d.age + " Year(s)"} | Buyer: ${d.isFiler ? "Active Filer (ATL)" : "Non-Filer (Off-ATL)"}`,
+        `• Provincial Transfer Fee: Rs. ${d.provTransfer.toLocaleString()}`,
+        `• Smart Card: Rs. 1,300`,
+        d.toForm > 0 ? `• Form T.O. / Transfer Deed: Rs. ${d.toForm.toLocaleString()}` : null,
+        d.lttTransfer > 0 ? `• Lifetime Token Re-application (LTT): Rs. ${d.lttTransfer.toLocaleString()}` : null,
+        `• FBR Sec 231B(2) Tax (${d.whtPctLabel}): Rs. ${d.sec231b.toLocaleString()}`,
+        d.latePenalty > 0 ? `• Rule 47(3) Late Transfer Fine: Rs. ${d.latePenalty.toLocaleString()}` : null,
+        d.bioFee > 0 ? `• NADRA e-Sahulat Biometrics (2x): Rs. ${d.bioFee.toLocaleString()}` : `• NADRA Pak-ID Biometrics: Rs. 0`,
+        d.hpa > 0 ? `• HPA Lease Fee: Rs. ${d.hpa.toLocaleString()}` : null,
+        d.extras > 0 ? `• Add-ons (Post/Dastak): Rs. ${d.extras.toLocaleString()}` : null,
+        `• ePay Platform Fee: Rs. 15`,
+        `*TOTAL PAYABLE: Rs. ${d.total.toLocaleString()} PKR*`,
+        ``,
+        `Source: Punjab Excise & FBR | https://itszeeshanrajput.github.io/dlims-fee-calculator/`
+      ].filter(Boolean);
+      return lines.join("\n");
+    }
+
+    function copyVehicleTransferQuote() {
+      shareOrCopy(buildVehicleTransferQuoteText(), false, "Ownership Transfer Quote copied!", "📋");
+    }
+
+    function shareVehicleTransferWhatsApp() {
+      shareOrCopy(buildVehicleTransferQuoteText(), true);
     }
 
     window.addEventListener("DOMContentLoaded", init);
