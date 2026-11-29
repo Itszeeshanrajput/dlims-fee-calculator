@@ -32,6 +32,51 @@ RATES = {
     "invalid carriage": {"name": "Invalid Carriage", "rate_1yr": 0, "fine_50": 0, "fine_100": 0, "fine_250": 0}
 }
 
+# Individual base category lookup for arbitrary multi-category combinations
+BASE_CATEGORY_RATES = {
+    "m/cycle": ("Motorcycle", 450),
+    "motorcycle": ("Motorcycle", 450),
+    "bike": ("Motorcycle", 450),
+    "rickshaw": ("Rickshaw", 400),
+    "tractoragri": ("Tractor Agriculture", 950),
+    "tracagri": ("Tractor Agriculture", 950),
+    "agriculture": ("Agriculture", 1350),
+    "car/jeep": ("Car/Jeep", 1350),
+    "m/car": ("Motor Car", 1350),
+    "car": ("Car/Jeep", 1350),
+    "tractorcommercial": ("Tractor Commercial", 1400),
+    "traccom": ("Tractor Commercial", 1400),
+    "ltv": ("LTV", 1850),
+    "htv": ("HTV", 1850),
+    "psv": ("PSV", 1850),
+    "invalidcarriage": ("Invalid Carriage", 0),
+}
+
+def resolve_category(category):
+    """Resolve an exact DLIMS category or any '+'-separated combination using the highest-rate rule."""
+    clean_cat = category.lower().replace(" ", "")
+    for k, v in RATES.items():
+        if k.replace(" ", "") == clean_cat:
+            return v
+
+    if "+" in clean_cat:
+        parts = [p for p in clean_cat.split("+") if p]
+        resolved_parts = []
+        for part in parts:
+            if part in BASE_CATEGORY_RATES:
+                resolved_parts.append(BASE_CATEGORY_RATES[part])
+        if resolved_parts:
+            max_rate = max(rate for _, rate in resolved_parts)
+            return {
+                "name": " + ".join(label for label, _ in resolved_parts),
+                "rate_1yr": max_rate,
+                "fine_50": int(max_rate * 0.5),
+                "fine_100": max_rate,
+                "fine_250": int(max_rate * 2.5),
+            }
+
+    return RATES["car/jeep"]
+
 COURIER_FEE = 480
 FACILITATOR_FEE = 950
 PLATFORM_FEE = 15
@@ -69,14 +114,7 @@ def calculate_renewal(
     include_courier=True,
     include_platform=True
 ):
-    clean_cat = category.lower().replace(" ", "")
-    matched = None
-    for k, v in RATES.items():
-        if k.replace(" ", "") == clean_cat:
-            matched = v
-            break
-    if not matched:
-        matched = RATES["car/jeep"]
+    matched = resolve_category(category)
 
     # Validate years: 1 to 5 for regular, 1 to 3 for international
     if service == "international" and years > 3:

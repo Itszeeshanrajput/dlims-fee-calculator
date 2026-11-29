@@ -76,6 +76,20 @@
       color: #f8fafc;
       border-color: #334155;
     }
+    [data-theme="dark"] .modal-box h3 {
+      color: #f8fafc;
+    }
+    [data-theme="dark"] .modal-steps {
+      color: #cbd5e1;
+    }
+    [data-theme="dark"] .modal-step-item {
+      background: #0f172a;
+      border-color: #334155;
+    }
+    [data-theme="dark"] .result-title {
+      color: #94a3b8;
+      border-bottom-color: #334155;
+    }
 
     .container {
       width: 100%;
@@ -423,6 +437,75 @@
       background: #059669;
       color: #ffffff;
       border-color: #059669;
+    }
+
+    /* CUSTOM MULTI-CATEGORY COMBO PANEL */
+    .custom-combo-panel {
+      margin-top: 0.5rem;
+      padding: 0.75rem;
+      background: #ecfdf5;
+      border: 1.5px solid #a7f3d0;
+      border-radius: 8px;
+      display: none;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    [data-theme="dark"] .custom-combo-panel {
+      background: #064e3b;
+      border-color: #059669;
+    }
+
+    .custom-combo-header {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #047857;
+    }
+
+    [data-theme="dark"] .custom-combo-header {
+      color: #a7f3d0;
+    }
+
+    .combo-check-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .combo-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 0.3rem 0.55rem;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #1e293b;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .combo-chip input[type="checkbox"] {
+      accent-color: #059669;
+      cursor: pointer;
+    }
+
+    [data-theme="dark"] .combo-chip {
+      background: #1e293b;
+      border-color: #334155;
+      color: #f8fafc;
+    }
+
+    .custom-combo-summary {
+      font-size: 0.74rem;
+      color: #065f46;
+      font-weight: 700;
+    }
+
+    [data-theme="dark"] .custom-combo-summary {
+      color: #d1fae5;
     }
 
     /* QUICK YEAR BUTTONS */
@@ -794,7 +877,7 @@
         max-width: 100%;
       }
       .header-actions, .date-shortcuts-bar, .actions-grid, .footer, .btn-secondary,
-      .quick-category-pills, .years-pill-group, .all-years-actions, .toast-notice {
+      .quick-category-pills, .custom-combo-panel, .years-pill-group, .all-years-actions, .toast-notice {
         display: none !important;
       }
       .result-box {
@@ -872,28 +955,71 @@
         </div>
 
         <div class="form-group">
-          <label for="category" id="lbl-cat">4. Vehicle Category</label>
+          <label for="category" id="lbl-cat">4. Vehicle Category & Combinations</label>
           <select id="category" onchange="onCategorySelectChange()">
-            <option value="Car/Jeep" selected>🚗 Motor Car / Jeep (Rs. 1,350/yr)</option>
-            <option value="M/Cycle">🏍️ Motorcycle / Bike (Rs. 450/yr)</option>
-            <option value="M/Cycle+Car/Jeep">🏍️+🚗 Motorcycle + Car (Rs. 1,350/yr)</option>
-            <option value="LTV">🚐 LTV - Light Transport (Rs. 1,850/yr)</option>
-            <option value="HTV">🚛 HTV - Heavy Transport (Rs. 1,850/yr)</option>
-            <option value="LTV + PSV">🚎 LTV + PSV Commercial (Rs. 1,850/yr)</option>
-            <option value="HTV + PSV">🚌 HTV + PSV Commercial (Rs. 1,850/yr)</option>
-            <option value="Rickshaw">🛺 Rickshaw (Rs. 400/yr)</option>
-            <option value="Tractor Commercial">🚜 Tractor Commercial (Rs. 1,400/yr)</option>
-            <option value="Tractor Agri">🌾 Tractor Agriculture (Rs. 950/yr)</option>
-            <option value="Invalid Carriage">♿ Invalid Carriage (Free)</option>
+            <optgroup label="Single Vehicle Categories">
+              <option value="Car/Jeep" selected>🚗 Motor Car / Jeep (Rs. 1,350/yr)</option>
+              <option value="M/Cycle">🏍️ Motorcycle / Bike (Rs. 450/yr)</option>
+              <option value="LTV">🚐 LTV - Light Transport (Rs. 1,850/yr)</option>
+              <option value="HTV">🚛 HTV - Heavy Transport (Rs. 1,850/yr)</option>
+              <option value="Rickshaw">🛺 Rickshaw (Rs. 400/yr)</option>
+              <option value="Tractor Commercial">🚜 Tractor Commercial (Rs. 1,400/yr)</option>
+              <option value="Tractor Agri">🌾 Tractor Agriculture (Rs. 950/yr)</option>
+              <option value="Agriculture">🌱 Agriculture (Rs. 1,350/yr)</option>
+              <option value="Invalid Carriage">♿ Invalid Carriage (Free)</option>
+            </optgroup>
+            <optgroup label="Official & Common Combinations">
+              <option value="M/Cycle+Car/Jeep">🏍️+🚗 Bike + Car/Jeep (Rs. 1,350/yr)</option>
+              <option value="M/Cycle+LTV">🏍️+🚐 Bike + LTV (Rs. 1,850/yr)</option>
+              <option value="M/Cycle+HTV">🏍️+🚛 Bike + HTV (Rs. 1,850/yr)</option>
+              <option value="M/Cycle+PSV">🏍️+🚌 Bike + PSV (Rs. 1,850/yr)</option>
+              <option value="LTV + PSV">🚎 LTV + PSV Commercial (Rs. 1,850/yr)</option>
+              <option value="HTV + PSV">🚌 HTV + PSV Commercial (Rs. 1,850/yr)</option>
+              <option value="M/Cycle+LTV+Trac Com">🏍️+🚐+🚜 Bike + LTV + Tractor Com (Rs. 1,850/yr)</option>
+              <option value="M/Cycle+LTV+PSV">🏍️+🚐+🚌 Bike + LTV + PSV (Rs. 1,850/yr)</option>
+              <option value="M/Cycle+HTV+PSV">🏍️+🚛+🚌 Bike + HTV + PSV (Rs. 1,850/yr)</option>
+              <option value="Car/Jeep+LTV">🚗+🚐 Car/Jeep + LTV (Rs. 1,850/yr)</option>
+              <option value="Car/Jeep+HTV">🚗+🚛 Car/Jeep + HTV (Rs. 1,850/yr)</option>
+              <option value="M/Cycle+Car/Jeep+LTV">🏍️+🚗+🚐 Bike + Car + LTV (Rs. 1,850/yr)</option>
+              <option value="M/Cycle+Car/Jeep+HTV">🏍️+🚗+🚛 Bike + Car + HTV (Rs. 1,850/yr)</option>
+              <option value="M/Cycle+Rickshaw">🏍️+🛺 Bike + Rickshaw (Rs. 450/yr)</option>
+              <option value="M/Cycle+Tractor Agri">🏍️+🌾 Bike + Tractor Agri (Rs. 950/yr)</option>
+              <option value="M/Cycle+Tractor Commercial">🏍️+🚜 Bike + Tractor Com (Rs. 1,400/yr)</option>
+              <option value="Car/Jeep+Tractor Agri">🚗+🌾 Car/Jeep + Tractor Agri (Rs. 1,350/yr)</option>
+              <option value="Car/Jeep+Tractor Commercial">🚗+🚜 Car/Jeep + Tractor Com (Rs. 1,400/yr)</option>
+            </optgroup>
+            <optgroup label="Custom Combination">
+              <option value="CUSTOM">🧩 Custom Combination (Select Multiple...)</option>
+            </optgroup>
           </select>
           <!-- 1-TAP QUICK CATEGORY PILLS -->
           <div class="quick-category-pills" id="quick-cat-pills">
             <span class="cat-pill active" onclick="setQuickCategory('Car/Jeep')" data-cat="Car/Jeep">🚗 Car/Jeep</span>
             <span class="cat-pill" onclick="setQuickCategory('M/Cycle')" data-cat="M/Cycle">🏍️ Bike</span>
-            <span class="cat-pill" onclick="setQuickCategory('M/Cycle+Car/Jeep')" data-cat="M/Cycle+Car/Jeep">🏍️+🚗 Combo</span>
+            <span class="cat-pill" onclick="setQuickCategory('M/Cycle+Car/Jeep')" data-cat="M/Cycle+Car/Jeep">🏍️+🚗 Bike+Car</span>
+            <span class="cat-pill" onclick="setQuickCategory('M/Cycle+LTV')" data-cat="M/Cycle+LTV">🏍️+🚐 Bike+LTV</span>
             <span class="cat-pill" onclick="setQuickCategory('LTV')" data-cat="LTV">🚐 LTV</span>
             <span class="cat-pill" onclick="setQuickCategory('HTV')" data-cat="HTV">🚛 HTV</span>
-            <span class="cat-pill" onclick="setQuickCategory('Rickshaw')" data-cat="Rickshaw">🛺 Rickshaw</span>
+            <span class="cat-pill" onclick="setQuickCategory('CUSTOM')" data-cat="CUSTOM">🧩 Custom Combo</span>
+          </div>
+          <!-- CUSTOM MULTI-CATEGORY COMBO BUILDER -->
+          <div class="custom-combo-panel" id="custom-combo-panel">
+            <div class="custom-combo-header" id="lbl-custom-combo-header">
+              Select all categories printed on the license (Highest category rate applies per DLIMS rules):
+            </div>
+            <div class="combo-check-grid" id="combo-check-grid">
+              <label class="combo-chip"><input type="checkbox" value="M/Cycle" checked onchange="onCustomComboChange(this)"> 🏍️ Bike (450)</label>
+              <label class="combo-chip"><input type="checkbox" value="Car/Jeep" onchange="onCustomComboChange(this)"> 🚗 Car/Jeep (1,350)</label>
+              <label class="combo-chip"><input type="checkbox" value="LTV" checked onchange="onCustomComboChange(this)"> 🚐 LTV (1,850)</label>
+              <label class="combo-chip"><input type="checkbox" value="HTV" onchange="onCustomComboChange(this)"> 🚛 HTV (1,850)</label>
+              <label class="combo-chip"><input type="checkbox" value="PSV" onchange="onCustomComboChange(this)"> 🚌 PSV (1,850)</label>
+              <label class="combo-chip"><input type="checkbox" value="Rickshaw" onchange="onCustomComboChange(this)"> 🛺 Rickshaw (400)</label>
+              <label class="combo-chip"><input type="checkbox" value="Tractor Commercial" onchange="onCustomComboChange(this)"> 🚜 Tractor Com (1,400)</label>
+              <label class="combo-chip"><input type="checkbox" value="Tractor Agri" onchange="onCustomComboChange(this)"> 🌾 Tractor Agri (950)</label>
+            </div>
+            <div class="custom-combo-summary" id="custom-combo-summary">
+              Active Combo: Motorcycle + LTV — Rs. 1,850/yr
+            </div>
           </div>
         </div>
       </div>
@@ -978,6 +1104,11 @@
         <div class="result-title" id="lbl-breakdown-title">Selected Duration Breakdown & Final Total</div>
 
         <div class="breakdown-row">
+          <span id="txt-cat-label">License Category:</span>
+          <strong id="val-category">Motor Car / Jeep</strong>
+        </div>
+
+        <div class="breakdown-row">
           <span id="txt-base-label">Base Renewal Fee (5 Years):</span>
           <strong id="val-base">Rs. 6,750</strong>
         </div>
@@ -1022,10 +1153,10 @@
         <button class="btn-secondary" onclick="copyBreakdown()" id="btn-action-copy-single">
           <span>📄</span> Copy Selected Slip
         </button>
-        <button class="btn-secondary" onclick="window.print()">
+        <button class="btn-secondary" onclick="window.print()" id="btn-action-print">
           <span>🖨️</span> Print Slip / Challan
         </button>
-        <button class="btn-secondary" onclick="openPaymentGuide()">
+        <button class="btn-secondary" onclick="openPaymentGuide()" id="btn-action-guide">
           <span>💳</span> PSID Payment Guide
         </button>
       </div>
@@ -1069,22 +1200,100 @@
   </div>
 
   <script>
-    // Rates & Rules (100% verified DLIMS schedule)
-    const RATES = {
-      "Car/Jeep": { rate: 1350, fine50: 675, fine100: 1350, fine250: 3375, name: "Motor Car / Jeep", nameUr: "موٹر کار / جیپ", isCommercial: false },
-      "M/Cycle": { rate: 450, fine50: 225, fine100: 450, fine250: 1125, name: "Motorcycle (Bike)", nameUr: "موٹر سائیکل (بائیک)", isCommercial: false },
-      "M/Cycle+Car/Jeep": { rate: 1350, fine50: 675, fine100: 1350, fine250: 3375, name: "Motorcycle + Car", nameUr: "موٹر سائیکل + کار", isCommercial: false },
-      "LTV": { rate: 1850, fine50: 925, fine100: 1850, fine250: 4625, name: "LTV (Light Transport)", nameUr: "ایل ٹی وی (لائٹ ٹرانسپورٹ)", isCommercial: true },
-      "HTV": { rate: 1850, fine50: 925, fine100: 1850, fine250: 4625, name: "HTV (Heavy Transport)", nameUr: "ایچ ٹی وی (ہیوی ٹرانسپورٹ)", isCommercial: true },
-      "LTV + PSV": { rate: 1850, fine50: 925, fine100: 1850, fine250: 4625, name: "LTV + PSV Commercial", nameUr: "ایل ٹی وی + پی ایس وی کمرشل", isCommercial: true },
-      "HTV + PSV": { rate: 1850, fine50: 925, fine100: 1850, fine250: 4625, name: "HTV + PSV Commercial", nameUr: "ایچ ٹی وی + پی ایس وی کمرشل", isCommercial: true },
-      "Rickshaw": { rate: 400, fine50: 200, fine100: 400, fine250: 1000, name: "Rickshaw", nameUr: "رکشہ", isCommercial: false },
-      "Tractor Commercial": { rate: 1400, fine50: 700, fine100: 1400, fine250: 3500, name: "Tractor Commercial", nameUr: "ٹریکٹر کمرشل", isCommercial: true },
-      "Tractor Agri": { rate: 950, fine50: 475, fine100: 950, fine250: 2375, name: "Tractor Agriculture", nameUr: "ٹریکٹر زرعی", isCommercial: false },
-      "Invalid Carriage": { rate: 0, fine50: 0, fine100: 0, fine250: 0, name: "Invalid Carriage", nameUr: "معذور افراد گاڑی", isCommercial: false }
+    // Helper to build uniform rate entry (avoids duplicating fine tier math)
+    function makeRateEntry(rate, name, nameUr, isCommercial) {
+      return {
+        rate: rate,
+        fine50: Math.round(rate * 0.5),
+        fine100: rate,
+        fine250: Math.round(rate * 2.5),
+        name: name,
+        nameUr: nameUr,
+        isCommercial: isCommercial
+      };
+    }
+
+    // Individual base categories (also used by Custom Combination Builder)
+    const BASE_CATEGORIES = {
+      "M/Cycle": makeRateEntry(450, "Motorcycle (Bike)", "موٹر سائیکل (بائیک)", false),
+      "Car/Jeep": makeRateEntry(1350, "Motor Car / Jeep", "موٹر کار / جیپ", false),
+      "LTV": makeRateEntry(1850, "LTV (Light Transport)", "ایل ٹی وی (لائٹ ٹرانسپورٹ)", true),
+      "HTV": makeRateEntry(1850, "HTV (Heavy Transport)", "ایچ ٹی وی (ہیوی ٹرانسپورٹ)", true),
+      "PSV": makeRateEntry(1850, "PSV Commercial", "پی ایس وی کمرشل", true),
+      "Rickshaw": makeRateEntry(400, "Rickshaw", "رکشہ", false),
+      "Tractor Commercial": makeRateEntry(1400, "Tractor Commercial", "ٹریکٹر کمرشل", true),
+      "Tractor Agri": makeRateEntry(950, "Tractor Agriculture", "ٹریکٹر زرعی", false),
+      "Agriculture": makeRateEntry(1350, "Agriculture", "ایگریکلچر", false),
+      "Invalid Carriage": makeRateEntry(0, "Invalid Carriage", "معذور افراد گاڑی", false)
     };
 
+    // Rates & Rules (100% verified DLIMS schedule + all official & common combinations)
+    const RATES = {
+      // Single categories
+      "Car/Jeep": BASE_CATEGORIES["Car/Jeep"],
+      "M/Cycle": BASE_CATEGORIES["M/Cycle"],
+      "LTV": BASE_CATEGORIES["LTV"],
+      "HTV": BASE_CATEGORIES["HTV"],
+      "Rickshaw": BASE_CATEGORIES["Rickshaw"],
+      "Tractor Commercial": BASE_CATEGORIES["Tractor Commercial"],
+      "Tractor Agri": BASE_CATEGORIES["Tractor Agri"],
+      "Agriculture": BASE_CATEGORIES["Agriculture"],
+      "Invalid Carriage": BASE_CATEGORIES["Invalid Carriage"],
+
+      // Official DLIMS & Common Combinations (highest category rate applies)
+      "M/Cycle+Car/Jeep": makeRateEntry(1350, "Motorcycle + Car/Jeep", "موٹر سائیکل + کار/جیپ", false),
+      "M/Cycle+LTV": makeRateEntry(1850, "Motorcycle + LTV", "موٹر سائیکل + ایل ٹی وی", true),
+      "M/Cycle+HTV": makeRateEntry(1850, "Motorcycle + HTV", "موٹر سائیکل + ایچ ٹی وی", true),
+      "M/Cycle+PSV": makeRateEntry(1850, "Motorcycle + PSV Commercial", "موٹر سائیکل + پی ایس وی", true),
+      "LTV + PSV": makeRateEntry(1850, "LTV + PSV Commercial", "ایل ٹی وی + پی ایس وی کمرشل", true),
+      "HTV + PSV": makeRateEntry(1850, "HTV + PSV Commercial", "ایچ ٹی وی + پی ایس وی کمرشل", true),
+      "M/Cycle+LTV+Trac Com": makeRateEntry(1850, "Motorcycle + LTV + Tractor Com", "موٹر سائیکل + ایل ٹی وی + ٹریکٹر کمرشل", true),
+      "M/Cycle+LTV+PSV": makeRateEntry(1850, "Motorcycle + LTV + PSV", "موٹر سائیکل + ایل ٹی وی + پی ایس وی", true),
+      "M/Cycle+HTV+PSV": makeRateEntry(1850, "Motorcycle + HTV + PSV", "موٹر سائیکل + ایچ ٹی وی + پی ایس وی", true),
+      "Car/Jeep+LTV": makeRateEntry(1850, "Car/Jeep + LTV", "کار/جیپ + ایل ٹی وی", true),
+      "Car/Jeep+HTV": makeRateEntry(1850, "Car/Jeep + HTV", "کار/جیپ + ایچ ٹی وی", true),
+      "M/Cycle+Car/Jeep+LTV": makeRateEntry(1850, "Motorcycle + Car/Jeep + LTV", "موٹر سائیکل + کار + ایل ٹی وی", true),
+      "M/Cycle+Car/Jeep+HTV": makeRateEntry(1850, "Motorcycle + Car/Jeep + HTV", "موٹر سائیکل + کار + ایچ ٹی وی", true),
+      "M/Cycle+Rickshaw": makeRateEntry(450, "Motorcycle + Rickshaw", "موٹر سائیکل + رکشہ", false),
+      "M/Cycle+Tractor Agri": makeRateEntry(950, "Motorcycle + Tractor Agri", "موٹر سائیکل + ٹریکٹر زرعی", false),
+      "M/Cycle+Tractor Commercial": makeRateEntry(1400, "Motorcycle + Tractor Commercial", "موٹر سائیکل + ٹریکٹر کمرشل", true),
+      "Car/Jeep+Tractor Agri": makeRateEntry(1350, "Car/Jeep + Tractor Agri", "کار/جیپ + ٹریکٹر زرعی", false),
+      "Car/Jeep+Tractor Commercial": makeRateEntry(1400, "Car/Jeep + Tractor Commercial", "کار/جیپ + ٹریکٹر کمرشل", true)
+    };
+
+    // Resolve either a preset category or an arbitrary custom checkbox combination
+    function resolveSelectedCategory() {
+      const catKey = document.getElementById("category").value;
+      if (catKey !== "CUSTOM") {
+        return RATES[catKey] || RATES["Car/Jeep"];
+      }
+
+      const checkedBoxes = Array.from(document.querySelectorAll("#combo-check-grid input[type='checkbox']:checked"));
+      const selected = checkedBoxes
+        .map(cb => BASE_CATEGORIES[cb.value])
+        .filter(Boolean);
+
+      if (selected.length === 0) {
+        return BASE_CATEGORIES["M/Cycle"];
+      }
+
+      const maxRate = Math.max(...selected.map(item => item.rate));
+      const namesEn = selected.map(item => item.name.replace(" (Bike)", "").replace(" (Light Transport)", "").replace(" (Heavy Transport)", "")).join(" + ");
+      const namesUr = selected.map(item => item.nameUr).join(" + ");
+      const isComm = selected.some(item => item.isCommercial);
+
+      return makeRateEntry(maxRate, namesEn, namesUr, isComm);
+    }
+
     let isUrdu = false;
+
+    // Format Date as local YYYY-MM-DD (prevents UTC midnight off-by-1-day bug in PKT)
+    function formatLocalDate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
 
     function init() {
       // Default: today & 5 years ago
@@ -1092,8 +1301,8 @@
       const past = new Date();
       past.setFullYear(today.getFullYear() - 5);
 
-      document.getElementById("expiry-date").value = today.toISOString().split("T")[0];
-      document.getElementById("issue-date").value = past.toISOString().split("T")[0];
+      document.getElementById("expiry-date").value = formatLocalDate(today);
+      document.getElementById("issue-date").value = formatLocalDate(past);
 
       // Register PWA service worker if supported
       if ('serviceWorker' in navigator) {
@@ -1108,8 +1317,8 @@
       const past = new Date();
       past.setFullYear(today.getFullYear() - 5);
 
-      document.getElementById("expiry-date").value = today.toISOString().split("T")[0];
-      document.getElementById("issue-date").value = past.toISOString().split("T")[0];
+      document.getElementById("expiry-date").value = formatLocalDate(today);
+      document.getElementById("issue-date").value = formatLocalDate(past);
       document.getElementById("license-type").value = "regular";
       document.getElementById("category").value = "Car/Jeep";
       document.getElementById("years").value = "5";
@@ -1117,6 +1326,7 @@
       document.getElementById("chk-courier").checked = true;
 
       syncCategoryPills("Car/Jeep");
+      toggleCustomComboPanel("Car/Jeep");
       syncYearButtons(5);
       onTypeChange();
       showToast(isUrdu ? "فارم دوبارہ ری سیٹ کر دیا گیا ہے" : "Reset to default settings", "🔄");
@@ -1141,7 +1351,7 @@
         d.setMonth(today.getMonth() - 6); // > 3y overdue (Re-test alert)
       }
 
-      document.getElementById("expiry-date").value = d.toISOString().split("T")[0];
+      document.getElementById("expiry-date").value = formatLocalDate(d);
       calculate();
     }
 
@@ -1149,12 +1359,31 @@
     function setQuickCategory(catVal) {
       document.getElementById("category").value = catVal;
       syncCategoryPills(catVal);
+      toggleCustomComboPanel(catVal);
       calculate();
     }
 
     function onCategorySelectChange() {
       const catVal = document.getElementById("category").value;
       syncCategoryPills(catVal);
+      toggleCustomComboPanel(catVal);
+      calculate();
+    }
+
+    function toggleCustomComboPanel(catVal) {
+      const panel = document.getElementById("custom-combo-panel");
+      if (panel) {
+        panel.style.display = (catVal === "CUSTOM") ? "flex" : "none";
+      }
+    }
+
+    function onCustomComboChange(cb) {
+      const checkedCount = document.querySelectorAll("#combo-check-grid input[type='checkbox']:checked").length;
+      if (checkedCount === 0) {
+        cb.checked = true;
+        showToast(isUrdu ? "کم از کم ایک کیٹیگری منتخب رکھیں" : "Select at least 1 vehicle category", "⚠️");
+        return;
+      }
       calculate();
     }
 
@@ -1224,12 +1453,24 @@
     }
 
     function calculate() {
-      const catKey = document.getElementById("category").value;
-      const cat = RATES[catKey] || RATES["Car/Jeep"];
+      const cat = resolveSelectedCategory();
       const years = parseInt(document.getElementById("years").value, 10);
       const expiryVal = document.getElementById("expiry-date").value;
       const isInternational = document.getElementById("license-type").value === "international";
       const maxYears = isInternational ? 3 : 5;
+
+      // Update active category display & custom combo summary
+      const displayCatName = isUrdu ? (cat.nameUr || cat.name) : cat.name;
+      const valCatEl = document.getElementById("val-category");
+      if (valCatEl) {
+        valCatEl.textContent = displayCatName;
+      }
+      const comboSummaryEl = document.getElementById("custom-combo-summary");
+      if (comboSummaryEl) {
+        comboSummaryEl.textContent = isUrdu
+          ? `منتخب کمبینیشن: ${displayCatName} — ${cat.rate.toLocaleString()} روپے/سال`
+          : `Active Combo: ${displayCatName} — Rs. ${cat.rate.toLocaleString()}/yr`;
+      }
 
       // 1. Base Fee
       const baseFee = cat.rate * years;
@@ -1267,7 +1508,7 @@
         today.setHours(0, 0, 0, 0);
 
         const diffTime = today.getTime() - expiry.getTime();
-        const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+        const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
 
         if (diffDays <= 0) {
           statusClass = "status-valid";
@@ -1394,8 +1635,7 @@
 
     // Build formatted citizen quote text for all years
     function generateCitizenQuoteText() {
-      const catKey = document.getElementById("category").value;
-      const cat = RATES[catKey] || RATES["Car/Jeep"];
+      const cat = resolveSelectedCategory();
       const isInternational = document.getElementById("license-type").value === "international";
       const maxYears = isInternational ? 3 : 5;
 
@@ -1469,9 +1709,10 @@
       window.open(url, "_blank");
     }
 
-    // Single selected year slip WhatsApp
-    function shareWhatsAppSingle() {
-      const cat = document.getElementById("category").options[document.getElementById("category").selectedIndex].text;
+    // Helper to build selected single-year slip text (Urdu or English)
+    function getSelectedSlipText(isMarkdown) {
+      const catObj = resolveSelectedCategory();
+      const cat = isUrdu ? (catObj.nameUr || catObj.name) : catObj.name;
       const years = document.getElementById("years").value;
       const total = document.getElementById("val-total").textContent;
       const base = document.getElementById("val-base").textContent;
@@ -1480,7 +1721,21 @@
       const fac = document.getElementById("chk-facilitator").checked ? "Rs. 950" : "Rs. 0";
       const cour = document.getElementById("chk-courier").checked ? "Rs. 480" : "Rs. 0";
 
-      const text = `*Punjab Driving License Renewal Fee Summary*\n` +
+      const b = isMarkdown ? "*" : "";
+      if (isUrdu) {
+        return `${b}پنجاب ڈرائیونگ لائسنس تجدید فیس رسید${b}\n` +
+          `• کیٹیگری: ${cat}\n` +
+          `• تجدید کی مدت: ${years} سال\n` +
+          `• بنیادی فیس: ${base}\n` +
+          `• تاخیری جرمانہ: ${fine}\n` +
+          `• دستک فیسیلیٹیٹر: ${fac}\n` +
+          `• کوریئر ڈلیوری: ${cour}\n` +
+          `• آئی ٹی پلیٹ فارم فیس: Rs. 15\n` +
+          `${b}کل واجب الادا رقم: ${total}${b}\n\n` +
+          `ماخذ: https://dlims.punjab.gov.pk/fee_structure`;
+      }
+
+      return `${b}PUNJAB DRIVING LICENSE RENEWAL SUMMARY${b}\n` +
         `• Category: ${cat}\n` +
         `• Renewal Duration: ${years} Year(s)\n` +
         `• Base Fee: ${base}\n` +
@@ -1488,39 +1743,24 @@
         `• Dastak Facilitator: ${fac}\n` +
         `• Courier Delivery: ${cour}\n` +
         `• Platform Fee: Rs. 15\n` +
-        `*TOTAL PAYABLE: ${total}*\n\n` +
+        `${b}TOTAL PAYABLE: ${total}${b}\n\n` +
         `Calculated via: https://itszeeshanrajput.github.io/dlims-fee-calculator/`;
+    }
 
+    // Single selected year slip WhatsApp
+    function shareWhatsAppSingle() {
+      const text = getSelectedSlipText(true);
       const url = "https://wa.me/?text=" + encodeURIComponent(text);
       window.open(url, "_blank");
     }
 
     // Single selected year slip copy
     function copyBreakdown() {
-      const cat = document.getElementById("category").options[document.getElementById("category").selectedIndex].text;
-      const years = document.getElementById("years").value;
-      const total = document.getElementById("val-total").textContent;
-      const base = document.getElementById("val-base").textContent;
-      const hasFine = document.getElementById("row-fine").style.display !== "none";
-      const fine = hasFine ? document.getElementById("val-fine").textContent : "Rs. 0";
-      const fac = document.getElementById("chk-facilitator").checked ? "Rs. 950" : "Rs. 0";
-      const cour = document.getElementById("chk-courier").checked ? "Rs. 480" : "Rs. 0";
-
-      const txt = `PUNJAB DRIVING LICENSE RENEWAL\n` +
-        `Category: ${cat}\n` +
-        `Duration: ${years} Year(s)\n` +
-        `Base Fee: ${base}\n` +
-        `Late Fine: ${fine}\n` +
-        `Dastak Facilitator: ${fac}\n` +
-        `Courier Delivery: ${cour}\n` +
-        `Platform Fee: Rs. 15\n` +
-        `TOTAL PAYABLE: ${total}\n` +
-        `Source: https://dlims.punjab.gov.pk/fee_structure`;
-
+      const txt = getSelectedSlipText(false);
       navigator.clipboard.writeText(txt).then(() => {
         showToast(isUrdu ? "منتخب شدہ سال کی رسید کاپی ہو گئی!" : "Selected Year Slip copied to clipboard!", "📄");
       }).catch(() => {
-        prompt("Copy text:", txt);
+        prompt(isUrdu ? "رسید کاپی کریں:" : "Copy text:", txt);
       });
     }
 
@@ -1566,79 +1806,86 @@
       const catPills = document.querySelectorAll("#quick-cat-pills .cat-pill");
       const yearBtns = document.querySelectorAll("#years-pill-group .year-btn");
 
-      if (isUrdu) {
-        document.getElementById("ui-title").textContent = "پنجاب ڈرائیونگ لائسنس تجدید فیس کیلکولیٹر";
-        document.getElementById("ui-subtitle").textContent = "حکومت پنجاب • DLIMS اور دستک فیس شیڈول";
-        document.getElementById("lbl-issue").textContent = "1. لائسنس جاری ہونے کی تاریخ (تاریخ اجراء)";
-        document.getElementById("lbl-expiry").textContent = "2. لائسنس کی معیاد ختم ہونے کی تاریخ (تاریخ تنسیخ)";
-        document.getElementById("lbl-type").textContent = "3. لائسنس کی قسم";
-        document.getElementById("lbl-cat").textContent = "4. گاڑی کی کیٹیگری";
-        document.getElementById("lbl-years").textContent = "5. کتنے سال کے لیے تجدید کروانی ہے؟";
-        document.getElementById("lbl-fac-title").textContent = "دستک ڈور سٹیپ فیسیلیٹیٹر فیس (950 روپے)";
-        document.getElementById("lbl-cour-title").textContent = "سمارٹ کارڈ کورئیر ڈلیوری فیس (480 روپے)";
-        document.getElementById("lbl-all-years-title").textContent = "⚡ 1–5 سال کا مکمل فیس شیڈول (شہری کوٹیشن)";
-        document.getElementById("lbl-all-years-sub").textContent = "شہری کو بھیجنے کے لیے 1 کلک میں تمام سالوں کی فیس کاپی یا واٹس ایپ کریں۔";
-        document.getElementById("btn-copy-all-mini").innerHTML = "<span>📋</span> تمام سال کاپی کریں";
-        document.getElementById("btn-wa-all-mini").innerHTML = "<span>📲</span> تمام سال واٹس ایپ";
-        document.getElementById("lbl-breakdown-title").textContent = "منتخب شدہ مدت کی فیس تفصیل اور کل رقم";
-        document.getElementById("txt-total-label").textContent = "کل واجب الادا رقم:";
-        document.getElementById("btn-action-wa-all").innerHTML = "<span>📲</span> تمام سال (1-5) واٹس ایپ";
-        document.getElementById("btn-action-copy-all").innerHTML = "<span>📋</span> تمام سال (1-5) کاپی کریں";
-        document.getElementById("btn-action-wa-single").innerHTML = "<span>💬</span> منتخب سال واٹس ایپ";
-        document.getElementById("btn-action-copy-single").innerHTML = "<span>📄</span> منتخب رسید کاپی کریں";
+      const textMap = isUrdu ? {
+        "ui-title": "پنجاب ڈرائیونگ لائسنس تجدید فیس کیلکولیٹر",
+        "ui-subtitle": "حکومت پنجاب • DLIMS اور دستک فیس شیڈول",
+        "lbl-issue": "1. لائسنس جاری ہونے کی تاریخ (تاریخ اجراء)",
+        "lbl-expiry": "2. لائسنس کی معیاد ختم ہونے کی تاریخ (تاریخ تنسیخ)",
+        "lbl-type": "3. لائسنس کی قسم",
+        "lbl-cat": "4. گاڑی کی کیٹیگری اور کمبینیشن",
+        "lbl-custom-combo-header": "لائسنس پر درج تمام کیٹیگریز منتخب کریں (DLIMS کے مطابق سب سے بڑی کیٹیگری کا ریٹ لاگو ہوگا):",
+        "txt-cat-label": "لائسنس کیٹیگری:",
+        "lbl-years": "5. کتنے سال کے لیے تجدید کروانی ہے؟",
+        "lbl-fac-title": "دستک ڈور سٹیپ فیسیلیٹیٹر فیس (950 روپے)",
+        "lbl-cour-title": "سمارٹ کارڈ کورئیر ڈلیوری فیس (480 روپے)",
+        "lbl-all-years-title": "⚡ 1–5 سال کا مکمل فیس شیڈول (شہری کوٹیشن)",
+        "lbl-all-years-sub": "شہری کو بھیجنے کے لیے 1 کلک میں تمام سالوں کی فیس کاپی یا واٹس ایپ کریں۔",
+        "lbl-breakdown-title": "منتخب شدہ مدت کی فیس تفصیل اور کل رقم",
+        "txt-fine-label": "تاخیری تجدید جرمانہ:",
+        "txt-fac-label": "دستک ڈور سٹیپ فیسیلیٹیٹر فیس:",
+        "txt-cour-label": "کوریئر ڈلیوری فیس:",
+        "txt-plat-label": "حکومتی پلیٹ فارم / آئی ٹی فیس:",
+        "txt-total-label": "کل واجب الادا رقم:"
+      } : {
+        "ui-title": "Punjab Driving License Renewal Calculator",
+        "ui-subtitle": "Official DLIMS & Dastak Platform Fee Schedule",
+        "lbl-issue": "1. License Issue Date (تاریخ اجراء)",
+        "lbl-expiry": "2. License Expiry Date (تاریخ تنسیخ)",
+        "lbl-type": "3. License Type",
+        "lbl-cat": "4. Vehicle Category & Combinations",
+        "lbl-custom-combo-header": "Select all categories printed on the license (Highest category rate applies per DLIMS rules):",
+        "txt-cat-label": "License Category:",
+        "lbl-years": "5. How many years do you want to renew?",
+        "lbl-fac-title": "Dastak Doorstep Facilitator Fee (Rs. 950)",
+        "lbl-cour-title": "Smart Card Courier Delivery Fee (Rs. 480)",
+        "lbl-all-years-title": "⚡ 1–5 Years Fee Comparison (شہری فیس کوٹیشن)",
+        "lbl-all-years-sub": "Tap any year to select, or copy all at once to send to the citizen.",
+        "lbl-breakdown-title": "Selected Duration Breakdown & Final Total",
+        "txt-fine-label": "Late Renewal Fine:",
+        "txt-fac-label": "Dastak Doorstep Facilitator Fee:",
+        "txt-cour-label": "Courier Delivery Fee:",
+        "txt-plat-label": "Government Platform / IT Fee:",
+        "txt-total-label": "Total Payable Amount:"
+      };
 
-        if (catPills.length >= 6) {
-          catPills[0].textContent = "🚗 کار / جیپ";
-          catPills[1].textContent = "🏍️ بائیک";
-          catPills[2].textContent = "🏍️+🚗 بائیک + کار";
-          catPills[3].textContent = "🚐 ایل ٹی وی";
-          catPills[4].textContent = "🚛 ایچ ٹی وی";
-          catPills[5].textContent = "🛺 رکشہ";
-        }
-        if (yearBtns.length >= 5) {
-          yearBtns[0].textContent = "1 سال";
-          yearBtns[1].textContent = "2 سال";
-          yearBtns[2].textContent = "3 سال";
-          yearBtns[3].textContent = "4 سال";
-          yearBtns[4].textContent = "5 سال ⭐";
-        }
-      } else {
-        document.getElementById("ui-title").textContent = "Punjab Driving License Renewal Calculator";
-        document.getElementById("ui-subtitle").textContent = "Official DLIMS & Dastak Platform Fee Schedule";
-        document.getElementById("lbl-issue").textContent = "1. License Issue Date (تاریخ اجراء)";
-        document.getElementById("lbl-expiry").textContent = "2. License Expiry Date (تاریخ تنسیخ)";
-        document.getElementById("lbl-type").textContent = "3. License Type";
-        document.getElementById("lbl-cat").textContent = "4. Vehicle Category";
-        document.getElementById("lbl-years").textContent = "5. How many years do you want to renew?";
-        document.getElementById("lbl-fac-title").textContent = "Dastak Doorstep Facilitator Fee (Rs. 950)";
-        document.getElementById("lbl-cour-title").textContent = "Smart Card Courier Delivery Fee (Rs. 480)";
-        document.getElementById("lbl-all-years-title").textContent = "⚡ 1–5 Years Fee Comparison (شہری فیس کوٹیشن)";
-        document.getElementById("lbl-all-years-sub").textContent = "Tap any year to select, or copy all at once to send to the citizen.";
-        document.getElementById("btn-copy-all-mini").innerHTML = "<span>📋</span> Copy All (1–5y)";
-        document.getElementById("btn-wa-all-mini").innerHTML = "<span>📲</span> WhatsApp All";
-        document.getElementById("lbl-breakdown-title").textContent = "Selected Duration Breakdown & Final Total";
-        document.getElementById("txt-total-label").textContent = "Total Payable Amount:";
-        document.getElementById("btn-action-wa-all").innerHTML = "<span>📲</span> WhatsApp All (1–5y)";
-        document.getElementById("btn-action-copy-all").innerHTML = "<span>📋</span> Copy All (1–5y) Quote";
-        document.getElementById("btn-action-wa-single").innerHTML = "<span>💬</span> WhatsApp Selected Slip";
-        document.getElementById("btn-action-copy-single").innerHTML = "<span>📄</span> Copy Selected Slip";
+      const htmlMap = isUrdu ? {
+        "btn-copy-all-mini": "<span>📋</span> تمام سال کاپی کریں",
+        "btn-wa-all-mini": "<span>📲</span> تمام سال واٹس ایپ",
+        "btn-action-wa-all": "<span>📲</span> تمام سال (1-5) واٹس ایپ",
+        "btn-action-copy-all": "<span>📋</span> تمام سال (1-5) کاپی کریں",
+        "btn-action-wa-single": "<span>💬</span> منتخب سال واٹس ایپ",
+        "btn-action-copy-single": "<span>📄</span> منتخب رسید کاپی کریں",
+        "btn-action-print": "<span>🖨️</span> پرنٹ رسید / چالان",
+        "btn-action-guide": "<span>💳</span> ادائیگی کا طریقہ (PSID)"
+      } : {
+        "btn-copy-all-mini": "<span>📋</span> Copy All (1–5y)",
+        "btn-wa-all-mini": "<span>📲</span> WhatsApp All",
+        "btn-action-wa-all": "<span>📲</span> WhatsApp All (1–5y)",
+        "btn-action-copy-all": "<span>📋</span> Copy All (1–5y) Quote",
+        "btn-action-wa-single": "<span>💬</span> WhatsApp Selected Slip",
+        "btn-action-copy-single": "<span>📄</span> Copy Selected Slip",
+        "btn-action-print": "<span>🖨️</span> Print Slip / Challan",
+        "btn-action-guide": "<span>💳</span> PSID Payment Guide"
+      };
 
-        if (catPills.length >= 6) {
-          catPills[0].textContent = "🚗 Car/Jeep";
-          catPills[1].textContent = "🏍️ Bike";
-          catPills[2].textContent = "🏍️+🚗 Combo";
-          catPills[3].textContent = "🚐 LTV";
-          catPills[4].textContent = "🚛 HTV";
-          catPills[5].textContent = "🛺 Rickshaw";
-        }
-        if (yearBtns.length >= 5) {
-          yearBtns[0].textContent = "1 Year";
-          yearBtns[1].textContent = "2 Years";
-          yearBtns[2].textContent = "3 Years";
-          yearBtns[3].textContent = "4 Years";
-          yearBtns[4].textContent = "5 Years ⭐";
-        }
-      }
+      Object.entries(textMap).forEach(([id, txt]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      });
+      Object.entries(htmlMap).forEach(([id, html]) => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = html;
+      });
+
+      const pillLabels = isUrdu
+        ? ["🚗 کار / جیپ", "🏍️ بائیک", "🏍️+🚗 بائیک + کار", "🏍️+🚐 بائیک + ایل ٹی وی", "🚐 ایل ٹی وی", "🚛 ایچ ٹی وی", "🧩 کسٹم کمبینیشن"]
+        : ["🚗 Car/Jeep", "🏍️ Bike", "🏍️+🚗 Bike+Car", "🏍️+🚐 Bike+LTV", "🚐 LTV", "🚛 HTV", "🧩 Custom Combo"];
+      catPills.forEach((pill, i) => { if (pillLabels[i]) pill.textContent = pillLabels[i]; });
+
+      const yearLabels = isUrdu
+        ? ["1 سال", "2 سال", "3 سال", "4 سال", "5 سال ⭐"]
+        : ["1 Year", "2 Years", "3 Years", "4 Years", "5 Years ⭐"];
+      yearBtns.forEach((btn, i) => { if (yearLabels[i]) btn.textContent = yearLabels[i]; });
 
       calculate();
     }

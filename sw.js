@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dlims-calc-v1';
+const CACHE_NAME = 'dlims-calc-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -27,8 +27,22 @@ self.addEventListener('activate', (e) => {
   self.clients.claim();
 });
 
+// Network-first so deployed rate/UI updates are fetched immediately when online,
+// falling back to offline cache when disconnected.
 self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET') return;
+
   e.respondWith(
-    caches.match(e.request).then((res) => res || fetch(e.request).catch(() => caches.match('./index.html')))
+    fetch(e.request)
+      .then((networkRes) => {
+        if (networkRes && networkRes.status === 200 && e.request.url.startsWith(self.location.origin)) {
+          const copy = networkRes.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy));
+        }
+        return networkRes;
+      })
+      .catch(() =>
+        caches.match(e.request).then((cachedRes) => cachedRes || caches.match('./index.html'))
+      )
   );
 });

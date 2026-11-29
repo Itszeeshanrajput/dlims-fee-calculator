@@ -91,5 +91,27 @@ class TestRenewalCalculations(unittest.TestCase):
         self.assertIn("1 سال: Rs. 2,795", txt_ur)
         self.assertIn("5 سال: Rs. 8,195", txt_ur)
 
+    def test_official_and_custom_combinations(self):
+        future_date = (datetime.date.today() + datetime.timedelta(days=10)).strftime("%Y-%m-%d")
+        # Official M/Cycle+LTV: 1850/yr
+        res_ltv = calculate_renewal(category="M/Cycle+LTV", expiry_date=future_date, years=1, include_facilitator=False, include_courier=False, include_platform=False)
+        self.assertEqual(res_ltv["rate_per_annum"], 1850)
+        self.assertEqual(res_ltv["total_fee"], 1850)
+
+        # Dynamic custom combo Bike + HTV: max(450, 1850) = 1850/yr
+        res_htv = calculate_renewal(category="Bike + HTV", expiry_date=future_date, years=2, include_facilitator=False, include_courier=False, include_platform=False)
+        self.assertEqual(res_htv["rate_per_annum"], 1850)
+        self.assertEqual(res_htv["total_fee"], 3700)
+
+        # Dynamic combo M/Cycle + Rickshaw: max(450, 400) = 450/yr
+        res_rick = calculate_renewal(category="M/Cycle + Rickshaw", expiry_date=future_date, years=1, include_facilitator=False, include_courier=False, include_platform=False)
+        self.assertEqual(res_rick["rate_per_annum"], 450)
+        self.assertEqual(res_rick["total_fee"], 450)
+
+        # Dynamic combo Car/Jeep + Tractor Commercial: max(1350, 1400) = 1400/yr
+        res_trac = calculate_renewal(category="Car/Jeep + Tractor Commercial", expiry_date=future_date, years=1, include_facilitator=False, include_courier=False, include_platform=False)
+        self.assertEqual(res_trac["rate_per_annum"], 1400)
+        self.assertEqual(res_trac["total_fee"], 1400)
+
 if __name__ == "__main__":
     unittest.main()
