@@ -49,7 +49,8 @@ class TestServer(unittest.TestCase):
         self.assertEqual(status, 200)
         data = json.loads(body)["data"]
         self.assertEqual(data["fine_amount"], 7425)
-        self.assertEqual(data["total_fee"], 15605)
+        self.assertEqual(data["system_fee"], 15)
+        self.assertEqual(data["total_fee"], 15620)
 
     def test_strict_params(self):
         bad = [

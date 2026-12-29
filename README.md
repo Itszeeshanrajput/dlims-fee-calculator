@@ -24,12 +24,18 @@ amount governs; do not "fix" rates from district pages.
   91 days–<1 year = 100%). Feb 29 anniversaries fall on Feb 28.
   Example: Bike+Car, expiry 2024-10-15, calculated 2026-12-30, 5 years,
   Dastak + courier → base 6,750 + fine 7,425 + facilitator 950 + courier 480
-  + system 0 = **Rs. 15,605**.
+  + transaction/system 15 = **Rs. 15,620**. (The verified official Dastak
+  calculation for this case showed system fee 0 and total Rs. 15,605; the
+  Rs. 15 transaction tax is added by default per owner instruction, so this
+  estimate = official + Rs. 15. Pass `--system-fee 0` to match the official
+  screenshot exactly.)
 - **Channel fees:** Dastak doorstep facilitator Rs. 950 (doorstep only);
   Khidmat Markaz/centre Rs. 0. Courier Rs. 480 (toggleable; whether
-  self-collection avoids it is unverified). System/platform fee defaults
-  Rs. 0 — some Dastak listings report Rs. 15, the verified calculation showed
-  0, so it is opt-in (`--system-fee 15`).
+  self-collection avoids it is unverified). A Rs. 15 transaction/system fee
+  is included by default in every estimate (owner instruction; some Dastak
+  listings report Rs. 15, while the verified official calculation showed
+  system fee 0 — so estimates run Rs. 15 above that official total).
+  Exclude it with `--system-fee 0` (CLI) / `system_fee=0` (API).
 - **Original licence lost/damaged:** official duplicate fee is added
   (Rs. 100/150/200 by category) — UI toggle / CLI `--duplicate` / API
   `duplicate=true`.

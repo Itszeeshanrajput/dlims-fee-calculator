@@ -6,7 +6,9 @@ Late fine ACCUMULATES (not capped at 250%):
     fine = full_calendar_years_overdue x 250% of annual fee
          + remainder band (days after the last expiry anniversary):
              0-30 days = 0, 31-90 days = 50%, 91 days-<1 year = 100%.
-System/platform fee defaults to Rs. 0 (opt-in via system_fee). Facilitator
+Transaction/system fee of Rs. 15 is included by default in every estimate
+(owner instruction; the verified official calculation showed system fee 0,
+so the estimate is official + Rs. 15 unless system_fee=0 is passed). Facilitator
 Rs. 950 is the Dastak doorstep charge only. If the original licence is
 lost/damaged, the official duplicate fee is added (include_duplicate=True).
 Unofficial estimate - verify on DLIMS/Dastak before paying.
@@ -385,7 +387,7 @@ def format_citizen_quote(quote_data, is_urdu=False):
             f"کیٹیگری: {quote_data['category']}",
             f"ختم ہونے کی تاریخ: {quote_data['expiry_date']} | حساب کی تاریخ: {quote_data['as_of']}",
             f"صورتحال: {quote_data['fine_status']}",
-            f"شامل اخراجات: جرمانہ ({quote_data['fine_amount']:,} روپے) | دستک ({quote_data['facilitator_fee']:,} روپے) | کوریئر ({quote_data['courier_fee']:,} روپے) | ڈپلیکیٹ ({quote_data.get('duplicate_fee', 0):,} روپے) | سسٹم ({quote_data['system_fee']:,} روپے)",
+            f"شامل اخراجات: جرمانہ ({quote_data['fine_amount']:,} روپے) | دستک ({quote_data['facilitator_fee']:,} روپے) | کوریئر ({quote_data['courier_fee']:,} روپے) | ڈپلیکیٹ ({quote_data.get('duplicate_fee', 0):,} روپے) | ٹرانزیکشن / سسٹم ({quote_data['system_fee']:,} روپے)",
             "", "*کل رقم سال کے حساب سے:*",
         ]
         for item in quote_data["years_breakdown"]:
@@ -399,7 +401,7 @@ def format_citizen_quote(quote_data, is_urdu=False):
             f"Category: {quote_data['category']}",
             f"Expiry: {quote_data['expiry_date']} | Calculated on: {quote_data['as_of']}",
             f"Status: {quote_data['fine_status']}",
-            f"Included: Fine (Rs. {quote_data['fine_amount']:,}) | Dastak (Rs. {quote_data['facilitator_fee']:,}) | Courier (Rs. {quote_data['courier_fee']:,}) | Duplicate (Rs. {quote_data.get('duplicate_fee', 0):,}) | System (Rs. {quote_data['system_fee']:,})",
+            f"Included: Fine (Rs. {quote_data['fine_amount']:,}) | Dastak (Rs. {quote_data['facilitator_fee']:,}) | Courier (Rs. {quote_data['courier_fee']:,}) | Duplicate (Rs. {quote_data.get('duplicate_fee', 0):,}) | Transaction / System (Rs. {quote_data['system_fee']:,})",
             "", "*TOTAL PAYABLE BY DURATION:*",
         ]
         for item in quote_data["years_breakdown"]:
@@ -433,7 +435,7 @@ def print_renewal_slip(result):
         print(f" Duplicate Fee (original lost/damaged): Rs. {result['duplicate_fee']:,}")
     print(f" Dastak Doorstep Facilitator Fee:       Rs. {result['facilitator_fee']:,}")
     print(f" Smart Card Courier Delivery Fee:       Rs. {result['courier_fee']:,}")
-    print(f" System / Platform Fee:                 Rs. {result['system_fee']:,}")
+    print(f" Transaction / System Fee:                 Rs. {result['system_fee']:,}")
     print("-" * 60)
     print(f" TOTAL ESTIMATE:                        Rs. {result['total_fee']:,} PKR")
     for warning in result.get("warnings", []):
@@ -456,7 +458,7 @@ if __name__ == "__main__":
     parser.add_argument("--duplicate", action="store_true",
                         help="Original licence lost/damaged: add official duplicate fee")
     parser.add_argument("--system-fee", type=int, default=None,
-                        help="System/platform fee Rs. (default 0; pass 15 only if your channel charges it)")
+                        help="Transaction/system fee Rs. (default 15; pass 0 to exclude it)")
     parser.add_argument("--today", "--as-of", dest="as_of", default=None,
                         help="Calculation date YYYY-MM-DD (default today)")
     parser.add_argument("--all-years", action="store_true", help="Generate all-years quote")

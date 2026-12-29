@@ -60,11 +60,11 @@ class TestBoundaryMatrix(unittest.TestCase):
     def test_channel_combos_ground_truth(self):
         base = dict(category="M/Cycle+Car/Jeep", expiry_date="2024-10-15",
                     as_of="2026-12-30", years=5)
-        self.assertEqual(calculate_renewal(**base)["total_fee"], 15605)  # dastak+courier
-        self.assertEqual(calculate_renewal(**base, include_facilitator=False)["total_fee"], 14655)
-        self.assertEqual(calculate_renewal(**base, include_courier=False)["total_fee"], 15125)
+        self.assertEqual(calculate_renewal(**base)["total_fee"], 15620)  # dastak+courier+Rs.15 transaction tax
+        self.assertEqual(calculate_renewal(**base, include_facilitator=False)["total_fee"], 14670)
+        self.assertEqual(calculate_renewal(**base, include_courier=False)["total_fee"], 15140)
         self.assertEqual(calculate_renewal(**base, include_facilitator=False,
-                                           include_courier=False)["total_fee"], 14175)
+                                           include_courier=False)["total_fee"], 14190)
 
     def test_duplicate_addon(self):
         self.assertEqual(duplicate_fee_for(["M/Cycle"]), 100)
@@ -76,7 +76,7 @@ class TestBoundaryMatrix(unittest.TestCase):
         res = calculate_renewal(category="M/Cycle+Car/Jeep", expiry_date="2024-10-15",
                                 as_of="2026-12-30", years=5, include_duplicate=True)
         self.assertEqual(res["duplicate_fee"], 200)
-        self.assertEqual(res["total_fee"], 15805)
+        self.assertEqual(res["total_fee"], 15820)
 
     def test_fine_increase_and_retest_and_free_status(self):
         res = calculate_renewal(category="Car/Jeep", expiry_date="2024-10-15",
@@ -92,7 +92,10 @@ class TestBoundaryMatrix(unittest.TestCase):
                                  include_facilitator=False, include_courier=False)
         self.assertIn("free", free["fine_status"].lower())
         self.assertNotIn("Grace", free["fine_status"])
-        self.assertEqual(free["total_fee"], 0)
+        # Licence itself is free; only the default Rs.15 transaction tax remains.
+        self.assertEqual(free["base_license_fee"], 0)
+        self.assertEqual(free["fine_amount"], 0)
+        self.assertEqual(free["total_fee"], 15)
 
 
 class TestLicenceValidation(unittest.TestCase):

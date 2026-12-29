@@ -305,7 +305,7 @@ function licenceCalc(data,opts){
   const fac=opts.facilitator?data.fees.facilitator_dastak:0;
   const cour=opts.courier?data.fees.courier:0;
   const dup=opts.duplicate?duplicateFeeFor(data,parts):0;
-  const sys=opts.systemFee||0;
+  const sys=opts.systemFee===undefined?((data.fees&&data.fees.system)??15):opts.systemFee;
   if(!Number.isInteger(sys)||sys<0||sys>100000) throw new Error("systemFee out of range");
   return {service,parts,rate,years:opts.years,base,fine,fullYears:full,remainder,
     bandPct,diffDays,statusCode,facilitator:fac,courier:cour,duplicate:dup,system:sys,
@@ -462,7 +462,7 @@ q4:"4. How will you apply?",dastak:"Dastak — doorstep service",dastakSub:"Faci
 centre:"Go myself — Khidmat Markaz / centre",centreSub:"No facilitator fee",
 courier:"Send new card home (courier)",duplicate:"Original licence lost / damaged (duplicate fee)",
 breakdown:"Breakdown",baseFee:"Licence fee ({r} × {y} {yw})",fine:"Late fine",dastakFee:"Dastak facilitator",
-courierFee:"Courier",duplicateFee:"Duplicate fee",total:"Total",
+courierFee:"Courier",duplicateFee:"Duplicate fee",systemFee:"Transaction / system fee",total:"Total",
 totalEmpty:"Your total will appear here",pickFirst:"Choose category + expiry date",
 psidTitle:"How to pay (PSID)",
 psidBody:"This calculator does not generate a PSID. A PSID is issued only after you apply on DLIMS, Dastak or ePay. Before confirming payment in JazzCash, EasyPaisa or your bank app, check that the name and amount on the screen match. Never pay a personal number or an agent.",
@@ -512,7 +512,7 @@ q4:"4۔ طریقہ کار منتخب کریں",dastak:"دستک — گھر پر 
 centre:"خود خدمت مرکز جائیں",centreSub:"کوئی سہولت فیس نہیں",
 courier:"نیا کارڈ گھر بھیجیں (کورئیر)",duplicate:"اصل لائسنس گم / خراب ہے (ڈپلیکیٹ فیس)",
 breakdown:"تفصیل",baseFee:"بنیادی فیس ({r} × {y} {yw})",fine:"تاخیری جرمانہ",dastakFee:"دستک فیس",
-courierFee:"کورئیر فیس",duplicateFee:"ڈپلیکیٹ فیس",total:"کل رقم",
+courierFee:"کورئیر فیس",duplicateFee:"ڈپلیکیٹ فیس",systemFee:"ٹرانزیکشن / سسٹم فیس",total:"کل رقم",
 totalEmpty:"کل رقم یہاں نظر آئے گی",pickFirst:"گاڑی اور تاریخ منتخب کریں",
 psidTitle:"ادائیگی کیسے کریں؟ (PSID)",
 psidBody:"یہ کیلکولیٹر PSID نہیں بناتا۔ PSID صرف DLIMS، دستک یا ePay پر درخواست کے بعد ملتا ہے۔ جاز کیش، ایزی پیسہ یا بینک ایپ میں ادائیگی سے پہلے اسکرین پر نام اور رقم ضرور چیک کریں۔ کبھی کسی ذاتی نمبر یا ایجنٹ کو ادائیگی نہ کریں۔",
@@ -668,6 +668,7 @@ function syncLicence(){
     if(r.duplicate>0)box.appendChild(rowHTML(t("duplicateFee"),r.duplicate));
     if(r.facilitator>0)box.appendChild(rowHTML(t("dastakFee"),r.facilitator));
     if(r.courier>0)box.appendChild(rowHTML(t("courierFee"),r.courier));
+    if(r.system>0)box.appendChild(rowHTML(t("systemFee"),r.system));
     box.appendChild(rowHTML(t("total"),r.total,true));
   }
   for(const id of["btn-wa","btn-copy","btn-print"])$(id).disabled=!r;
@@ -885,7 +886,7 @@ function wire(){
     const r=lastLicence;if(!r)return;
     printSlip(t("title"),[[t("baseFee",{r:fmt(r.rate),y:r.years,yw:r.years===1?t("year"):t("years")}),r.base],
       [t("fine"),r.fine],[t("duplicateFee"),r.duplicate],[t("dastakFee"),r.facilitator],
-      [t("courierFee"),r.courier]],r.total,
+      [t("courierFee"),r.courier],[t("systemFee"),r.system]],r.total,
       r.parts.map(catName).join(" + ")+" · "+t("quoteExpiry")+": "+r.expiry+" · "+statusText(r));
   };
   for(const id of["reg-type","reg-cc","reg-ev-kw","reg-ev-kwh50","reg-weight","reg-value","reg-filer","reg-delay"])

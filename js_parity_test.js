@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Golden parity test: extracts the PURE block from index.html and checks it
    against the same expected values as the Python suite (ground truth
-   Rs. 15,605, fine boundaries, vehicle fixes). Run: node js_parity_test.js */
+   Rs. 15,620 incl. Rs. 15 transaction tax, fine boundaries, vehicle fixes). Run: node js_parity_test.js */
 "use strict";
 const fs = require("fs"), path = require("path");
 const here = __dirname;
@@ -17,7 +17,10 @@ function eq(label, got, want) {
 function throws(label, fn) { try { fn(); console.error(`FAIL ${label}: did not throw`); fails++; } catch (e) {} }
 // Ground truth
 let r = api.licenceCalc(data, {category:"M/Cycle+Car/Jeep",expiry:"2024-10-15",asOf:"2026-12-30",years:5,facilitator:true,courier:true});
-eq("ground fine", r.fine, 7425); eq("ground total", r.total, 15605);
+eq("ground fine", r.fine, 7425); eq("ground system", r.system, 15); eq("ground total", r.total, 15620);
+eq("ground total systemFee 0", api.licenceCalc(data,{category:"M/Cycle+Car/Jeep",expiry:"2024-10-15",asOf:"2026-12-30",years:5,facilitator:true,courier:true,systemFee:0}).total, 15605);
+let demo = api.licenceCalc(data,{category:"Car/Jeep",expiry:"2025-01-27",asOf:"2026-12-30",years:5,facilitator:true,courier:true});
+eq("demo fine", demo.fine, 4725); eq("demo total", demo.total, 12920);
 // Boundaries (car 1350)
 const bounds = [["2024-11-14",0],["2024-11-15",675],["2025-01-13",675],["2025-01-14",1350],
   ["2025-10-15",3375],["2025-11-14",3375],["2025-11-15",4050],["2026-10-15",6750],["2027-10-15",10125]];

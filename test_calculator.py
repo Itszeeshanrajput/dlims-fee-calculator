@@ -14,23 +14,23 @@ class TestRenewalCalculations(unittest.TestCase):
         # Expiry 30 days in future -> 0 fine
         future_date = (datetime.date.today() + datetime.timedelta(days=30)).strftime("%Y-%m-%d")
         res = calculate_renewal(service="regular", category="Car/Jeep", expiry_date=future_date, years=5, include_facilitator=True, include_courier=True, include_platform=True)
-        # Base: 1350 * 5 = 6750, Fine: 0, Fac: 950, Courier: 480, System: 0 -> Total: 8180
+        # Base: 1350 * 5 = 6750, Fine: 0, Fac: 950, Courier: 480, Transaction/System: 15 -> Total: 8195
         self.assertEqual(res["base_license_fee"], 6750)
         self.assertEqual(res["fine_amount"], 0)
         self.assertEqual(res["facilitator_fee"], 950)
         self.assertEqual(res["courier_fee"], 480)
-        self.assertEqual(res["platform_fee"], 0)
-        self.assertEqual(res["system_fee"], 0)
-        self.assertEqual(res["total_fee"], 8180)
+        self.assertEqual(res["platform_fee"], 15)
+        self.assertEqual(res["system_fee"], 15)
+        self.assertEqual(res["total_fee"], 8195)
 
     def test_grace_period_no_fine(self):
         # Expired 15 days ago -> within 30-day grace period -> 0 fine
         grace_date = (datetime.date.today() - datetime.timedelta(days=15)).strftime("%Y-%m-%d")
         res = calculate_renewal(service="regular", category="M/Cycle", expiry_date=grace_date, years=1, include_facilitator=False, include_courier=True, include_platform=True)
-        # Base: 450 * 1 = 450, Fine: 0, Courier: 480, System: 0 -> Total: 930
+        # Base: 450 * 1 = 450, Fine: 0, Courier: 480, Transaction/System: 15 -> Total: 945
         self.assertEqual(res["base_license_fee"], 450)
         self.assertEqual(res["fine_amount"], 0)
-        self.assertEqual(res["total_fee"], 930)
+        self.assertEqual(res["total_fee"], 945)
 
     def test_fine_1_to_3_months(self):
         # Expired 45 days ago -> 50% fine
@@ -55,10 +55,10 @@ class TestRenewalCalculations(unittest.TestCase):
         # (The old flat-cap model wrongly charged 250% = 1125 here.)
         res = calculate_renewal(service="regular", category="M/Cycle", expiry_date="2024-10-15",
                                 as_of="2025-11-19", years=1, include_facilitator=False, include_courier=False)
-        # Motorcycle: 450, Fine: 1125 + 225 = 1350 -> Total: 1800
+        # Motorcycle: 450, Fine: 1125 + 225 = 1350, Transaction/System: 15 -> Total: 1815
         self.assertEqual(res["base_license_fee"], 450)
         self.assertEqual(res["fine_amount"], 1350)
-        self.assertEqual(res["total_fee"], 1800)
+        self.assertEqual(res["total_fee"], 1815)
 
     def test_international_max_3_years(self):
         # International is 1-3 years; asking for 5 is an error (no silent clamping)
@@ -82,19 +82,19 @@ class TestRenewalCalculations(unittest.TestCase):
         future_date = (datetime.date.today() + datetime.timedelta(days=30)).strftime("%Y-%m-%d")
         quote = calculate_all_years_quote(service="regular", category="Car/Jeep", expiry_date=future_date, include_facilitator=True, include_courier=True, include_platform=True)
         self.assertEqual(len(quote["years_breakdown"]), 5)
-        # Year 1: 1350 + 950 + 480 + system 0 = 2780
-        self.assertEqual(quote["years_breakdown"][0]["total_fee"], 2780)
-        # Year 5: 6750 + 950 + 480 + system 0 = 8180
-        self.assertEqual(quote["years_breakdown"][4]["total_fee"], 8180)
+        # Year 1: 1350 + 950 + 480 + transaction/system 15 = 2795
+        self.assertEqual(quote["years_breakdown"][0]["total_fee"], 2795)
+        # Year 5: 6750 + 950 + 480 + transaction/system 15 = 8195
+        self.assertEqual(quote["years_breakdown"][4]["total_fee"], 8195)
         # Citizen quote string
         txt = format_citizen_quote(quote, is_urdu=False)
-        self.assertIn("• 1 Year:  Rs. 2,780", txt)
-        self.assertIn("• 5 Years:  Rs. 8,180", txt)
+        self.assertIn("• 1 Year:  Rs. 2,795", txt)
+        self.assertIn("• 5 Years:  Rs. 8,195", txt)
 
         # Urdu citizen quote string
         txt_ur = format_citizen_quote(quote, is_urdu=True)
-        self.assertIn("1 سال: Rs. 2,780", txt_ur)
-        self.assertIn("5 سال: Rs. 8,180", txt_ur)
+        self.assertIn("1 سال: Rs. 2,795", txt_ur)
+        self.assertIn("5 سال: Rs. 8,195", txt_ur)
 
     def test_official_and_custom_combinations(self):
         future_date = (datetime.date.today() + datetime.timedelta(days=10)).strftime("%Y-%m-%d")
@@ -129,15 +129,21 @@ class TestAccumulatingFine(unittest.TestCase):
 
     def test_ground_truth_official_case(self):
         # Bike+car, expiry 2024-10-15, calc 2026-12-30, 5y, facilitator 950,
-        # courier 480, system 0: base 6750, fine 2x3375+675=7425, total 15605.
+        # courier 480: base 6750, fine 2x3375+675=7425. Official total was
+        # 15605 with system fee 0; default now adds Rs.15 transaction tax.
         res = calculate_renewal(category="M/Cycle+Car/Jeep", expiry_date="2024-10-15",
                                 as_of="2026-12-30", years=5)
         self.assertEqual(res["base_license_fee"], 6750)
         self.assertEqual(res["fine_amount"], 7425)
         self.assertEqual(res["facilitator_fee"], 950)
         self.assertEqual(res["courier_fee"], 480)
-        self.assertEqual(res["system_fee"], 0)
-        self.assertEqual(res["total_fee"], 15605)
+        self.assertEqual(res["system_fee"], 15)
+        self.assertEqual(res["total_fee"], 15620)
+        # Explicit opt-out reproduces the official screenshot exactly.
+        res0 = calculate_renewal(category="M/Cycle+Car/Jeep", expiry_date="2024-10-15",
+                                 as_of="2026-12-30", years=5, system_fee=0)
+        self.assertEqual(res0["system_fee"], 0)
+        self.assertEqual(res0["total_fee"], 15605)
         self.assertEqual(res["warnings"], [])
 
     def test_boundaries_car_1350(self):
@@ -171,13 +177,21 @@ class TestAccumulatingFine(unittest.TestCase):
         # 2y+76d bike-only: 2x1125 + 225 = 2475
         self.assertEqual(self.fine("2024-10-15", "2026-12-30", "M/Cycle"), 2475)
 
-    def test_system_fee_default_zero_and_opt_in(self):
+    def test_system_fee_default_15_and_opt_out(self):
+        # Rs.15 transaction tax included by default (owner instruction).
         res = calculate_renewal(category="Car/Jeep", expiry_date="2027-01-01", as_of="2026-12-30", years=1)
-        self.assertEqual(res["system_fee"], 0)
-        res15 = calculate_renewal(category="Car/Jeep", expiry_date="2027-01-01", as_of="2026-12-30",
-                                  years=1, system_fee=15)
-        self.assertEqual(res15["system_fee"], 15)
-        self.assertEqual(res15["total_fee"], res["total_fee"] + 15)
+        self.assertEqual(res["system_fee"], 15)
+        res0 = calculate_renewal(category="Car/Jeep", expiry_date="2027-01-01", as_of="2026-12-30",
+                                 years=1, system_fee=0)
+        self.assertEqual(res0["system_fee"], 0)
+        self.assertEqual(res["total_fee"], res0["total_fee"] + 15)
+        # Demo case: car-only, expiry 2025-01-27, 5y Dastak+courier, calc
+        # 2026-12-30: base 6750 + fine 4725 + 950 + 480 + 15 = 12920.
+        demo = calculate_renewal(category="Car/Jeep", expiry_date="2025-01-27",
+                                 as_of="2026-12-30", years=5)
+        self.assertEqual(demo["fine_amount"], 4725)
+        self.assertEqual(demo["system_fee"], 15)
+        self.assertEqual(demo["total_fee"], 12920)
         with self.assertRaises(ValueError):
             calculate_renewal(category="Car/Jeep", expiry_date="2027-01-01", system_fee=-1)
 
