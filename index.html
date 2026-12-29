@@ -103,9 +103,10 @@ section.block h3{font-size:.98rem;margin:16px 0 2px;color:var(--green)}
 ul.check{margin:8px 0 0;padding-inline-start:22px}
 ul.check li{margin:4px 0}
 #print-slip{display:none}
+@page{size:A4;margin:12mm}
 @media print{
   body{background:#fff}.wrap,.sticky{display:none!important}
-  #print-slip{display:block;max-width:600px;margin:20px auto;font-size:16px;color:#000}
+  #print-slip{display:block;max-width:100%;margin:0;font-size:13.5px;line-height:1.35;color:#000;font-family:Georgia,"Times New Roman",serif}
   #print-slip h2{margin:0 0 4px}#print-slip .row{border-bottom:1px solid #999}
   #print-slip .row.total{color:#000}
 }
@@ -1274,29 +1275,29 @@ function printFormB(){
   const line=(txt,bold)=>{const d=document.createElement("div");d.textContent=txt;
     if(bold)d.style.fontWeight="700";slip.appendChild(d);return d;};
   const center=(txt,big)=>{const d=line(txt,true);d.style.textAlign="center";
-    if(big)d.style.fontSize="22px";return d;};
+    if(big)d.style.fontSize="20px";return d;};
   center("(FORM B)",true);
   center("(SEE SECTION 4 (2), SECTION 7(3) AND SECTION (15))");
   const nic=line("National Identity Card Number");nic.style.textAlign="center";nic.style.marginTop="10px";
   const nicBox=line(v("cnic")||"________________________",true);
   nicBox.style.cssText="text-align:center;border:2px solid #000;width:320px;margin:4px auto;padding:6px";
   line("Form of Medical Certificate in respect of application for a license to drive any transport vehicle or to drive any vehicle as paid employee or otherwise").style.marginTop="10px";
-  line("TO BE FILLED IN BY REGISTERED MEDICAL PRACTITIONER",true).style.margin="14px 0 8px";
+  line("TO BE FILLED IN BY REGISTERED MEDICAL PRACTITIONER",true).style.margin="12px 0 6px";
   for(const[id,en]of FORM_B_Q.slice(2,15)){
-    const row=document.createElement("div");row.style.margin="10px 0";
+    const row=document.createElement("div");row.style.margin="7px 0";
     row.textContent=en+"  ________________________";slip.appendChild(row);}
-  line("I certify that to the best of my information and belief the applicant "+(v("name")||"________________________")+" is the person here as above described and that the attached photograph is a reasonably correct likeness.").style.marginTop="16px";
+  line("I certify that to the best of my information and belief the applicant "+(v("name")||"________________________")+" is the person here as above described and that the attached photograph is a reasonably correct likeness.").style.marginTop="12px";
   const foot=document.createElement("div");
-  foot.style.cssText="display:flex;gap:24px;margin-top:20px;align-items:flex-start";
+  foot.style.cssText="display:flex;gap:24px;margin-top:14px;align-items:flex-start";
   const ph=document.createElement("div");
-  ph.style.cssText="width:130px;height:160px;border:1px solid #000;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden";
+  ph.style.cssText="width:115px;height:140px;border:1px solid #000;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden";
   if(formBPhoto){const im=document.createElement("img");im.src=formBPhoto;
     im.style.cssText="width:100%;height:100%;object-fit:cover";ph.appendChild(im);}
   else ph.textContent="Photograph";
   const sig=document.createElement("div");sig.style.flex="1";
   sig.innerHTML="";
   for(const[lab,val]of[["SIGNATURE",""],["NAME",""],["R.M.P.NO",""],["DATE",""]]){
-    const d=document.createElement("div");d.style.margin="18px 0";
+    const d=document.createElement("div");d.style.margin="14px 0";
     const b=document.createElement("b");b.textContent=lab+"  ";
     d.append(b,document.createTextNode(val||"________________________"));sig.appendChild(d);}
   const boxes=document.createElement("div");boxes.style.cssText="display:flex;gap:2px;margin-top:10px";
