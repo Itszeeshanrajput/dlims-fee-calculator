@@ -678,7 +678,7 @@ platformNote:"Vehicle platform fee Rs. 15 is unverified (Rs. 15 vs 19 reported).
 transferCheckTitle:"Vehicle transfer — documents checklist",
 formsLinks:"Official forms & links",formsLinksHelp:"Official .gov.pk links only. This page does not host government PDFs.",
 formBTitle:"Form B — medical certificate filler",
-photoLabel:"Applicant photograph",photoHelp:"Photo stays on your phone, it is not uploaded anywhere. It prints at the bottom-left of Form B, as in the official form.",formBHelp:"As per official Form B (Section 4(2), 7(3) and 15). Fill, add photo and print, then a government/registered medical practitioner signs and verifies (required for age 50+ and transport/commercial categories). Nothing is saved or sent anywhere.",formBHelpOld:"Fill and print, then get it signed by a registered medical practitioner. Sample layout only — verify against the official form. Nothing is saved or sent anywhere.",
+photoLabel:"Applicant photograph",photoHelp:"Photo stays on your phone, it is not uploaded anywhere. It prints at the bottom-left of Form B, as in the official form.",formBHelp:"As per official Form B (Section 4(2), 7(3) and 15). Only applicant name, ID card number and photograph are filled here. All medical questions stay blank as in the official form — the government/registered medical practitioner fills, signs and verifies them (required for age 50+ and transport/commercial categories). Nothing is saved or sent anywhere.",formBHelpOld:"Fill and print, then get it signed by a registered medical practitioner. Sample layout only — verify against the official form. Nothing is saved or sent anywhere.",
 formFTitle:"Form F — vehicle registration filler",
 formFHelp:"Fill and print for the Excise office. Sample layout only (field list may be incomplete) — verify against the official form. Nothing is saved or sent anywhere.",
 clearForm:"Clear form",sampleVerify:"Sample — verify against the official form before use.",
@@ -764,7 +764,7 @@ platformNote:"گاڑی پلیٹ فارم فیس 15 روپے غیر تصدیق ش
 transferCheckTitle:"گاڑی ٹرانسفر — دستاویزات کی فہرست",
 formsLinks:"سرکاری فارم اور لنکس",formsLinksHelp:"صرف سرکاری .gov.pk لنکس۔ یہ صفحہ سرکاری PDF نہیں رکھتا۔",
 formBTitle:"فارم B — طبی سرٹیفکیٹ بھرنے کے لیے",
-photoLabel:"درخواست گزار کی تصویر",photoHelp:"تصویر آپ کے فون پر ہی رہتی ہے، کہیں upload نہیں ہوتی۔ یہ Form B کے نیچے بائیں طرف print ہوگی، جیسے سرکاری فارم میں ہے۔",formBHelp:"سرکاری Form B کے مطابق (Section 4(2)، 7(3) اور 15)۔ بھر کر تصویر لگائیں اور print کریں، پھر سرکاری/رجسٹرڈ طبی معالج دستخط اور تصدیق کرے گا (50 سال سے زائد عمر اور ٹرانسپورٹ/کمرشل categories کے لیے ضروری)۔ کچھ محفوظ یا بھیجا نہیں جاتا۔",formBHelpOld:"بھر کر پرنٹ کریں، پھر رجسٹرڈ طبی معالج سے دستخط کروائیں۔ صرف نمونہ خاکہ ہے — سرکاری فارم سے تصدیق کریں۔ کچھ محفوظ یا بھیجا نہیں جاتا۔",
+photoLabel:"درخواست گزار کی تصویر",photoHelp:"تصویر آپ کے فون پر ہی رہتی ہے، کہیں upload نہیں ہوتی۔ یہ Form B کے نیچے بائیں طرف print ہوگی، جیسے سرکاری فارم میں ہے۔",formBHelp:"سرکاری Form B کے مطابق (Section 4(2)، 7(3) اور 15)۔ صرف درخواست گزار کا نام، شناختی کارڈ نمبر اور تصویر یہاں بھریں۔ باقی سارے طبی سوال سرکاری فارم کی طرح خالی رہیں گے — سرکاری/رجسٹرڈ طبی معالج ہی بھرے، دستخط اور تصدیق کرے گا (50 سال سے زائد عمر اور ٹرانسپورٹ/کمرشل categories کے لیے ضروری)۔ کچھ محفوظ یا بھیجا نہیں جاتا۔",formBHelpOld:"بھر کر پرنٹ کریں، پھر رجسٹرڈ طبی معالج سے دستخط کروائیں۔ صرف نمونہ خاکہ ہے — سرکاری فارم سے تصدیق کریں۔ کچھ محفوظ یا بھیجا نہیں جاتا۔",
 formFTitle:"فارم F — گاڑی رجسٹریشن بھرنے کے لیے",
 formFHelp:"بھر کر ایکسائز دفتر کے لیے پرنٹ کریں۔ صرف نمونہ خاکہ ہے (خانوں کی فہرست نامکمل ہو سکتی ہے) — سرکاری فارم سے تصدیق کریں۔ کچھ محفوظ یا بھیجا نہیں جاتا۔",
 clearForm:"فارم صاف کریں",sampleVerify:"نمونہ — استعمال سے پہلے سرکاری فارم سے تصدیق کریں۔",
@@ -1111,7 +1111,7 @@ function vehicleQuote(title,r,pairs){
 }
 
 /* ---- forms & links (client-only; nothing saved or sent) ---- */
-const FORM_B=[
+const FORM_B_Q=[
 ["name","Applicant name","درخواست گزار کا نام","text"],
 ["cnic","National Identity Card Number","قومی شناختی کارڈ نمبر","text"],
 ["age","1. What is apparent age of the applicant?","1۔ درخواست گزار کی ظاہری عمر کیا ہے؟","number"],
@@ -1129,6 +1129,7 @@ const FORM_B=[
 ["pracName","Medical practitioner NAME","طبی معالج کا نام","text"],
 ["rmpNo","R.M.P. NO","R.M.P. نمبر","text"],
 ["pracCnic","Practitioner CNIC","معالج کا شناختی کارڈ نمبر","text"]];
+const FORM_B=[FORM_B_Q[0],FORM_B_Q[1]];
 const FORM_F=[
 ["fullName","Full name","پورا نام","text"],
 ["fatherHusband","Father / husband name","والد / شوہر کا نام","text"],
@@ -1281,9 +1282,9 @@ function printFormB(){
   nicBox.style.cssText="text-align:center;border:2px solid #000;width:320px;margin:4px auto;padding:6px";
   line("Form of Medical Certificate in respect of application for a license to drive any transport vehicle or to drive any vehicle as paid employee or otherwise").style.marginTop="10px";
   line("TO BE FILLED IN BY REGISTERED MEDICAL PRACTITIONER",true).style.margin="14px 0 8px";
-  for(const[id,en]of FORM_B.slice(2,15)){
+  for(const[id,en]of FORM_B_Q.slice(2,15)){
     const row=document.createElement("div");row.style.margin="10px 0";
-    row.textContent=en+"  "+(v(id)||"________________________");slip.appendChild(row);}
+    row.textContent=en+"  ________________________";slip.appendChild(row);}
   line("I certify that to the best of my information and belief the applicant "+(v("name")||"________________________")+" is the person here as above described and that the attached photograph is a reasonably correct likeness.").style.marginTop="16px";
   const foot=document.createElement("div");
   foot.style.cssText="display:flex;gap:24px;margin-top:20px;align-items:flex-start";
@@ -1294,12 +1295,12 @@ function printFormB(){
   else ph.textContent="Photograph";
   const sig=document.createElement("div");sig.style.flex="1";
   sig.innerHTML="";
-  for(const[lab,val]of[["SIGNATURE",""],["NAME",v("pracName")],["R.M.P.NO",v("rmpNo")],["DATE",""]]){
+  for(const[lab,val]of[["SIGNATURE",""],["NAME",""],["R.M.P.NO",""],["DATE",""]]){
     const d=document.createElement("div");d.style.margin="18px 0";
     const b=document.createElement("b");b.textContent=lab+"  ";
     d.append(b,document.createTextNode(val||"________________________"));sig.appendChild(d);}
   const boxes=document.createElement("div");boxes.style.cssText="display:flex;gap:2px;margin-top:10px";
-  const digits=(v("pracCnic")||"").replace(/\D/g,"");
+  const digits="";
   for(let i=0;i<13;i++){const bx=document.createElement("span");
     bx.style.cssText="border:1px solid #000;width:24px;height:30px;text-align:center;line-height:30px";
     bx.textContent=i===5||i===12?"-":(digits[i-(i>5?1:0)]||"");boxes.appendChild(bx);}
