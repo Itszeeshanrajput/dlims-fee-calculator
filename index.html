@@ -1284,13 +1284,16 @@ function printFormB(){
   line("Form of Medical Certificate in respect of application for a license to drive any transport vehicle or to drive any vehicle as paid employee or otherwise").style.marginTop="10px";
   line("TO BE FILLED IN BY REGISTERED MEDICAL PRACTITIONER",true).style.margin="12px 0 6px";
   for(const[id,en]of FORM_B_Q.slice(2,15)){
-    const row=document.createElement("div");
-    row.style.cssText="display:flex;align-items:flex-end;gap:12px;margin:6px 0";
-    const q=document.createElement("span");q.style.flex="1";q.textContent=en;
+    const row=document.createElement("div");row.style.margin="6px 0";
+    row.textContent=en+" ";
     const blank=document.createElement("span");
-    blank.style.cssText="width:180px;flex:none;border-bottom:1px solid #000;height:1.1em";
-    row.append(q,blank);slip.appendChild(row);}
-  line("I certify that to the best of my information and belief the applicant "+(v("name")||"________________________")+" is the person here as above described and that the attached photograph is a reasonably correct likeness.").style.marginTop="12px";
+    blank.style.cssText="display:inline-block;width:220px;border-bottom:1px solid #000;height:1em;vertical-align:bottom";
+    row.appendChild(blank);slip.appendChild(row);}
+  const cert=line("");cert.style.marginTop="12px";
+  cert.append(document.createTextNode("I certify that to the best of my information and belief the applicant "));
+  const nm=document.createElement("b");nm.textContent=(v("name")||"________________________").toUpperCase();
+  nm.style.textDecoration="underline";cert.appendChild(nm);
+  cert.append(document.createTextNode(" is the person here as above described and that the attached photograph is a reasonably correct likeness."));
   const foot=document.createElement("div");
   foot.style.cssText="display:flex;gap:24px;margin-top:10px;align-items:flex-start";
   const ph=document.createElement("div");
