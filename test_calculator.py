@@ -86,15 +86,37 @@ class TestRenewalCalculations(unittest.TestCase):
         self.assertEqual(quote["years_breakdown"][0]["total_fee"], 2795)
         # Year 5: 6750 + 950 + 480 + transaction/system 15 = 8195
         self.assertEqual(quote["years_breakdown"][4]["total_fee"], 8195)
-        # Citizen quote string
+        # Citizen quote: minimal copy format only, nothing else
         txt = format_citizen_quote(quote, is_urdu=False)
-        self.assertIn("• 1 Year:  Rs. 2,795", txt)
-        self.assertIn("• 5 Years:  Rs. 8,195", txt)
+        self.assertIn("• 1 Year: Rs. 2,795", txt)
+        self.assertIn("• 5 Years: Rs. 8,195", txt)
+        self.assertNotIn("unofficial", txt.lower())
+        self.assertNotIn("PSID", txt)
+        self.assertEqual(len(txt.splitlines()), 9)
 
-        # Urdu citizen quote string
+        # Urdu citizen quote string, same minimal structure
         txt_ur = format_citizen_quote(quote, is_urdu=True)
-        self.assertIn("1 سال: Rs. 2,795", txt_ur)
-        self.assertIn("5 سال: Rs. 8,195", txt_ur)
+        self.assertIn("• 1 سال: Rs. 2,795", txt_ur)
+        self.assertIn("• 5 سال: Rs. 8,195", txt_ur)
+        self.assertEqual(len(txt_ur.splitlines()), 9)
+
+    def test_demo_copy_format_exact(self):
+        # Owner demo: car-only, expiry 2025-01-27, calculated 2026-12-30.
+        # Copy text is exactly this structure (Rs. 15 transaction tax incl.).
+        quote = calculate_all_years_quote(
+            service="regular", category="Car/Jeep", expiry_date="2025-01-27",
+            include_facilitator=True, include_courier=True, as_of="2026-12-30")
+        self.assertEqual(format_citizen_quote(quote), "\n".join([
+            "Category: Motor Car / Jeep",
+            "Expiry: 2025-01-27 | Calculated on: 2026-12-30",
+            "Status: Expired 702 days ago",
+            "",
+            "• 1 Year: Rs. 7,520",
+            "• 2 Years: Rs. 8,870",
+            "• 3 Years: Rs. 10,220",
+            "• 4 Years: Rs. 11,570",
+            "• 5 Years: Rs. 12,920",
+        ]))
 
     def test_official_and_custom_combinations(self):
         future_date = (datetime.date.today() + datetime.timedelta(days=10)).strftime("%Y-%m-%d")

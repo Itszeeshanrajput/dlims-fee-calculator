@@ -381,34 +381,42 @@ _PSId_UR = ("ادائیگی صرف اس PSID سے کریں جو DLIMS/دستک/e
 
 
 def format_citizen_quote(quote_data, is_urdu=False):
+    """Minimal copy/WhatsApp quote, exactly the owner's requested format:
+    category, expiry | calculated-on, status, blank line, 1-5 year totals.
+    Nothing else (disclaimer lives on the page/README, not in copied text)."""
+    expiry = _parse_date(quote_data["expiry_date"], "expiry", required=True)
+    as_of = _parse_date(quote_data["as_of"], "as_of", required=True)
+    diff = (as_of - expiry).days
     if is_urdu:
+        if diff > 0:
+            status = f"ختم ہوئے {diff} دن ہو گئے"
+        elif diff == 0:
+            status = "درست ہے (آج ختم ہو رہا ہے)"
+        else:
+            status = f"درست ہے ({abs(diff)} دن باقی)"
         lines = [
-            "*پنجاب ڈرائیونگ لائسنس تجدید - غیر سرکاری تخمینہ (ادائیگی سے پہلے تصدیق کریں)*",
             f"کیٹیگری: {quote_data['category']}",
             f"ختم ہونے کی تاریخ: {quote_data['expiry_date']} | حساب کی تاریخ: {quote_data['as_of']}",
-            f"صورتحال: {quote_data['fine_status']}",
-            f"شامل اخراجات: جرمانہ ({quote_data['fine_amount']:,} روپے) | دستک ({quote_data['facilitator_fee']:,} روپے) | کوریئر ({quote_data['courier_fee']:,} روپے) | ڈپلیکیٹ ({quote_data.get('duplicate_fee', 0):,} روپے) | ٹرانزیکشن / سسٹم ({quote_data['system_fee']:,} روپے)",
-            "", "*کل رقم سال کے حساب سے:*",
+            f"صورتحال: {status}",
+            "",
         ]
         for item in quote_data["years_breakdown"]:
-            best = " (⭐ تجویز کردہ)" if item["years"] == len(quote_data["years_breakdown"]) else ""
-            lines.append(f"• {item['years']} سال: Rs. {item['total_fee']:,} روپے{best}")
-        lines += [f"انتباہ: {w}" for w in quote_data.get("warnings", [])]
-        lines += ["", _PSId_UR, "یہ چالان نہیں ہے۔ غیر سرکاری تخمینہ • DLIMS / دستک سے تصدیق کریں"]
+            lines.append(f"• {item['years']} سال: Rs. {item['total_fee']:,}")
     else:
+        if diff > 0:
+            status = f"Expired {diff} day{'s' if diff != 1 else ''} ago"
+        elif diff == 0:
+            status = "Valid (expires today)"
+        else:
+            status = f"Valid ({abs(diff)} day{'s' if abs(diff) != 1 else ''} left)"
         lines = [
-            "*PUNJAB DRIVING LICENSE RENEWAL - UNOFFICIAL ESTIMATE (verify before paying)*",
             f"Category: {quote_data['category']}",
             f"Expiry: {quote_data['expiry_date']} | Calculated on: {quote_data['as_of']}",
-            f"Status: {quote_data['fine_status']}",
-            f"Included: Fine (Rs. {quote_data['fine_amount']:,}) | Dastak (Rs. {quote_data['facilitator_fee']:,}) | Courier (Rs. {quote_data['courier_fee']:,}) | Duplicate (Rs. {quote_data.get('duplicate_fee', 0):,}) | Transaction / System (Rs. {quote_data['system_fee']:,})",
-            "", "*TOTAL PAYABLE BY DURATION:*",
+            f"Status: {status}",
+            "",
         ]
         for item in quote_data["years_breakdown"]:
-            best = " (⭐ Recommended - Best Value)" if item["years"] == len(quote_data["years_breakdown"]) else ""
-            lines.append(f"• {item['years']} Year{'s' if item['years'] > 1 else ''}:  Rs. {item['total_fee']:,}{best}")
-        lines += [f"Warning: {w}" for w in quote_data.get("warnings", [])]
-        lines += ["", _PSId_EN, "This is not a challan. Unofficial estimate - verify on DLIMS Punjab / Dastak before paying"]
+            lines.append(f"• {item['years']} Year{'s' if item['years'] > 1 else ''}: Rs. {item['total_fee']:,}")
     return "\n".join(lines)
 
 

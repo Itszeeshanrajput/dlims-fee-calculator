@@ -21,6 +21,14 @@ eq("ground fine", r.fine, 7425); eq("ground system", r.system, 15); eq("ground t
 eq("ground total systemFee 0", api.licenceCalc(data,{category:"M/Cycle+Car/Jeep",expiry:"2024-10-15",asOf:"2026-12-30",years:5,facilitator:true,courier:true,systemFee:0}).total, 15605);
 let demo = api.licenceCalc(data,{category:"Car/Jeep",expiry:"2025-01-27",asOf:"2026-12-30",years:5,facilitator:true,courier:true});
 eq("demo fine", demo.fine, 4725); eq("demo total", demo.total, 12920);
+// Demo copy list totals 1-5 years (Rs. 15 transaction tax included)
+[7520,8870,10220,11570,12920].forEach((want,i)=>
+  eq("demo copy "+(i+1)+"y", api.licenceCalc(data,{category:"Car/Jeep",expiry:"2025-01-27",asOf:"2026-12-30",years:i+1,facilitator:true,courier:true}).total, want));
+eq("demo diffDays", demo.diffDays, 702);
+// Copy/WhatsApp text must stay minimal: no disclaimer/PSID/breakdown in quoteText
+const qBody = html.slice(html.indexOf("function quoteText"), html.indexOf("async function copyText"));
+for (const bad of ['t("disclaimer")','t("psid','t("notChallan")','t("quoteHead")','t("licenseFee")'])
+  if (qBody.includes(bad)) { console.error("FAIL quoteText contains "+bad); fails++; }
 // Boundaries (car 1350)
 const bounds = [["2024-11-14",0],["2024-11-15",675],["2025-01-13",675],["2025-01-14",1350],
   ["2025-10-15",3375],["2025-11-14",3375],["2025-11-15",4050],["2026-10-15",6750],["2027-10-15",10125]];

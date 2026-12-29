@@ -468,7 +468,7 @@ intlYears:"International permit is issued for 1 to 3 years only.",
 q4:"4. How will you apply?",dastak:"Dastak — doorstep service",dastakSub:"Facilitator comes home for biometrics",
 centre:"Go myself — Khidmat Markaz / centre",centreSub:"No facilitator fee",
 courier:"Send new card home (courier)",duplicate:"Original licence lost / damaged (duplicate fee)",
-breakdown:"Breakdown",licenseFee:"License Fee",baseFee:"Licence fee ({r} × {y} {yw})",fine:"Late fine",dastakFee:"Dastak facilitator",
+breakdown:"Breakdown",baseFee:"Licence fee ({r} × {y} {yw})",fine:"Late fine",dastakFee:"Dastak facilitator",
 courierFee:"Courier",duplicateFee:"Duplicate fee",systemFee:"Transaction / system fee",total:"Total",
 totalEmpty:"Your total will appear here",pickFirst:"Choose category + expiry date",
 psidTitle:"How to pay (PSID)",
@@ -501,8 +501,9 @@ rBio:"Biometric fee",
 chkWht:"Sec. 231B already paid",chkCvt:"CVT already paid",chkToken:"Include token tax",
 chkLump:"Lifetime token lump sum (≤1000cc)",chkLeased:"Leased / financed (HPA)",chkPostal:"Postal delivery",
 chkDvrs:"DVRS",chkDastak:"Dastak doorstep",chkTo:"TO form",chkPreReg:"Pre-registration resale",
-quoteHead:"PUNJAB LICENCE RENEWAL — UNOFFICIAL ESTIMATE (verify before paying)",
 quoteCat:"Category",quoteExpiry:"Expiry",quoteCalc:"Calculated on",quoteStatus:"Status",
+quoteExpired:"Expired {d} days ago",quoteExpired1:"Expired 1 day ago",
+quoteValid:"Valid ({d} days left)",quoteValid1:"Valid (1 day left)",quoteToday:"Valid (expires today)",
 notChallan:"This is not a challan."},
 ur:{title:"پنجاب لائسنس تجدید فیس",disclaimer:"غیر سرکاری تخمینہ — ادائیگی سے پہلے DLIMS/دستک سے تصدیق کریں۔ یہ چالان نہیں ہے۔",
 rates:"فیس کی تصدیق: {d} · حساب کی تاریخ: {t}",loading:"فیس کی معلومات لوڈ ہو رہی ہیں…",
@@ -518,7 +519,7 @@ intlYears:"بین الاقوامی پرمٹ صرف 1 سے 3 سال کے لیے �
 q4:"4۔ طریقہ کار منتخب کریں",dastak:"دستک — گھر پر سہولت",dastakSub:"اہلکار گھر آ کر بائیومیٹرک کرے گا",
 centre:"خود خدمت مرکز جائیں",centreSub:"کوئی سہولت فیس نہیں",
 courier:"نیا کارڈ گھر بھیجیں (کورئیر)",duplicate:"اصل لائسنس گم / خراب ہے (ڈپلیکیٹ فیس)",
-breakdown:"تفصیل",licenseFee:"لائسنس فیس",baseFee:"بنیادی فیس ({r} × {y} {yw})",fine:"تاخیری جرمانہ",dastakFee:"دستک فیس",
+breakdown:"تفصیل",baseFee:"بنیادی فیس ({r} × {y} {yw})",fine:"تاخیری جرمانہ",dastakFee:"دستک فیس",
 courierFee:"کورئیر فیس",duplicateFee:"ڈپلیکیٹ فیس",systemFee:"ٹرانزیکشن / سسٹم فیس",total:"کل رقم",
 totalEmpty:"کل رقم یہاں نظر آئے گی",pickFirst:"گاڑی اور تاریخ منتخب کریں",
 psidTitle:"ادائیگی کیسے کریں؟ (PSID)",
@@ -551,8 +552,9 @@ rBio:"بائیومیٹرک فیس",
 chkWht:"سیکشن 231B پہلے ادا ہے",chkCvt:"CVT پہلے ادا ہے",chkToken:"ٹوکن ٹیکس شامل کریں",
 chkLump:"لائف ٹائم ٹوکن یکمشت (≤1000cc)",chkLeased:"لیز / فنانس (HPA)",chkPostal:"ڈاک ترسیل",
 chkDvrs:"DVRS",chkDastak:"دستک گھر پر سہولت",chkTo:"TO فارم",chkPreReg:"رجسٹریشن سے پہلے دوبارہ فروخت",
-quoteHead:"پنجاب لائسنس تجدید — غیر سرکاری تخمینہ (ادائیگی سے پہلے تصدیق کریں)",
 quoteCat:"کیٹیگری",quoteExpiry:"ختم ہونے کی تاریخ",quoteCalc:"حساب کی تاریخ",quoteStatus:"صورتحال",
+quoteExpired:"ختم ہوئے {d} دن ہو گئے",quoteExpired1:"ختم ہوئے 1 دن ہو گیا",
+quoteValid:"درست ہے ({d} دن باقی)",quoteValid1:"درست ہے (1 دن باقی)",quoteToday:"درست ہے (آج ختم ہو رہا ہے)",
 notChallan:"یہ چالان نہیں ہے۔"}};
 const VEHICLE_TYPES={
 reg:[["car","Car / Jeep / SUV","کار / جیپ"],["motorcycle","Motorcycle","موٹر سائیکل"],
@@ -683,16 +685,20 @@ function syncLicence(){
 }
 function quoteText(){
   const r=lastLicence;if(!r)return "";
-  /* Minimal copy/WhatsApp format: official-breakdown style, short lines only. */
-  return [r.parts.map(catName).join(" + ")+(state.intl?" (International)":"")+
-      " · "+r.years+" "+(r.years===1?t("year"):t("years"))+" · "+t("quoteExpiry")+" "+r.expiry,
-    t("licenseFee")+": "+fmt(r.base),
-    t("fine")+": "+fmt(r.fine),
-    t("courierFee")+": "+fmt(r.courier),
-    t("dastakFee")+": "+fmt(r.facilitator),
-    t("systemFee")+": "+fmt(r.system),
-    t("total")+": "+fmt(r.total),
-    "("+t("disclaimer")+")"].join("\n");
+  /* Minimal copy/WhatsApp format, exactly as requested: category,
+     expiry | calculated-on, status, blank line, 1-5 year totals. Nothing
+     else — disclaimer stays on the page itself, not in copied text. */
+  const status=r.diffDays>0?t(r.diffDays===1?"quoteExpired1":"quoteExpired",{d:r.diffDays})
+    :r.diffDays===0?t("quoteToday")
+    :t(Math.abs(r.diffDays)===1?"quoteValid1":"quoteValid",{d:Math.abs(r.diffDays)});
+  const lines=[t("quoteCat")+": "+r.parts.map(catName).join(" + ")+(state.intl?" (International)":""),
+    t("quoteExpiry")+": "+r.expiry+" | "+t("quoteCalc")+": "+r.asOf,
+    t("quoteStatus")+": "+status,""];
+  const max=state.intl?3:5;
+  for(let y=1;y<=max;y++)
+    lines.push("• "+y+" "+(y===1?t("year"):t("years"))+": "+
+      fmt(licenceCalc(DATA,Object.assign(licenceOpts(y),{asOf:r.asOf})).total));
+  return lines.join("\n");
 }
 async function copyText(text,btn){
   let ok=false;
