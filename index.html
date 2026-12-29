@@ -7,81 +7,88 @@
 <meta name="description" content="Unofficial estimate of Punjab driving licence renewal fees and late fines. Verify on DLIMS/Dastak before paying.">
 <meta property="og:title" content="Punjab Licence Renewal Fee — Unofficial Estimate">
 <meta property="og:description" content="Estimate licence renewal fee + late fine. Unofficial — verify before paying.">
-<meta name="theme-color" content="#056839">
+<meta name="theme-color" content="#0c130f">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
 <link rel="apple-touch-icon" href="./icon.svg">
 <style>
-:root{--ink:#14201a;--muted:#44554c;--green:#056839;--tint:#e7f2ec;--bg:#f4f6f4;--line:#cfd8d2;--amber-bg:#fef3c7;--amber:#92400e;--red-bg:#fee2e2;--red:#991b1b;--wa:#0b6e4f}
+:root{color-scheme:dark;--ink:#e9f2ec;--muted:#a9bdb2;--green:#3ecf82;--green-deep:#0b6e4f;--tint:#173527;--bg:#0c130f;--card:#141f18;--card2:#1a2920;--line:#2b3d32;--amber-bg:#3a2c10;--amber:#fcd34d;--red-bg:#3d1717;--red:#fca5a5;--wa:#0b6e4f;--shadow:0 10px 28px rgba(0,0,0,.38)}
 *{box-sizing:border-box}
-html{font-size:17px}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+html{font-size:17px;scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5;background:radial-gradient(900px 420px at 50% -120px,#173b28 0,transparent 60%),var(--bg);min-height:100vh}
 html[lang="ur"] body{font-family:"Noto Nastaliq Urdu","Noto Naskh Arabic",serif;font-size:18px;line-height:2}
-.wrap{max-width:600px;margin:0 auto;padding:12px 14px 120px}
-header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:10px 0 8px;border-bottom:3px solid var(--green)}
-h1{font-size:1.35rem;margin:0;color:var(--green);line-height:1.35}
-.sub{font-size:.88rem;color:var(--muted);margin-top:4px}
-button{font:inherit;cursor:pointer}
+.wrap{max-width:620px;margin:0 auto;padding:16px 14px 128px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:14px 2px 16px}
+h1{font-size:1.45rem;margin:0;color:var(--ink);line-height:1.3;letter-spacing:-.01em}
+h1::after{content:"";display:block;width:52px;height:4px;border-radius:99px;background:var(--green);margin-top:10px}
+.sub{font-size:.88rem;color:var(--muted);margin-top:8px}
+button{font:inherit;cursor:pointer;color:inherit;transition:border-color .15s,background .15s,transform .08s}
+button:active{transform:scale(.98)}
 :focus-visible{outline:3px solid var(--green);outline-offset:2px}
-.lang-btn{min-height:48px;padding:8px 16px;border:2px solid var(--green);background:#fff;color:var(--green);border-radius:10px;font-weight:700;flex:none}
-.tabs{display:flex;gap:8px;margin:14px 0 4px}
-.tab{flex:1;min-height:52px;border:2px solid var(--line);background:#fff;border-radius:12px;font-weight:600;padding:8px 4px;font-size:.95rem}
-.tab[aria-selected="true"]{background:var(--green);border-color:var(--green);color:#fff}
-section.block{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
-section.block h2{font-size:1.05rem;margin:0 0 12px}
-.help{font-size:.88rem;color:var(--muted);margin:8px 0 0}
+.lang-btn{min-height:48px;padding:8px 18px;border:1.5px solid var(--green);background:var(--tint);color:var(--green);border-radius:99px;font-weight:700;flex:none}
+.tabs{display:flex;gap:6px;margin:6px 0 2px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:var(--shadow)}
+.tab{flex:1;min-height:52px;border:1.5px solid transparent;background:transparent;border-radius:11px;font-weight:600;padding:8px 4px;font-size:.95rem;color:var(--muted)}
+.tab[aria-selected="true"]{background:var(--green-deep);color:#fff;box-shadow:0 4px 14px rgba(11,110,79,.45)}
+section.block{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:14px;box-shadow:var(--shadow)}
+section.block h2{font-size:1.06rem;margin:0 0 14px;letter-spacing:-.01em}
+.help{font-size:.88rem;color:var(--muted);margin:10px 0 0}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tile{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:64px;padding:10px 6px;border:2px solid var(--line);border-radius:12px;background:#fff;text-align:center;font-weight:600}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:68px;padding:12px 8px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);text-align:center;font-weight:600}
+.tile:hover,.checkrow:hover,.year:hover,.radio-card:hover{border-color:var(--green)}
 .tile .rate{font-size:.82rem;color:var(--muted);font-weight:500}
 .tile[aria-pressed="true"]{background:var(--tint);border-color:var(--green);color:var(--green)}
+.tile[aria-pressed="true"]::after{content:"✓";position:absolute;top:6px;inset-inline-end:10px;font-weight:800}
 .more-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-.checkrow{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;width:100%;text-align:start}
-.checkrow input{width:24px;height:24px;flex:none;accent-color:var(--green)}
-.checkrow .amt{margin-inline-start:auto;font-weight:700;white-space:nowrap}
-input[type="date"],input[type="number"],select{width:100%;min-height:52px;font-size:1rem;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
-label.fld{display:block;font-weight:600;margin:12px 0 6px}
-.status{border-radius:12px;padding:12px 14px;margin-top:12px;font-weight:600;display:none}
-.status.ok{display:block;background:var(--tint);color:var(--green)}
+.checkrow{display:flex;align-items:center;gap:10px;min-height:54px;padding:10px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);width:100%;text-align:start;transition:border-color .15s}
+.checkrow input{width:24px;height:24px;flex:none;accent-color:var(--green-deep)}
+.checkrow .amt{margin-inline-start:auto;font-weight:700;white-space:nowrap;color:var(--green)}
+input[type="date"],input[type="number"],select{width:100%;min-height:54px;font-size:1rem;padding:10px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)}
+input[type="date"]:focus,input[type="number"]:focus,select:focus{border-color:var(--green);outline:none;box-shadow:0 0 0 3px rgba(62,207,130,.25)}
+label.fld{display:block;font-weight:600;margin:14px 0 6px}
+.status{border-radius:14px;padding:12px 16px;margin-top:12px;font-weight:600;display:none;border:1px solid transparent}
+.status.ok{display:block;background:var(--tint);color:var(--green);border-color:var(--green-deep)}
 .status.warn{display:block;background:var(--amber-bg);color:var(--amber)}
 .status.bad{display:block;background:var(--red-bg);color:var(--red)}
-.note{border-radius:12px;padding:10px 14px;margin-top:10px;background:var(--amber-bg);color:var(--amber);font-size:.92rem}
+.note{border-radius:14px;padding:10px 16px;margin-top:10px;background:var(--amber-bg);color:var(--amber);font-size:.92rem}
 .note.red{background:var(--red-bg);color:var(--red)}
-.years{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.year{min-height:64px;border:2px solid var(--line);background:#fff;border-radius:12px;padding:6px 2px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
-.year small{font-size:.72rem;color:var(--muted);font-weight:600}
-.year[aria-pressed="true"]{background:var(--tint);border-color:var(--green);color:var(--green)}
-.year:disabled{opacity:.35;cursor:not-allowed}
-.radio-card{display:flex;gap:10px;align-items:center;width:100%;min-height:60px;padding:12px;border:2px solid var(--line);border-radius:12px;background:#fff;margin-top:10px;text-align:start}
+.years{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.year{min-height:68px;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:7px 2px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.year small{font-size:.72rem;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
+.year[aria-pressed="true"]{background:var(--green-deep);border-color:var(--green-deep);color:#fff;box-shadow:0 4px 14px rgba(11,110,79,.45)}
+.year[aria-pressed="true"] small{color:#d7f2e2}
+.year:disabled{opacity:.32;cursor:not-allowed}
+.radio-card{display:flex;gap:10px;align-items:center;width:100%;min-height:64px;padding:14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);margin-top:10px;text-align:start}
 .radio-card[aria-pressed="true"]{background:var(--tint);border-color:var(--green)}
-.radio-card .amt{margin-inline-start:auto;font-weight:800;white-space:nowrap}
+.radio-card .amt{margin-inline-start:auto;font-weight:800;white-space:nowrap;color:var(--green)}
 .radio-card small{display:block;color:var(--muted);font-weight:400}
-.rows{margin-top:6px}
-.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.rows{margin-top:2px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line)}
 .row b{font-variant-numeric:tabular-nums;white-space:nowrap}
-.row.total{border-bottom:none;font-size:1.15rem;font-weight:800;color:var(--green)}
+.row.total{border-bottom:none;font-size:1.25rem;font-weight:800;color:var(--green);padding-top:13px}
 .actions{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-top:16px}
-.btn{min-height:54px;border-radius:12px;border:2px solid var(--green);background:#fff;color:var(--green);font-weight:700;padding:8px}
-.btn.primary{background:var(--wa);border-color:var(--wa);color:#fff}
-.btn:disabled{opacity:.4;cursor:not-allowed}
-details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:14px}
-summary{font-weight:700;cursor:pointer;min-height:32px}
-.sticky{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid var(--green);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:10}
-.sticky-in{max-width:600px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
-.sticky .lbl{font-weight:700}
-.sticky .val{font-size:1.6rem;font-weight:800;color:var(--green);font-variant-numeric:tabular-nums}
+.btn{min-height:56px;border-radius:14px;border:1.5px solid var(--green);background:var(--tint);color:var(--green);font-weight:700;padding:8px}
+.btn.primary{background:var(--wa);border-color:var(--wa);color:#fff;box-shadow:0 6px 18px rgba(11,110,79,.4)}
+.btn:disabled{opacity:.38;cursor:not-allowed;box-shadow:none}
+details{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 18px;margin-top:14px;box-shadow:var(--shadow)}
+summary{font-weight:700;cursor:pointer;min-height:48px;display:flex;align-items:center}
+.sticky{position:fixed;left:0;right:0;bottom:0;background:rgba(16,26,20,.92);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));z-index:10}
+.sticky-in{max-width:620px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sticky .lbl{font-weight:700;color:var(--muted)}
+.sticky .val{font-size:1.75rem;font-weight:800;color:var(--green);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .sticky .empty{font-size:1rem;color:var(--muted);font-weight:600}
-footer{margin-top:22px;font-size:.88rem;color:var(--muted);text-align:center}
+footer{margin-top:24px;font-size:.88rem;color:var(--muted);text-align:center}
 .reset{background:none;border:none;color:var(--green);text-decoration:underline;min-height:48px;font-weight:600}
-.err{display:none;background:var(--red-bg);color:var(--red);border-radius:12px;padding:12px 14px;margin-top:12px;font-weight:600}
+.err{display:none;background:var(--red-bg);color:var(--red);border-radius:14px;padding:12px 16px;margin-top:12px;font-weight:600}
 .err.show{display:block}
-.loading{text-align:center;padding:30px 10px;color:var(--muted);font-weight:600}
+.loading{text-align:center;padding:34px 10px;color:var(--muted);font-weight:600}
 [hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
 #print-slip{display:none}
 @media print{
   body{background:#fff}.wrap,.sticky{display:none!important}
   #print-slip{display:block;max-width:600px;margin:20px auto;font-size:16px;color:#000}
   #print-slip h2{margin:0 0 4px}#print-slip .row{border-bottom:1px solid #999}
+  #print-slip .row.total{color:#000}
 }
 </style>
 </head>
@@ -461,7 +468,7 @@ intlYears:"International permit is issued for 1 to 3 years only.",
 q4:"4. How will you apply?",dastak:"Dastak — doorstep service",dastakSub:"Facilitator comes home for biometrics",
 centre:"Go myself — Khidmat Markaz / centre",centreSub:"No facilitator fee",
 courier:"Send new card home (courier)",duplicate:"Original licence lost / damaged (duplicate fee)",
-breakdown:"Breakdown",baseFee:"Licence fee ({r} × {y} {yw})",fine:"Late fine",dastakFee:"Dastak facilitator",
+breakdown:"Breakdown",licenseFee:"License Fee",baseFee:"Licence fee ({r} × {y} {yw})",fine:"Late fine",dastakFee:"Dastak facilitator",
 courierFee:"Courier",duplicateFee:"Duplicate fee",systemFee:"Transaction / system fee",total:"Total",
 totalEmpty:"Your total will appear here",pickFirst:"Choose category + expiry date",
 psidTitle:"How to pay (PSID)",
@@ -511,7 +518,7 @@ intlYears:"بین الاقوامی پرمٹ صرف 1 سے 3 سال کے لیے �
 q4:"4۔ طریقہ کار منتخب کریں",dastak:"دستک — گھر پر سہولت",dastakSub:"اہلکار گھر آ کر بائیومیٹرک کرے گا",
 centre:"خود خدمت مرکز جائیں",centreSub:"کوئی سہولت فیس نہیں",
 courier:"نیا کارڈ گھر بھیجیں (کورئیر)",duplicate:"اصل لائسنس گم / خراب ہے (ڈپلیکیٹ فیس)",
-breakdown:"تفصیل",baseFee:"بنیادی فیس ({r} × {y} {yw})",fine:"تاخیری جرمانہ",dastakFee:"دستک فیس",
+breakdown:"تفصیل",licenseFee:"لائسنس فیس",baseFee:"بنیادی فیس ({r} × {y} {yw})",fine:"تاخیری جرمانہ",dastakFee:"دستک فیس",
 courierFee:"کورئیر فیس",duplicateFee:"ڈپلیکیٹ فیس",systemFee:"ٹرانزیکشن / سسٹم فیس",total:"کل رقم",
 totalEmpty:"کل رقم یہاں نظر آئے گی",pickFirst:"گاڑی اور تاریخ منتخب کریں",
 psidTitle:"ادائیگی کیسے کریں؟ (PSID)",
@@ -676,17 +683,16 @@ function syncLicence(){
 }
 function quoteText(){
   const r=lastLicence;if(!r)return "";
-  const lines=["*"+t("quoteHead")+"*",
-    t("quoteCat")+": "+r.parts.map(catName).join(" + ")+(state.intl?" (International)":""),
-    t("quoteExpiry")+": "+r.expiry+" | "+t("quoteCalc")+": "+r.asOf,
-    t("quoteStatus")+": "+statusText(r),""];
-  const max=state.intl?3:5;
-  for(let y=1;y<=max;y++){
-    const total=licenceCalc(DATA,licenceOpts(y)).total;
-    lines.push("• "+y+" "+(y===1?t("year"):t("years"))+": "+fmt(total)+(y===state.years?" ✓":"")+(y===max?" ⭐":""));
-  }
-  lines.push("",t("psidBody"),t("notChallan")+" "+t("disclaimer"));
-  return lines.join("\n");
+  /* Minimal copy/WhatsApp format: official-breakdown style, short lines only. */
+  return [r.parts.map(catName).join(" + ")+(state.intl?" (International)":"")+
+      " · "+r.years+" "+(r.years===1?t("year"):t("years"))+" · "+t("quoteExpiry")+" "+r.expiry,
+    t("licenseFee")+": "+fmt(r.base),
+    t("fine")+": "+fmt(r.fine),
+    t("courierFee")+": "+fmt(r.courier),
+    t("dastakFee")+": "+fmt(r.facilitator),
+    t("systemFee")+": "+fmt(r.system),
+    t("total")+": "+fmt(r.total),
+    "("+t("disclaimer")+")"].join("\n");
 }
 async function copyText(text,btn){
   let ok=false;
