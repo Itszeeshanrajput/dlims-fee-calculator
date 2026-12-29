@@ -268,6 +268,10 @@ ul.check li{margin:4px 0}
       <section class="block"><h2 data-i18n="formBTitle"></h2>
         <p class="help" data-i18n="formBHelp"></p>
         <div id="formb-fields"></div>
+        <label class="fld" for="formb-photo" data-i18n="photoLabel"></label>
+        <input type="file" id="formb-photo" accept="image/*" class="form-input">
+        <div id="formb-photo-preview"></div>
+        <p class="help" data-i18n="photoHelp"></p>
         <div class="actions" style="grid-template-columns:1fr 1fr">
           <button type="button" class="btn primary" id="formb-print" data-i18n="print"></button>
           <button type="button" class="btn" id="formb-clear" data-i18n="clearForm"></button>
@@ -674,7 +678,7 @@ platformNote:"Vehicle platform fee Rs. 15 is unverified (Rs. 15 vs 19 reported).
 transferCheckTitle:"Vehicle transfer — documents checklist",
 formsLinks:"Official forms & links",formsLinksHelp:"Official .gov.pk links only. This page does not host government PDFs.",
 formBTitle:"Form B — medical certificate filler",
-formBHelp:"Fill and print, then get it signed by a registered medical practitioner. Sample layout only — verify against the official form. Nothing is saved or sent anywhere.",
+photoLabel:"Applicant photograph",photoHelp:"Photo stays on your phone, it is not uploaded anywhere. It prints at the bottom-left of Form B, as in the official form.",formBHelp:"As per official Form B (Section 4(2), 7(3) and 15). Fill, add photo and print, then the registered medical practitioner signs and verifies. Nothing is saved or sent anywhere.",formBHelpOld:"Fill and print, then get it signed by a registered medical practitioner. Sample layout only — verify against the official form. Nothing is saved or sent anywhere.",
 formFTitle:"Form F — vehicle registration filler",
 formFHelp:"Fill and print for the Excise office. Sample layout only (field list may be incomplete) — verify against the official form. Nothing is saved or sent anywhere.",
 clearForm:"Clear form",sampleVerify:"Sample — verify against the official form before use.",
@@ -760,7 +764,7 @@ platformNote:"گاڑی پلیٹ فارم فیس 15 روپے غیر تصدیق ش
 transferCheckTitle:"گاڑی ٹرانسفر — دستاویزات کی فہرست",
 formsLinks:"سرکاری فارم اور لنکس",formsLinksHelp:"صرف سرکاری .gov.pk لنکس۔ یہ صفحہ سرکاری PDF نہیں رکھتا۔",
 formBTitle:"فارم B — طبی سرٹیفکیٹ بھرنے کے لیے",
-formBHelp:"بھر کر پرنٹ کریں، پھر رجسٹرڈ طبی معالج سے دستخط کروائیں۔ صرف نمونہ خاکہ ہے — سرکاری فارم سے تصدیق کریں۔ کچھ محفوظ یا بھیجا نہیں جاتا۔",
+photoLabel:"درخواست گزار کی تصویر",photoHelp:"تصویر آپ کے فون پر ہی رہتی ہے، کہیں upload نہیں ہوتی۔ یہ Form B کے نیچے بائیں طرف print ہوگی، جیسے سرکاری فارم میں ہے۔",formBHelp:"سرکاری Form B کے مطابق (Section 4(2)، 7(3) اور 15)۔ بھر کر تصویر لگائیں اور print کریں، پھر رجسٹرڈ طبی معالج دستخط اور تصدیق کرے گا۔ کچھ محفوظ یا بھیجا نہیں جاتا۔",formBHelpOld:"بھر کر پرنٹ کریں، پھر رجسٹرڈ طبی معالج سے دستخط کروائیں۔ صرف نمونہ خاکہ ہے — سرکاری فارم سے تصدیق کریں۔ کچھ محفوظ یا بھیجا نہیں جاتا۔",
 formFTitle:"فارم F — گاڑی رجسٹریشن بھرنے کے لیے",
 formFHelp:"بھر کر ایکسائز دفتر کے لیے پرنٹ کریں۔ صرف نمونہ خاکہ ہے (خانوں کی فہرست نامکمل ہو سکتی ہے) — سرکاری فارم سے تصدیق کریں۔ کچھ محفوظ یا بھیجا نہیں جاتا۔",
 clearForm:"فارم صاف کریں",sampleVerify:"نمونہ — استعمال سے پہلے سرکاری فارم سے تصدیق کریں۔",
@@ -1108,22 +1112,23 @@ function vehicleQuote(title,r,pairs){
 
 /* ---- forms & links (client-only; nothing saved or sent) ---- */
 const FORM_B=[
-["name","Full name","پورا نام","text"],["cnic","CNIC","شناختی کارڈ نمبر","text"],
-["age","Apparent age","ظاہری عمر","number"],
-["epilepsy","Epilepsy / vertigo / mental disorder","مرگی / چکر / ذہنی بیماری","yn"],
-["heartLung","Heart / lung disease","دل / پھیپھڑوں کی بیماری","yn"],
-["visionDefect","Vision defect","نظر کی خرابی","yn"],
-["spectacles","Wears spectacles","عینک لگاتے ہیں","yn"],
-["redGreen","Red-green colour blindness","سرخ سبز رنگ کی پہچان میں خرابی","yn"],
-["nightBlindness","Night blindness","رات کو کم نظر آنا","yn"],
-["deafness","Deafness","بہرا پن","yn"],
-["deformity","Physical deformity","جسمانی معذوری","yn"],
-["addiction","Addiction (alcohol / drugs)","نشے کی عادت","yn"],
-["fitnessBody","Fitness opinion — bodily","رائے — جسمانی فٹنس","text"],
-["fitnessEyes","Fitness opinion — eyesight","رائے — نظر کی فٹنس","text"],
-["idMark","Identification mark","شناختی نشان","text"],
-["pracName","Medical practitioner name","طبی معالج کا نام","text"],
-["pracDesig","Practitioner designation","معالج کا عہدہ","text"]];
+["name","Applicant name","درخواست گزار کا نام","text"],
+["cnic","National Identity Card Number","قومی شناختی کارڈ نمبر","text"],
+["age","1. What is apparent age of the applicant?","1۔ درخواست گزار کی ظاہری عمر کیا ہے؟","number"],
+["q2","2. Is the applicant, to best of your judgement, subjected to epilepsy, vertigo, chronic ill-health likely to affect his/her efficiency?","2۔ کیا درخواست گزار مرگی، چکر یا دائمی بیماری کا شکار ہے؟","yn"],
+["q3","3. Does the applicant suffer from any heart or lung disorder which might affect the performance of his/her duties as a driver?","3۔ کیا درخواست گزار دل یا پھیپھڑوں کی بیماری کا شکار ہے؟","yn"],
+["q4a","4. (A) Is there any defect of sightedness, if so, has it been corrected by using suitable spectacles?","4۔ (الف) نظر کی خرابی ہے تو کیا عینک سے درست ہو گئی ہے؟","text"],
+["q4b","(B) Does the applicant suffer from a degree of deafness which would prevent his/her hearing of ordinary sound signals?","(ب) کیا بہرا پن عام آواز کے اشارے سننے سے روکتا ہے؟","yn"],
+["q5","5. Does the applicant have any deformity or loss of members, which affect the performance of his/her duties as a driver?","5۔ کیا جسمانی معذوری یا اعضا کی کمی ہے؟","yn"],
+["q6","6. Does the applicant possess any evidence of being addicted to the excessive use of alcohol, tobacco or drugs?","6۔ کیا شراب، تمباکو یا نشے کی عادت کے شواہد ہیں؟","yn"],
+["q7","7. Do you suffer from color blindness or night blindness?","7۔ کیا رنگ یا رات کی نظر کی خرابی ہے؟","yn"],
+["q8a","8. In your opinion, he/she is generally fit as regards (a) bodily in health","8۔ رائے: (الف) جسمانی صحت کے لحاظ سے فٹ ہے","text"],
+["q8b","(b) eyesight","(ب) نظر کے لحاظ سے","text"],
+["q9","9. Marks of identification","9۔ شناختی نشانات","text"],
+["q10","10. Blood Group","10۔ بلڈ گروپ","text"],
+["pracName","Medical practitioner NAME","طبی معالج کا نام","text"],
+["rmpNo","R.M.P. NO","R.M.P. نمبر","text"],
+["pracCnic","Practitioner CNIC","معالج کا شناختی کارڈ نمبر","text"]];
 const FORM_F=[
 ["fullName","Full name","پورا نام","text"],
 ["fatherHusband","Father / husband name","والد / شوہر کا نام","text"],
@@ -1240,6 +1245,67 @@ function printForm(title,defs,prefix,signLabel){
   slip.appendChild(sig);
   window.print();
 }
+
+let formBPhoto="";
+function initFormBPhoto(){
+  const inp=$("formb-photo");if(!inp||inp.dataset.bound)return;inp.dataset.bound="1";
+  inp.addEventListener("change",()=>{
+    const f=inp.files&&inp.files[0];const prev=$("formb-photo-preview");
+    if(!f){formBPhoto="";prev.innerHTML="";return;}
+    if(!f.type.startsWith("image/")){prev.textContent=lang==="ur"?"صرف تصویر والی file منتخب کریں۔":"Please choose an image file.";return;}
+    const img=new Image();const url=URL.createObjectURL(f);
+    img.onload=()=>{const c=document.createElement("canvas");const sc=Math.min(1,600/img.width);
+      c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      formBPhoto=c.toDataURL("image/jpeg",0.85);URL.revokeObjectURL(url);
+      prev.innerHTML="";const th=document.createElement("img");th.src=formBPhoto;
+      th.style.cssText="width:96px;height:120px;object-fit:cover;border:1px solid var(--line);border-radius:6px;margin-top:8px";
+      const rm=document.createElement("button");rm.type="button";rm.className="btn";rm.textContent=lang==="ur"?"تصویر ہٹائیں":"Remove photo";
+      rm.onclick=()=>{formBPhoto="";inp.value="";prev.innerHTML="";};
+      prev.append(th,rm);};
+    img.src=url;
+  });
+}
+function printFormB(){
+  const slip=$("print-slip");slip.innerHTML="";slip.dir="ltr";
+  const v=id=>{const el=$("fb-"+id);let x=el?el.value.trim():"";
+    if(x==="yes")x="Yes";else if(x==="no")x="No";return x;};
+  const line=(txt,bold)=>{const d=document.createElement("div");d.textContent=txt;
+    if(bold)d.style.fontWeight="700";slip.appendChild(d);return d;};
+  const center=(txt,big)=>{const d=line(txt,true);d.style.textAlign="center";
+    if(big)d.style.fontSize="22px";return d;};
+  center("(FORM B)",true);
+  center("(SEE SECTION 4 (2), SECTION 7(3) AND SECTION (15))");
+  const nic=line("National Identity Card Number");nic.style.textAlign="center";nic.style.marginTop="10px";
+  const nicBox=line(v("cnic")||"________________________",true);
+  nicBox.style.cssText="text-align:center;border:2px solid #000;width:320px;margin:4px auto;padding:6px";
+  line("Form of Medical Certificate in respect of application for a license to drive any transport vehicle or to drive any vehicle as paid employee or otherwise").style.marginTop="10px";
+  line("TO BE FILLED IN BY REGISTERED MEDICAL PRACTITIONER",true).style.margin="14px 0 8px";
+  for(const[id,en]of FORM_B.slice(2,15)){
+    const row=document.createElement("div");row.style.margin="10px 0";
+    row.textContent=en+"  "+(v(id)||"________________________");slip.appendChild(row);}
+  line("I certify that to the best of my information and belief the applicant "+(v("name")||"________________________")+" is the person here as above described and that the attached photograph is a reasonably true likeness of him/her.").style.marginTop="16px";
+  const foot=document.createElement("div");
+  foot.style.cssText="display:flex;gap:24px;margin-top:20px;align-items:flex-start";
+  const ph=document.createElement("div");
+  ph.style.cssText="width:130px;height:160px;border:1px solid #000;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden";
+  if(formBPhoto){const im=document.createElement("img");im.src=formBPhoto;
+    im.style.cssText="width:100%;height:100%;object-fit:cover";ph.appendChild(im);}
+  else ph.textContent="Photograph";
+  const sig=document.createElement("div");sig.style.flex="1";
+  sig.innerHTML="";
+  for(const[lab,val]of[["SIGNATURE",""],["NAME",v("pracName")],["R.M.P.NO",v("rmpNo")]]){
+    const d=document.createElement("div");d.style.margin="18px 0";
+    const b=document.createElement("b");b.textContent=lab+"  ";
+    d.append(b,document.createTextNode(val||"________________________"));sig.appendChild(d);}
+  const boxes=document.createElement("div");boxes.style.cssText="display:flex;gap:2px;margin-top:10px";
+  const digits=(v("pracCnic")||"").replace(/\D/g,"");
+  for(let i=0;i<13;i++){const bx=document.createElement("span");
+    bx.style.cssText="border:1px solid #000;width:24px;height:30px;text-align:center;line-height:30px";
+    bx.textContent=i===5||i===12?"-":(digits[i-(i>5?1:0)]||"");boxes.appendChild(bx);}
+  sig.appendChild(boxes);foot.append(ph,sig);slip.appendChild(foot);
+  window.print();
+}
 function clearForm(prefix){
   document.querySelectorAll("#panel-forms .form-input").forEach(el=>{
     if(el.id.startsWith(prefix+"-"))el.value="";});
@@ -1340,9 +1406,9 @@ function wire(){
   for(const id of["token-type","token-cc","token-value","token-filer","token-years",
       "token-unpaid","token-rebate","token-dastak","token-platform"])
     $(id).addEventListener("input",syncReg),$(id).addEventListener("change",syncReg);
-  $("formb-print").onclick=()=>printForm(t("formBTitle"),FORM_B,"fb",t("signature"));
+  $("formb-print").onclick=()=>printFormB();initFormBPhoto();
   $("formf-print").onclick=()=>printForm(t("formFTitle"),FORM_F,"ff",t("signature"));
-  $("formb-clear").onclick=()=>clearForm("fb");
+  $("formb-clear").onclick=()=>{clearForm("fb");formBPhoto="";const p=$("formb-photo");if(p)p.value="";const pv=$("formb-photo-preview");if(pv)pv.innerHTML="";};
   $("formf-clear").onclick=()=>clearForm("ff");
   $("expiry").onchange=e=>{state.expiry=e.target.value;syncLicence();};
   $("intl").onchange=e=>{state.intl=e.target.checked;if(state.intl&&state.years>3)state.years=3;syncLicence();};
