@@ -1,5 +1,5 @@
 {
-  "name": "Punjab Licence Renewal Fee \u2014 Unofficial Estimate",
+  "name": "Punjab Licence Renewal Fee — Unofficial Estimate",
   "short_name": "Licence Fee",
   "description": "Unofficial estimate of Punjab driving licence renewal fees. Verify before paying.",
   "id": "./index.html",
@@ -7,8 +7,8 @@
   "scope": "./",
   "display": "standalone",
   "lang": "en",
-  "background_color": "#f4f6f4",
-  "theme_color": "#056839",
+  "background_color": "#050807",
+  "theme_color": "#050807",
   "orientation": "portrait",
   "icons": [
     {
