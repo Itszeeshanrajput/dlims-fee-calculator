@@ -6,7 +6,7 @@ Tests renewal logic, date parsing, late fines, Dastak facilitator, and courier f
 
 import unittest
 import datetime
-from calculator import calculate_renewal, calculate_all_years_quote, format_citizen_quote, get_fine_from_expiry_date, resolve_category, RATES
+from calculator import calculate_renewal, calculate_duplicate, calculate_all_years_quote, format_citizen_quote, get_fine_from_expiry_date, resolve_category, RATES
 
 class TestRenewalCalculations(unittest.TestCase):
 
@@ -241,3 +241,23 @@ class TestAccumulatingFine(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestDuplicateLicence(unittest.TestCase):
+    def test_duplicate_official_fees(self):
+        self.assertEqual(calculate_duplicate("M/Cycle")["total_fee"], 595)       # 100+480+15
+        self.assertEqual(calculate_duplicate("Car/Jeep")["total_fee"], 645)      # 150+480+15
+        self.assertEqual(calculate_duplicate("M/Cycle+Car/Jeep")["duplicate_fee"], 200)
+        self.assertEqual(calculate_duplicate("HTV")["duplicate_fee"], 200)
+        self.assertEqual(calculate_duplicate("Rickshaw")["duplicate_fee"], 100)
+        self.assertEqual(calculate_duplicate("Invalid Carriage")["duplicate_fee"], 0)
+
+    def test_duplicate_options(self):
+        r = calculate_duplicate("Car/Jeep", include_facilitator=True)
+        self.assertEqual(r["total_fee"], 1595)  # 150+950+480+15
+        r = calculate_duplicate("M/Cycle", include_courier=False, system_fee=0)
+        self.assertEqual(r["total_fee"], 100)
+        with self.assertRaises(ValueError):
+            calculate_duplicate("Foo")
+        with self.assertRaises(ValueError):
+            calculate_duplicate("Car/Jeep", include_courier="yes")

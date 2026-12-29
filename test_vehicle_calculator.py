@@ -89,3 +89,56 @@ class TestPunjabVehicleFees(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestTokenRenewalAndTransferFees(unittest.TestCase):
+    def test_token_bike_and_1000cc_lifetime_zero(self):
+        from vehicle_calculator import calculate_token_renewal
+        self.assertEqual(calculate_token_renewal("motorcycle", 125)["total_fee"], 0)
+        r = calculate_token_renewal("car", 1000)
+        self.assertTrue(r["lifetime"]); self.assertEqual(r["total_fee"], 0)
+        self.assertEqual(calculate_token_renewal("car", 1000, lifetime_unpaid=True)["total_fee"], 20015)
+        self.assertEqual(calculate_token_renewal("motorcycle", 125, lifetime_unpaid=True)["total_fee"], 1515)
+
+    def test_token_car_annual_boundaries(self):
+        from vehicle_calculator import calculate_token_renewal as T
+        r = T("car", 1300, value=4500000)  # 0.3%=13500 + income 2500 + prof 200 + 15
+        self.assertEqual((r["token_fee"], r["income_tax"], r["total_fee"]), (13500, 2500, 16215))
+        self.assertEqual(T("car", 1001, value=1000000)["income_tax"], 1500)
+        self.assertEqual(T("car", 1299, value=1000000)["income_tax"], 1750)
+        self.assertEqual(T("car", 1999, value=1000000)["income_tax"], 4500)
+        r2 = T("car", 2000, value=8000000, is_filer=False, years_due=2, apply_rebate=True)
+        self.assertEqual(r2["token_per_year"], 24000)  # 0.3% at 2000cc
+        self.assertEqual(r2["income_tax"], 60000)      # 10000 x3 non-filer x2y
+        self.assertEqual(r2["rebate_fee"], -2400)       # 10% of one year
+        self.assertEqual(r2["total_fee"], 106015)
+        self.assertEqual(T("car", 2001, value=8000000)["token_per_year"], 32000)  # 0.4%
+        with self.assertRaises(ValueError):
+            T("car", 1300)  # invoice value required >1000cc
+        with self.assertRaises(ValueError):
+            T("rickshaw", 200)
+
+    def test_transfer_bike_car_official_fees(self):
+        bike = calculate_vehicle_transfer(vehicle_type="motorcycle", cc=125,
+                                          vehicle_age_years=10, delay_days=0)
+        self.assertEqual(bike["provincial_transfer_fee"], 910)
+        self.assertEqual(bike["smart_card_fee"], 1300)
+        self.assertEqual(bike["ltt_transfer_fee"], 0)  # 10+ years
+        for cc, fee in ((1000, 4540), (1800, 9075), (1801, 18150)):
+            r = calculate_vehicle_transfer(vehicle_type="car", cc=cc, vehicle_age_years=10)
+            self.assertEqual(r["provincial_transfer_fee"], fee, cc)
+
+    def test_transfer_cvt_duplicate_reg_and_late_unverified(self):
+        r = calculate_vehicle_transfer(vehicle_type="car", cc=1800, vehicle_age_years=2,
+                                       vehicle_value=6000000, include_cvt=True,
+                                       include_duplicate_reg=True, delay_days=45)
+        self.assertEqual(r["cvt_fee"], 48000)  # 1% of 6M depreciated 20%
+        self.assertEqual(r["duplicate_reg_fee"], 500)
+        self.assertEqual(r["late_penalty"], 10000)
+        self.assertTrue(r["late_penalty_unverified"])
+        self.assertTrue(any("UNVERIFIED" in w for w in r["warnings"]))
+        rows = sum(r[k] for k in ("provincial_transfer_fee", "smart_card_fee", "to_form_fee",
+                   "ltt_transfer_fee", "sec_231b_fee", "cvt_fee", "duplicate_reg_fee",
+                   "late_penalty", "biometric_fee", "hpa_fee", "postal_fee",
+                   "dastak_fee", "platform_fee"))
+        self.assertEqual(rows, r["total_fee"])

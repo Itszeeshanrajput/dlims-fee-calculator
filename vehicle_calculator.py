@@ -1,7 +1,16 @@
 #!/usr/bin/env python3
 """
 Punjab Excise (ET&NC) + FBR Motor Vehicle Calculator (unofficial estimate).
-  1. New Vehicle Registration  2. Ownership Transfer
+  1. New Vehicle Registration  2. Ownership Transfer  3. Token-tax renewal
+Sources (2026-12-30): excise.punjab.gov.pk/motorvehicle_tax (transfer fee
+bike 910, car <=1000cc 4540, 1001-1800 9075, >1800 18150; smart card 1300;
+duplicate registration certificate 500; lifetime token at transfer within
+10 years, -10%/year; token bike 1500 / car<=1000 20000 lifetime, car
+1001-2000 annual 0.3% invoice, >2000 0.4%, 10% rebate if paid by 31 Aug).
+UNVERIFIED, labelled wherever shown: late-transfer fine bands (secondary
+source, Oct 2025; no official table found), transfer CVT depreciation
+method (1% of depreciated value, 10%/year assumed), vehicle platform fee
+Rs. 15 vs 19.
 All money rounding is half-up (matching JS Math.round), never banker's.
 EV leased HPA fee uses effective cc (kW x 18.77) in registration AND
 transfer, matching the web UI (audit F-05: raw-cc in Python reg was the
@@ -58,6 +67,14 @@ POSTAL_DELIVERY_FEE = 48
 DASTAK_DOORSTEP_FEE = 950
 ESAHULAT_BIOMETRIC_BOTH = 300  # Rs. 150 x 2 (Seller + Buyer)
 PROF_TAX_ANNUAL = 200
+DUPLICATE_REG_CERT_FEE = 500
+# Income tax collected with annual token (filer; non-filer = 3x), by cc.
+# <=1000cc figure is the lump-sum amount; annual renewal below only uses
+# the >1000cc rows. Source: research table 2026-12-30 (see module docstring).
+TOKEN_INCOME_TAX_FILER = [
+    (1000, 10000), (1199, 1500), (1299, 1750), (1499, 2500),
+    (1599, 3750), (1999, 4500), (float("inf"), 10000),
+]
 
 SEC_231B1_RATES = [
     (850, 0.005),
@@ -344,16 +361,21 @@ def calculate_vehicle_transfer(
     include_postal=False,
     include_dastak=False,
     include_platform=True,
+    vehicle_value=0,
+    include_cvt=False,
+    include_duplicate_reg=False,
 ):
     _check_type(vehicle_type, TRANSFER_TYPES)
     _validate_common(vehicle_type, cc, is_filer, delay_days, ev_kw)
     _int_range(vehicle_age_years, "vehicle_age_years", 0, 100)
     _num_range(ev_value, "ev_value", 0, _MAX_VALUE)
+    _num_range(vehicle_value, "vehicle_value", 0, _MAX_VALUE)
     if biometric_mode not in ("pak_id", "esahulat"):
         raise ValueError("biometric_mode must be 'pak_id' or 'esahulat'")
     for _v, _l in ((include_to_form, "include_to_form"), (is_pre_reg_resale, "is_pre_reg_resale"),
                    (is_leased, "is_leased"), (include_postal, "include_postal"),
-                   (include_dastak, "include_dastak"), (include_platform, "include_platform")):
+                   (include_dastak, "include_dastak"), (include_platform, "include_platform"),
+                   (include_cvt, "include_cvt"), (include_duplicate_reg, "include_duplicate_reg")):
         _bool(_v, _l)
     if is_pre_reg_resale and vehicle_age_years >= 1:
         raise ValueError("pre-registration resale cannot have a vehicle age of 1+ years")
@@ -421,6 +443,14 @@ def calculate_vehicle_transfer(
         else:
             late_penalty = 30000
 
+    # 5. CVT on transfer (car >1300cc only, opt-in): 1% of depreciated
+    # value. Depreciation method UNVERIFIED - straight 10%/year of age,
+    # floored at 0, is assumed and labelled in the result warnings.
+    cvt = 0
+    if include_cvt and vehicle_type == "car" and cc > 1300:
+        depreciated = vehicle_value * max(0.0, 1.0 - 0.10 * vehicle_age_years)
+        cvt = _r(depreciated * 0.01)
+    duplicate_reg = DUPLICATE_REG_CERT_FEE if include_duplicate_reg else 0
     to_form = TO_FORM_FEE if include_to_form else 0
     biometric = ESAHULAT_BIOMETRIC_BOTH if biometric_mode == "esahulat" else 0
     hpa = get_hpa_fee(vehicle_type, eff_cc) if is_leased else 0
@@ -430,8 +460,15 @@ def calculate_vehicle_transfer(
 
     total = (
         prov_transfer + SMART_CARD_FEE + to_form + ltt_transfer + sec_231b
-        + late_penalty + biometric + hpa + postal + dastak + plat
+        + cvt + duplicate_reg + late_penalty + biometric + hpa + postal + dastak + plat
     )
+    warnings = []
+    if late_penalty:
+        warnings.append("Late-transfer fine is UNVERIFIED (secondary source, "
+                        "Oct 2025; no official table found) - confirm before paying.")
+    if cvt:
+        warnings.append("Transfer CVT depreciation method is UNVERIFIED "
+                        "(1% of value depreciated 10%/year assumed).")
 
     return {
         "service": "Vehicle Ownership Transfer",
@@ -444,11 +481,95 @@ def calculate_vehicle_transfer(
         "to_form_fee": to_form,
         "ltt_transfer_fee": ltt_transfer,
         "sec_231b_fee": sec_231b,
+        "cvt_fee": cvt,
+        "duplicate_reg_fee": duplicate_reg,
         "late_penalty": late_penalty,
+        "late_penalty_unverified": bool(late_penalty),
         "biometric_fee": biometric,
         "hpa_fee": hpa,
         "postal_fee": postal,
         "dastak_fee": dastak,
         "platform_fee": plat,
+        "warnings": warnings,
         "total_fee": total,
+    }
+
+
+def calculate_token_renewal(
+    vehicle_type="car",
+    cc=1300,
+    value=0,
+    is_filer=True,
+    years_due=1,
+    lifetime_unpaid=False,
+    apply_rebate=False,
+    include_dastak=False,
+    include_platform=True,
+):
+    """Annual token-tax renewal for motorcycle / car (bike+car only).
+
+    Motorcycle and car <=1000cc pay lifetime token once: renewal is Rs. 0
+    unless that lifetime amount was never paid (lifetime_unpaid=True charges
+    the base once). Car >1000cc: annual token 0.3% of invoice value
+    (1001-2000cc) or 0.4% (>2000cc), plus income tax by cc (non-filer 3x)
+    and Rs. 200 professional tax, per year due. Optional 10% rebate applies
+    to one year's token only (paid by 31 Aug). Platform Rs. 15 is
+    unverified for vehicles (15 vs 19 reported)."""
+    _check_type(vehicle_type, ("car", "motorcycle"))
+    _bool(is_filer, "is_filer")
+    _int_range(cc, "cc", 1, 10000)
+    _num_range(value, "value", 0, _MAX_VALUE)
+    _int_range(years_due, "years_due", 1, 30)
+    for _v, _l in ((lifetime_unpaid, "lifetime_unpaid"), (apply_rebate, "apply_rebate"),
+                   (include_dastak, "include_dastak"), (include_platform, "include_platform")):
+        _bool(_v, _l)
+    lifetime = vehicle_type == "motorcycle" or cc <= 1000
+    dastak = DASTAK_DOORSTEP_FEE if include_dastak else 0
+    plat = EPAY_PLATFORM_FEE if include_platform else 0
+    warnings = []
+    if lifetime:
+        base = 1500 if vehicle_type == "motorcycle" else 20000
+        token = base if lifetime_unpaid else 0
+        if not lifetime_unpaid:
+            plat = 0  # nothing due = no transaction/platform fee
+        if apply_rebate:
+            warnings.append("10% early-payment rebate does not apply to lifetime token.")
+        return {
+            "service": "Token Tax Renewal", "vehicle_type": vehicle_type, "cc": cc,
+            "is_filer": is_filer, "years_due": years_due, "lifetime": True,
+            "lifetime_unpaid": lifetime_unpaid,
+            "token_fee": token, "token_per_year": 0, "income_tax": 0,
+            "income_tax_per_year": 0, "prof_tax": 0, "rebate_fee": 0,
+            "dastak_fee": dastak, "platform_fee": plat,
+            "note": ("Lifetime token not yet paid: one-time base charged."
+                     if lifetime_unpaid else
+                     "Lifetime token already applies: no annual renewal due (Rs. 0) "
+                     "unless the lifetime amount was never paid."),
+            "warnings": warnings,
+            "total_fee": token + dastak + plat,
+        }
+    if value <= 0:
+        raise ValueError("value (invoice value) is required for cars over 1000cc")
+    token_year = _r(value * (0.003 if cc <= 2000 else 0.004))
+    income_year = _lookup_slab(cc, TOKEN_INCOME_TAX_FILER)
+    if not is_filer:
+        income_year *= 3
+    token = token_year * years_due
+    income = income_year * years_due
+    prof = PROF_TAX_ANNUAL * years_due
+    rebate = _r(token_year * 0.10) if apply_rebate else 0
+    if apply_rebate and years_due > 1:
+        warnings.append("Rebate applied to one year's token only (paid by 31 Aug).")
+    return {
+        "service": "Token Tax Renewal", "vehicle_type": vehicle_type, "cc": cc,
+        "is_filer": is_filer, "years_due": years_due, "lifetime": False,
+        "lifetime_unpaid": False,
+        "token_fee": token, "token_per_year": token_year,
+        "income_tax": income, "income_tax_per_year": income_year,
+        "prof_tax": prof, "rebate_fee": -rebate,
+        "dastak_fee": dastak, "platform_fee": plat,
+        "note": "Annual token + income tax + professional tax per year due. "
+                "10% token rebate if paid by 31 Aug (tick rebate to apply).",
+        "warnings": warnings,
+        "total_fee": token + income + prof - rebate + dastak + plat,
     }

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Punjab Licence Renewal Fee — Unofficial Estimate</title>
-<meta name="description" content="Unofficial estimate of Punjab driving licence renewal fees and late fines. Verify on DLIMS/Dastak before paying.">
-<meta property="og:title" content="Punjab Licence Renewal Fee — Unofficial Estimate">
-<meta property="og:description" content="Estimate licence renewal fee + late fine. Unofficial — verify before paying.">
+<title>Punjab Licence &amp; Vehicle Fees — Unofficial Estimate</title>
+<meta name="description" content="Unofficial estimate of Punjab licence renewal/duplicate, vehicle registration, transfer and token-tax fees, plus forms and official links. Verify before paying.">
+<meta property="og:title" content="Punjab Licence &amp; Vehicle Fees — Unofficial Estimate">
+<meta property="og:description" content="Estimate licence, vehicle and token-tax fees. Unofficial — verify before paying.">
 <meta name="theme-color" content="#050807">
 <meta name="color-scheme" content="dark">
 <link rel="manifest" href="./manifest.json">
@@ -27,8 +27,8 @@ button{font:inherit;cursor:pointer;color:inherit;transition:border-color .15s,ba
 button:active{transform:scale(.98)}
 :focus-visible{outline:3px solid var(--green);outline-offset:2px}
 .lang-btn{min-height:48px;padding:8px 18px;border:1.5px solid var(--green);background:var(--tint);color:var(--green);border-radius:99px;font-weight:700;flex:none}
-.tabs{display:flex;gap:6px;margin:6px 0 2px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:var(--shadow)}
-.tab{flex:1;min-height:52px;border:1.5px solid transparent;background:transparent;border-radius:11px;font-weight:600;padding:8px 4px;font-size:.95rem;color:var(--muted)}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:6px 0 2px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:var(--shadow)}
+.tab{flex:1 0 auto;min-height:52px;white-space:nowrap;border:1.5px solid transparent;background:transparent;border-radius:11px;font-weight:600;padding:8px 4px;font-size:.95rem;color:var(--muted)}
 .tab[aria-selected="true"]{background:var(--green-deep);color:#fff;box-shadow:0 4px 14px rgba(11,110,79,.45)}
 section.block{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:14px;box-shadow:var(--shadow)}
 section.block h2{font-size:1.06rem;margin:0 0 14px;letter-spacing:-.01em}
@@ -91,6 +91,17 @@ footer{margin-top:24px;font-size:.88rem;color:var(--muted);text-align:center}
 .loading{text-align:center;padding:34px 10px;color:var(--muted);font-weight:600}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+.mode-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.mode-btn{min-height:52px;border:1.5px solid var(--line);background:var(--card);border-radius:14px;font-weight:700;color:var(--muted);padding:8px}
+.mode-btn[aria-pressed="true"]{background:var(--tint);border-color:var(--green);color:var(--green)}
+input[type="text"],input[type="tel"],textarea{width:100%;min-height:54px;font-size:1rem;padding:10px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font-family:inherit}
+input[type="text"]:focus,input[type="tel"]:focus,textarea:focus{border-color:var(--green);outline:none;box-shadow:0 0 0 3px rgba(62,207,130,.25)}
+.linkrow{display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:54px;padding:10px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:600;margin-top:8px}
+.linkrow small{color:var(--muted);font-weight:500;word-break:break-all}
+.linkrow:hover{border-color:var(--green)}
+section.block h3{font-size:.98rem;margin:16px 0 2px;color:var(--green)}
+ul.check{margin:8px 0 0;padding-inline-start:22px}
+ul.check li{margin:4px 0}
 #print-slip{display:none}
 @media print{
   body{background:#fff}.wrap,.sticky{display:none!important}
@@ -116,22 +127,28 @@ footer{margin-top:24px;font-size:.88rem;color:var(--muted);text-align:center}
       <button type="button" class="tab" role="tab" id="tab-licence" aria-selected="true" data-i18n="tabLicence"></button>
       <button type="button" class="tab" role="tab" id="tab-reg" aria-selected="false" data-i18n="tabReg"></button>
       <button type="button" class="tab" role="tab" id="tab-transfer" aria-selected="false" data-i18n="tabTransfer"></button>
+      <button type="button" class="tab" role="tab" id="tab-forms" aria-selected="false" data-i18n="tabForms"></button>
     </nav>
     <div id="panel-licence" role="tabpanel">
-      <section class="block"><h2 data-i18n="q1"></h2>
+      <section class="block">
+        <div class="mode-row" role="group">
+          <button type="button" class="mode-btn" id="mode-renewal" aria-pressed="true" data-i18n="modeRenewal"></button>
+          <button type="button" class="mode-btn" id="mode-duplicate" aria-pressed="false" data-i18n="modeDuplicate"></button>
+        </div>
+        <h2 data-i18n="q1"></h2>
         <div class="tiles" id="tiles"></div>
         <div class="more-list" id="more-list" hidden></div>
         <p class="help" data-i18n="moreHelp"></p>
         <div style="margin-top:12px"><label class="checkrow"><input type="checkbox" id="intl"><span data-i18n="intl"></span></label></div>
         <div class="note" id="medical-note" hidden></div>
       </section>
-      <section class="block"><h2 data-i18n="q2"></h2>
+      <section class="block" id="sec-expiry"><h2 data-i18n="q2"></h2>
         <input type="date" id="expiry" aria-label="Expiry date">
         <p class="help" data-i18n="expiryHelp"></p>
         <div class="status" id="status" aria-live="polite"></div>
         <div id="warnings"></div>
       </section>
-      <section class="block"><h2 data-i18n="q3"></h2>
+      <section class="block" id="sec-years"><h2 data-i18n="q3"></h2>
         <div class="years" id="years"></div>
         <p class="help" id="years-help"></p>
       </section>
@@ -140,12 +157,13 @@ footer{margin-top:24px;font-size:.88rem;color:var(--muted);text-align:center}
         <button type="button" class="radio-card" id="ch-centre" aria-pressed="false"><span><b data-i18n="centre"></b><small data-i18n="centreSub"></small></span><span class="amt">Rs. 0</span></button>
         <div style="margin-top:12px;display:grid;gap:10px">
           <label class="checkrow"><input type="checkbox" id="courier" checked><span data-i18n="courier"></span><span class="amt" id="courier-amt"></span></label>
-          <label class="checkrow"><input type="checkbox" id="duplicate"><span data-i18n="duplicate"></span><span class="amt" id="duplicate-amt"></span></label>
+          <label class="checkrow" id="dup-row"><input type="checkbox" id="duplicate"><span data-i18n="duplicate"></span><span class="amt" id="duplicate-amt"></span></label>
         </div>
       </section>
       <section class="block" id="breakdown-block" hidden><h2 data-i18n="breakdown"></h2>
         <div class="rows" id="breakdown"></div>
       </section>
+      <details id="dup-checklist" hidden><summary data-i18n="dupCheckTitle"></summary><ul class="check" id="dup-checklist-list"></ul></details>
       <details><summary data-i18n="psidTitle"></summary><p data-i18n="psidBody"></p></details>
       <div class="actions">
         <button type="button" class="btn primary" id="btn-wa" data-i18n="whatsapp"></button>
@@ -154,7 +172,12 @@ footer{margin-top:24px;font-size:.88rem;color:var(--muted);text-align:center}
       </div>
     </div>
     <div id="panel-reg" role="tabpanel" hidden>
-      <section class="block"><h2 data-i18n="tabReg"></h2>
+      <section class="block"><h2 id="reg-heading" data-i18n="tabReg"></h2>
+        <div class="mode-row" role="group">
+          <button type="button" class="mode-btn" id="reg-mode-new" aria-pressed="true" data-i18n="regModeNew"></button>
+          <button type="button" class="mode-btn" id="reg-mode-token" aria-pressed="false" data-i18n="regModeToken"></button>
+        </div>
+        <div id="reg-new-fields">
         <label class="fld" for="reg-type" data-i18n="vType"></label>
         <select id="reg-type"></select>
         <div id="reg-cc-wrap"><label class="fld" for="reg-cc" data-i18n="vCc"></label>
@@ -171,10 +194,32 @@ footer{margin-top:24px;font-size:.88rem;color:var(--muted);text-align:center}
         <label class="fld" for="reg-delay" data-i18n="vDelayReg"></label>
         <input type="number" id="reg-delay" inputmode="numeric" min="0" value="0">
         <div style="margin-top:12px;display:grid;gap:10px" id="reg-checks"></div>
+        </div>
+        <div id="token-fields" hidden>
+          <label class="fld" for="token-type" data-i18n="vType"></label>
+          <select id="token-type"><option value="motorcycle" data-i18n="vBike"></option><option value="car" data-i18n="vCar"></option></select>
+          <label class="fld" for="token-cc" data-i18n="vCc"></label>
+          <input type="number" id="token-cc" inputmode="numeric" min="1" max="10000" placeholder="1300">
+          <label class="fld" for="token-value" data-i18n="vValue"></label>
+          <input type="number" id="token-value" inputmode="numeric" min="0" placeholder="4500000">
+          <p class="help" data-i18n="tokenValueHelp"></p>
+          <label class="fld" for="token-filer" data-i18n="vFiler"></label>
+          <select id="token-filer"><option value="filer" data-i18n="vFilerYes"></option><option value="non" data-i18n="vFilerNo"></option></select>
+          <label class="fld" for="token-years" data-i18n="tokenYearsDue"></label>
+          <input type="number" id="token-years" inputmode="numeric" min="1" max="30" value="1">
+          <div style="margin-top:12px;display:grid;gap:10px">
+            <label class="checkrow"><input type="checkbox" id="token-unpaid"><span data-i18n="tokenUnpaid"></span></label>
+            <label class="checkrow"><input type="checkbox" id="token-rebate"><span data-i18n="tokenRebate"></span></label>
+            <label class="checkrow"><input type="checkbox" id="token-dastak"><span data-i18n="chkDastak"></span></label>
+            <label class="checkrow"><input type="checkbox" id="token-platform" checked><span data-i18n="rPlatform"></span></label>
+          </div>
+          <p class="help" data-i18n="platformNote"></p>
+        </div>
         <div class="err" id="reg-error" role="alert"></div>
       </section>
       <section class="block" id="reg-result" hidden><h2 data-i18n="breakdown"></h2>
         <div class="rows" id="reg-rows"></div>
+        <div id="token-note"></div>
         <div class="actions" style="grid-template-columns:1fr 1fr">
           <button type="button" class="btn" id="reg-copy" data-i18n="copy"></button>
           <button type="button" class="btn" id="reg-print" data-i18n="print"></button>
@@ -200,9 +245,13 @@ footer{margin-top:24px;font-size:.88rem;color:var(--muted);text-align:center}
         <input type="number" id="tr-delay" inputmode="numeric" min="0" value="0">
         <label class="fld" for="tr-biometric" data-i18n="vBiometric"></label>
         <select id="tr-biometric"><option value="pak_id" data-i18n="vBioPak"></option><option value="esahulat" data-i18n="vBioE"></option></select>
+        <label class="fld" for="tr-value" data-i18n="trValue"></label>
+        <input type="number" id="tr-value" inputmode="numeric" min="0" placeholder="6000000">
         <div style="margin-top:12px;display:grid;gap:10px" id="tr-checks"></div>
+        <p class="help" data-i18n="trNotes"></p>
         <div class="err" id="tr-error" role="alert"></div>
       </section>
+      <details><summary data-i18n="transferCheckTitle"></summary><ul class="check" id="transfer-checklist-list"></ul></details>
       <section class="block" id="tr-result" hidden><h2 data-i18n="breakdown"></h2>
         <div class="rows" id="tr-rows"></div>
         <div class="actions" style="grid-template-columns:1fr 1fr">
@@ -211,13 +260,46 @@ footer{margin-top:24px;font-size:.88rem;color:var(--muted);text-align:center}
         </div>
       </section>
     </div>
+    <div id="panel-forms" role="tabpanel" hidden>
+      <section class="block"><h2 data-i18n="formsLinks"></h2>
+        <p class="help" data-i18n="formsLinksHelp"></p>
+        <div id="official-links"></div>
+      </section>
+      <section class="block"><h2 data-i18n="formBTitle"></h2>
+        <p class="help" data-i18n="formBHelp"></p>
+        <div id="formb-fields"></div>
+        <div class="actions" style="grid-template-columns:1fr 1fr">
+          <button type="button" class="btn primary" id="formb-print" data-i18n="print"></button>
+          <button type="button" class="btn" id="formb-clear" data-i18n="clearForm"></button>
+        </div>
+      </section>
+      <section class="block"><h2 data-i18n="formFTitle"></h2>
+        <p class="help" data-i18n="formFHelp"></p>
+        <div id="formf-fields"></div>
+        <div class="actions" style="grid-template-columns:1fr 1fr">
+          <button type="button" class="btn primary" id="formf-print" data-i18n="print"></button>
+          <button type="button" class="btn" id="formf-clear" data-i18n="clearForm"></button>
+        </div>
+      </section>
+      <section class="block"><h2 data-i18n="domicileTitle"></h2>
+        <div class="note" data-i18n="domicileFee"></div>
+        <h3 data-i18n="domicileDocsTitle"></h3>
+        <ul class="check" id="domicile-docs"></ul>
+        <p class="help" data-i18n="domicileProcess"></p>
+        <div id="domicile-links"></div>
+      </section>
+      <section class="block"><h2 data-i18n="civilTitle"></h2>
+        <p class="help" data-i18n="civilHelp"></p>
+        <div id="civil-links"></div>
+      </section>
+    </div>
     <footer>
       <div data-i18n="footer"></div>
       <button type="button" class="reset" id="reset" data-i18n="reset"></button>
     </footer>
   </div>
 </div>
-<div class="sticky"><div class="sticky-in" aria-live="polite">
+<div class="sticky" id="sticky-bar"><div class="sticky-in" aria-live="polite">
   <span class="lbl" data-i18n="total"></span><span class="val empty" id="sticky-total"></span>
 </div></div>
 <div id="print-slip"></div>
@@ -329,6 +411,18 @@ function licenceCalc(data,opts){
     fineIncreasesOn:incDate?isoOf(incDate):null,fineIncreaseAmount:incAmount,
     expiry:opts.expiry,asOf:isoOf(today)};
 }
+function duplicateCalc(data,opts){
+  const parts=resolveParts(data,opts.category);
+  for(const k of ["courier","facilitator"])
+    if(opts[k]!==undefined&&typeof opts[k]!=="boolean") throw new Error(k+" must be true or false");
+  const dup=duplicateFeeFor(data,parts);
+  const cour=opts.courier?data.fees.courier:0;
+  const fac=opts.facilitator?data.fees.facilitator_dastak:0;
+  const sys=opts.systemFee===undefined?((data.fees&&data.fees.system)??15):opts.systemFee;
+  if(!Number.isInteger(sys)||sys<0||sys>100000) throw new Error("systemFee out of range");
+  return {parts,duplicate:dup,courier:cour,facilitator:fac,system:sys,
+    total:dup+cour+fac+sys};
+}
 /* ---- Vehicle (mirror of vehicle_calculator.py; half-up = Math.round) ---- */
 const REG_TYPES=["car","motorcycle","ev_car","ev_bike","commercial","rickshaw","tractor_agri","tractor_com","machinery"];
 const TRANSFER_TYPES=["car","motorcycle","ev_car","ev_bike","htv_ltv","commercial","rickshaw","tractor_agri","tractor_com"];
@@ -426,6 +520,8 @@ function vehicleTransferCalc(o){
   vInt(o.age,"age",0,100);vNum(o.evValue,"evValue",0,10000000000);
   vCheck(["pak_id","esahulat"].includes(o.biometric),"biometric must be pak_id or esahulat");
   for(const k of["toForm","preReg","leased","postal","dastak","platform"])vBool(o[k],k);
+  for(const k of["cvt","duplicateReg"])if(o[k]!==undefined)vBool(o[k],k);
+  vNum(o.value===undefined?0:o.value,"value",0,10000000000);
   if(o.preReg&&o.age>=1)throw new Error("pre-registration resale cannot have age 1+ years");
   const eff=o.type==="ev_car"?Math.round(o.evKw*18.77):o.cc;
   let prov;
@@ -452,20 +548,62 @@ function vehicleTransferCalc(o){
       late=o.delayDays<=60?1000:o.delayDays<=90?2000:4000;
     else late=o.delayDays<=60?10000:o.delayDays<=90?20000:30000;
   }
+  /* CVT on transfer (car >1300cc, opt-in): 1% of depreciated value;
+     depreciation method UNVERIFIED (straight 10%/year assumed). */
+  let cvt=0;
+  if(o.cvt&&o.type==="car"&&o.cc>1300)
+    cvt=Math.round((o.value||0)*Math.max(0,1-0.10*o.age)*0.01);
+  const dupReg=o.duplicateReg?500:0;
   const toForm=o.toForm?300:0,bio=o.biometric==="esahulat"?300:0;
   const hpa=o.leased?hpaFee(o.type,eff):0,postal=o.postal?48:0;
   const dastak=o.dastak?950:0,plat=o.platform?15:0;
-  const total=prov+1300+toForm+ltt+s231b+late+bio+hpa+postal+dastak+plat;
+  const total=prov+1300+toForm+ltt+s231b+cvt+dupReg+late+bio+hpa+postal+dastak+plat;
+  const warnings=[];
+  if(late)warnings.push("lateUnverified");
+  if(cvt)warnings.push("cvtUnverified");
   return{provincial_transfer_fee:prov,smart_card_fee:1300,to_form_fee:toForm,
-    ltt_transfer_fee:ltt,sec_231b_fee:s231b,late_penalty:late,biometric_fee:bio,
-    hpa_fee:hpa,postal_fee:postal,dastak_fee:dastak,platform_fee:plat,total_fee:total};
+    ltt_transfer_fee:ltt,sec_231b_fee:s231b,cvt_fee:cvt,duplicate_reg_fee:dupReg,
+    late_penalty:late,late_penalty_unverified:!!late,biometric_fee:bio,
+    hpa_fee:hpa,postal_fee:postal,dastak_fee:dastak,platform_fee:plat,
+    warnings,total_fee:total};
+}
+const TOKEN_INCOME=[[1000,10000],[1199,1500],[1299,1750],[1499,2500],[1599,3750],[1999,4500],[Infinity,10000]];
+function tokenCalc(o){
+  vCheck(["car","motorcycle"].includes(o.type),"unknown vehicle type");
+  vBool(o.isFiler,"isFiler");vInt(o.cc,"cc",1,10000);
+  vNum(o.value===undefined?0:o.value,"value",0,10000000000);
+  vInt(o.yearsDue,"yearsDue",1,30);
+  for(const k of["lifetimeUnpaid","rebate","dastak","platform"])vBool(o[k],k);
+  const lifetime=o.type==="motorcycle"||o.cc<=1000;
+  const dastak=o.dastak?950:0;
+  let plat=o.platform?15:0;
+  if(lifetime){
+    const base=o.type==="motorcycle"?1500:20000;
+    const token=o.lifetimeUnpaid?base:0;
+    if(!o.lifetimeUnpaid)plat=0; /* nothing due = no platform fee */
+    return{lifetime:true,token_fee:token,token_per_year:0,income_tax:0,
+      income_tax_per_year:0,prof_tax:0,rebate_fee:0,dastak_fee:dastak,
+      platform_fee:plat,warnings:o.rebate?["rebateLifetime"]:[],
+      total_fee:token+dastak+plat};
+  }
+  if(!(o.value>0))throw new Error("value is required for cars over 1000cc");
+  const tokenYear=Math.round(o.value*(o.cc<=2000?0.003:0.004));
+  let incomeYear=slab(o.cc,TOKEN_INCOME)[0];
+  if(!o.isFiler)incomeYear*=3;
+  const token=tokenYear*o.yearsDue,income=incomeYear*o.yearsDue,prof=200*o.yearsDue;
+  const rebate=o.rebate?Math.round(tokenYear*0.10):0;
+  return{lifetime:false,token_fee:token,token_per_year:tokenYear,
+    income_tax:income,income_tax_per_year:incomeYear,prof_tax:prof,
+    rebate_fee:-rebate,dastak_fee:dastak,platform_fee:plat,
+    warnings:(o.rebate&&o.yearsDue>1)?["rebateOneYear"]:[],
+    total_fee:token+income+prof-rebate+dastak+plat};
 }
 /*PURE-END*/
 const STRINGS={
-en:{title:"Punjab Licence Renewal Fee",disclaimer:"Unofficial estimate — verify on DLIMS/Dastak before paying. This is not a challan.",
+en:{title:"Punjab Licence & Vehicle Fees",disclaimer:"Unofficial estimate — verify on DLIMS/Dastak before paying. This is not a challan.",
 rates:"Rates verified {d} · Calculated {t}",loading:"Loading fee data…",
 loadError:"Fee data could not be loaded. Check your internet and reload the page. No total is shown so you are not misled.",
-tabLicence:"Licence Renewal",tabReg:"New Vehicle Registration",tabTransfer:"Vehicle Transfer",
+tabLicence:"Licence",tabReg:"Vehicle Registration",tabTransfer:"Vehicle Transfer",tabForms:"Forms & Links",
 q1:"1. Which vehicles are on your licence?",more:"More vehicles ▾",
 moreHelp:"Tick every vehicle printed on your card. The highest category fee applies.",
 intl:"International permit (maximum 3 years)",
@@ -482,7 +620,7 @@ totalEmpty:"Your total will appear here",pickFirst:"Choose category + expiry dat
 psidTitle:"How to pay (PSID)",
 psidBody:"This calculator does not generate a PSID. A PSID is issued only after you apply on DLIMS, Dastak or ePay. Before confirming payment in JazzCash, EasyPaisa or your bank app, check that the name and amount on the screen match. Never pay a personal number or an agent.",
 whatsapp:"WhatsApp",copy:"Copy",print:"Print",copied:"Copied!",reset:"Start again / clear saved details",
-footer:"Unofficial estimator, not affiliated with Government of Punjab/DLIMS. Source: dlims.punjab.gov.pk/fee_structure",
+footer:"Unofficial estimator, not affiliated with Government of Punjab/DLIMS. Sources: dlims.punjab.gov.pk/fee_structure · excise.punjab.gov.pk/motorvehicle_tax",
 valid:"Your licence is still valid — no fine. ({d} days left)",
 grace:"Expired {d} days ago — no fine if you renew by {date}.",
 fineStatus:"Expired {d} days ago — late fine Rs. {f}.",
@@ -512,11 +650,46 @@ chkDvrs:"DVRS",chkDastak:"Dastak doorstep",chkTo:"TO form",chkPreReg:"Pre-regist
 quoteCat:"Category",quoteExpiry:"Expiry",quoteCalc:"Calculated on",quoteStatus:"Status",
 quoteExpired:"Expired {d} days ago",quoteExpired1:"Expired 1 day ago",
 quoteValid:"Valid ({d} days left)",quoteValid1:"Valid (1 day left)",quoteToday:"Valid (expires today)",
+modeRenewal:"Renewal",modeDuplicate:"Duplicate only (lost / damaged)",
+dupTitle:"Duplicate licence",dupCheckTitle:"Duplicate licence — documents checklist",
+dupDocs:"Documents: CNIC · medical certificate (fitness, esp. age 50+) · police diary report if the licence is lost.",
+regModeNew:"New registration",regModeToken:"Token tax renewal",
+vBike:"Motorcycle",vCar:"Car / Jeep",
+tokenValueHelp:"Invoice value is needed only for cars over 1000cc. Motorcycle and car up to 1000cc pay lifetime token once.",
+tokenYearsDue:"Years of token due",tokenUnpaid:"Lifetime token never paid (charge one-time base)",
+tokenRebate:"Paid by 31 Aug — 10% token rebate",
+tokenLifetimeNote:"Lifetime token applies: no annual renewal due (Rs. 0) unless the lifetime amount was never paid.",
+tokenUnpaidNote:"Lifetime token not yet paid: one-time base charged.",
+tokenAnnualNote:"Annual token + income tax + professional tax, per year due. 10% token rebate if paid by 31 Aug.",
+warnRebateLifetime:"10% early-payment rebate does not apply to lifetime token.",
+warnRebateOneYear:"Rebate applied to one year's token only.",
+rIncomeTax:"Income tax (with token)",rRebate:"Early-payment rebate (10%)",
+rDupReg:"Duplicate registration certificate",rCvtTr:"CVT (unverified method)",
+rLateUnverified:"Late penalty (unverified)",
+chkCvtTr:"CVT on transfer — car over 1300cc (unverified method)",
+chkDupReg:"Duplicate registration certificate (Rs. 500)",
+trValue:"Vehicle value (Rs.) — only for CVT",
+trNotes:"Late-transfer fine bands and CVT depreciation method are unverified (no official table found) — confirm before paying. Vehicle platform fee Rs. 15 is unverified (Rs. 15 vs 19 reported).",
+platformNote:"Vehicle platform fee Rs. 15 is unverified (Rs. 15 vs 19 reported).",
+transferCheckTitle:"Vehicle transfer — documents checklist",
+formsLinks:"Official forms & links",formsLinksHelp:"Official .gov.pk links only. This page does not host government PDFs.",
+formBTitle:"Form B — medical certificate filler",
+formBHelp:"Fill and print, then get it signed by a registered medical practitioner. Sample layout only — verify against the official form. Nothing is saved or sent anywhere.",
+formFTitle:"Form F — vehicle registration filler",
+formFHelp:"Fill and print for the Excise office. Sample layout only (field list may be incomplete) — verify against the official form. Nothing is saved or sent anywhere.",
+clearForm:"Clear form",sampleVerify:"Sample — verify against the official form before use.",
+signature:"Signature",dateLabel:"Date",yes:"Yes",no:"No",
+domicileTitle:"Domicile certificate",
+domicileFee:"Fee unverified: reports range from about Rs. 200 to Rs. 550 total — no exact total is shown. Confirm at your district office / Dastak. Timeline depends on the district.",
+domicileDocsTitle:"Documents checklist",
+domicileProcess:"Apply at your district AC office (domicile branch), through Dastak, or at an e-Khidmat centre.",
+civilTitle:"Birth / death / marriage / divorce certificates",
+civilHelp:"Apply through the official Dastak or district services portals below. No forms are hosted here; requirements and fees are unverified — confirm on the official portal.",
 notChallan:"This is not a challan."},
-ur:{title:"پنجاب لائسنس تجدید فیس",disclaimer:"غیر سرکاری تخمینہ — ادائیگی سے پہلے DLIMS/دستک سے تصدیق کریں۔ یہ چالان نہیں ہے۔",
+ur:{title:"پنجاب لائسنس اور گاڑی فیس",disclaimer:"غیر سرکاری تخمینہ — ادائیگی سے پہلے DLIMS/دستک سے تصدیق کریں۔ یہ چالان نہیں ہے۔",
 rates:"فیس کی تصدیق: {d} · حساب کی تاریخ: {t}",loading:"فیس کی معلومات لوڈ ہو رہی ہیں…",
 loadError:"فیس کی معلومات لوڈ نہیں ہوئیں۔ انٹرنیٹ چیک کر کے صفحہ دوبارہ لوڈ کریں۔ غلط رقم سے بچنے کے لیے کل رقم نہیں دکھائی جا رہی۔",
-tabLicence:"لائسنس تجدید",tabReg:"نئی گاڑی رجسٹریشن",tabTransfer:"گاڑی ٹرانسفر",
+tabLicence:"لائسنس",tabReg:"گاڑی رجسٹریشن",tabTransfer:"گاڑی ٹرانسفر",tabForms:"فارم اور لنکس",
 q1:"1۔ آپ کے لائسنس پر کون سی گاڑیاں ہیں؟",more:"مزید گاڑیاں ▾",
 moreHelp:"کارڈ پر درج تمام گاڑیوں پر نشان لگائیں۔ سب سے بڑی گاڑی کی فیس لگے گی۔",
 intl:"بین الاقوامی پرمٹ (زیادہ سے زیادہ 3 سال)",
@@ -533,7 +706,7 @@ totalEmpty:"کل رقم یہاں نظر آئے گی",pickFirst:"گاڑی اور 
 psidTitle:"ادائیگی کیسے کریں؟ (PSID)",
 psidBody:"یہ کیلکولیٹر PSID نہیں بناتا۔ PSID صرف DLIMS، دستک یا ePay پر درخواست کے بعد ملتا ہے۔ جاز کیش، ایزی پیسہ یا بینک ایپ میں ادائیگی سے پہلے اسکرین پر نام اور رقم ضرور چیک کریں۔ کبھی کسی ذاتی نمبر یا ایجنٹ کو ادائیگی نہ کریں۔",
 whatsapp:"واٹس ایپ",copy:"کاپی کریں",print:"پرنٹ کریں",copied:"کاپی ہو گیا!",reset:"دوبارہ شروع کریں / محفوظ تفصیل صاف کریں",
-footer:"غیر سرکاری تخمینہ، حکومتِ پنجاب/DLIMS سے وابستہ نہیں۔ ماخذ: dlims.punjab.gov.pk/fee_structure",
+footer:"غیر سرکاری تخمینہ، حکومتِ پنجاب/DLIMS سے وابستہ نہیں۔ ماخذ: dlims.punjab.gov.pk/fee_structure · excise.punjab.gov.pk/motorvehicle_tax",
 valid:"لائسنس ابھی چل رہا ہے — کوئی جرمانہ نہیں۔ ({d} دن باقی)",
 grace:"لائسنس ختم ہوئے {d} دن ہوئے — {date} تک تجدید کریں تو جرمانہ نہیں۔",
 fineStatus:"لائسنس ختم ہوئے {d} دن ہوئے — جرمانہ {f} روپے۔",
@@ -563,6 +736,41 @@ chkDvrs:"DVRS",chkDastak:"دستک گھر پر سہولت",chkTo:"TO فارم",c
 quoteCat:"کیٹیگری",quoteExpiry:"ختم ہونے کی تاریخ",quoteCalc:"حساب کی تاریخ",quoteStatus:"صورتحال",
 quoteExpired:"ختم ہوئے {d} دن ہو گئے",quoteExpired1:"ختم ہوئے 1 دن ہو گیا",
 quoteValid:"درست ہے ({d} دن باقی)",quoteValid1:"درست ہے (1 دن باقی)",quoteToday:"درست ہے (آج ختم ہو رہا ہے)",
+modeRenewal:"تجدید",modeDuplicate:"صرف ڈپلیکیٹ (گم / خراب)",
+dupTitle:"ڈپلیکیٹ لائسنس",dupCheckTitle:"ڈپلیکیٹ لائسنس — دستاویزات کی فہرست",
+dupDocs:"دستاویزات: شناختی کارڈ · طبی سرٹیفکیٹ (فٹنس، خاص طور پر 50 سال سے بڑی عمر) · لائسنس گم ہو تو پولیس ڈائری رپورٹ۔",
+regModeNew:"نئی رجسٹریشن",regModeToken:"ٹوکن ٹیکس تجدید",
+vBike:"موٹر سائیکل",vCar:"کار / جیپ",
+tokenValueHelp:"انوائس قیمت صرف 1000cc سے بڑی کار کے لیے چاہیے۔ موٹر سائیکل اور 1000cc تک کار کا ٹوکن ایک بار لائف ٹائم ہوتا ہے۔",
+tokenYearsDue:"کتنے سال کا ٹوکن دینا ہے",tokenUnpaid:"لائف ٹائم ٹوکن کبھی ادا نہیں ہوا (ایک بار بنیادی رقم)",
+tokenRebate:"31 اگست تک ادائیگی — ٹوکن پر 10٪ رعایت",
+tokenLifetimeNote:"لائف ٹائم ٹوکن لاگو ہے: سالانہ تجدید نہیں (0 روپے)، جب تک لائف ٹائم رقم ادا نہ ہوئی ہو۔",
+tokenUnpaidNote:"لائف ٹائم ٹوکن ابھی ادا نہیں ہوا: ایک بار بنیادی رقم لگائی گئی ہے۔",
+tokenAnnualNote:"سالانہ ٹوکن + انکم ٹیکس + پروفیشنل ٹیکس، ہر واجب سال کے لیے۔ 31 اگست تک ادائیگی پر ٹوکن میں 10٪ رعایت۔",
+warnRebateLifetime:"جلد ادائیگی کی 10٪ رعایت لائف ٹائم ٹوکن پر لاگو نہیں ہوتی۔",
+warnRebateOneYear:"رعایت صرف ایک سال کے ٹوکن پر لگائی گئی ہے۔",
+rIncomeTax:"انکم ٹیکس (ٹوکن کے ساتھ)",rRebate:"جلد ادائیگی رعایت (10٪)",
+rDupReg:"ڈپلیکیٹ رجسٹریشن سرٹیفکیٹ",rCvtTr:"CVT (غیر تصدیق شدہ طریقہ)",
+rLateUnverified:"تاخیر جرمانہ (غیر تصدیق شدہ)",
+chkCvtTr:"ٹرانسفر پر CVT — 1300cc سے بڑی کار (غیر تصدیق شدہ طریقہ)",
+chkDupReg:"ڈپلیکیٹ رجسٹریشن سرٹیفکیٹ (500 روپے)",
+trValue:"گاڑی کی قیمت (روپے) — صرف CVT کے لیے",
+trNotes:"ٹرانسفر تاخیر جرمانے اور CVT قیمت گھٹنے کا طریقہ غیر تصدیق شدہ ہیں (سرکاری جدول نہیں ملی) — ادائیگی سے پہلے تصدیق کریں۔ گاڑی پلیٹ فارم فیس 15 روپے بھی غیر تصدیق شدہ ہے (15 یا 19 بتائی جاتی ہے)۔",
+platformNote:"گاڑی پلیٹ فارم فیس 15 روپے غیر تصدیق شدہ ہے (15 یا 19 بتائی جاتی ہے)۔",
+transferCheckTitle:"گاڑی ٹرانسفر — دستاویزات کی فہرست",
+formsLinks:"سرکاری فارم اور لنکس",formsLinksHelp:"صرف سرکاری .gov.pk لنکس۔ یہ صفحہ سرکاری PDF نہیں رکھتا۔",
+formBTitle:"فارم B — طبی سرٹیفکیٹ بھرنے کے لیے",
+formBHelp:"بھر کر پرنٹ کریں، پھر رجسٹرڈ طبی معالج سے دستخط کروائیں۔ صرف نمونہ خاکہ ہے — سرکاری فارم سے تصدیق کریں۔ کچھ محفوظ یا بھیجا نہیں جاتا۔",
+formFTitle:"فارم F — گاڑی رجسٹریشن بھرنے کے لیے",
+formFHelp:"بھر کر ایکسائز دفتر کے لیے پرنٹ کریں۔ صرف نمونہ خاکہ ہے (خانوں کی فہرست نامکمل ہو سکتی ہے) — سرکاری فارم سے تصدیق کریں۔ کچھ محفوظ یا بھیجا نہیں جاتا۔",
+clearForm:"فارم صاف کریں",sampleVerify:"نمونہ — استعمال سے پہلے سرکاری فارم سے تصدیق کریں۔",
+signature:"دستخط",dateLabel:"تاریخ",yes:"ہاں",no:"نہیں",
+domicileTitle:"ڈومیسائل سرٹیفکیٹ",
+domicileFee:"فیس غیر تصدیق شدہ ہے: تقریباً 200 سے 550 روپے تک بتائی جاتی ہے — درست کل رقم نہیں دکھائی جا رہی۔ اپنے ضلعی دفتر / دستک سے تصدیق کریں۔ مدت ضلع کے حساب سے ہوتی ہے۔",
+domicileDocsTitle:"دستاویزات کی فہرست",
+domicileProcess:"اپنے ضلع کے AC دفتر (ڈومیسائل برانچ)، دستک، یا ای خدمت مرکز سے درخواست دیں۔",
+civilTitle:"پیدائش / وفات / شادی / طلاق سرٹیفکیٹ",
+civilHelp:"نیچے دیے گئے سرکاری دستک یا ضلعی سروسز پورٹل سے درخواست دیں۔ یہاں کوئی فارم نہیں رکھا گیا؛ شرائط اور فیس غیر تصدیق شدہ ہیں — سرکاری پورٹل سے تصدیق کریں۔",
 notChallan:"یہ چالان نہیں ہے۔"}};
 const VEHICLE_TYPES={
 reg:[["car","Car / Jeep / SUV","کار / جیپ"],["motorcycle","Motorcycle","موٹر سائیکل"],
@@ -578,8 +786,9 @@ transfer:[["car","Car / Jeep / SUV","کار / جیپ"],["motorcycle","Motorcycle
 const $=id=>document.getElementById(id);
 const fmt=n=>"Rs. "+Number(n).toLocaleString("en-PK");
 let DATA=null,lang="en",tab="licence";
-let state={parts:[],expiry:"",years:5,channel:"dastak",courier:true,duplicate:false,intl:false,moreOpen:false};
-let lastLicence=null,lastReg=null,lastTransfer=null;
+let state={parts:[],expiry:"",years:5,channel:"dastak",courier:true,duplicate:false,intl:false,moreOpen:false,mode:"renewal"};
+let regMode="new";
+let lastLicence=null,lastReg=null,lastTransfer=null,lastDuplicate=null,lastToken=null;
 function t(k,vars){let s=(STRINGS[lang]&&STRINGS[lang][k])||STRINGS.en[k]||k;
   if(vars)for(const[a,b]of Object.entries(vars))s=s.replaceAll("{"+a+"}",b);return s;}
 function catName(p){return lang==="ur"?DATA.base_categories[p][2]:DATA.base_categories[p][0];}
@@ -644,9 +853,16 @@ function rowHTML(label,amount,total){
   const b=document.createElement("b");b.textContent=fmt(amount);b.dir="ltr";
   d.append(a,b);return d;
 }
+function dupPairs(r){return[[t("duplicateFee"),r.duplicate],[t("dastakFee"),r.facilitator],
+  [t("courierFee"),r.courier],[t("systemFee"),r.system]];}
 function syncLicence(){
   if(!DATA)return;
   buildTiles();
+  const dupMode=state.mode==="duplicate";
+  $("mode-renewal").setAttribute("aria-pressed",dupMode?"false":"true");
+  $("mode-duplicate").setAttribute("aria-pressed",dupMode?"true":"false");
+  $("sec-expiry").hidden=dupMode;$("sec-years").hidden=dupMode;
+  $("dup-row").hidden=dupMode;$("dup-checklist").hidden=!dupMode;
   $("intl").checked=state.intl;$("courier").checked=state.courier;$("duplicate").checked=state.duplicate;
   if($("expiry").value!==state.expiry)$("expiry").value=state.expiry;
   $("ch-dastak").setAttribute("aria-pressed",state.channel==="dastak"?"true":"false");
@@ -655,6 +871,25 @@ function syncLicence(){
   $("courier-amt").textContent=fmt(DATA.fees.courier);
   const dupAmt=state.parts.length?duplicateFeeFor(DATA,state.parts):0;
   $("duplicate-amt").textContent=state.parts.length?fmt(dupAmt):"";
+  if(dupMode){
+    lastLicence=null;
+    let d=null;
+    if(state.parts.length){try{d=duplicateCalc(DATA,{category:state.parts.join("+"),
+      courier:state.courier,facilitator:state.channel==="dastak"});}catch(e){d=null;}}
+    lastDuplicate=d;
+    const st=$("status");st.className="status";st.textContent="";
+    const warn=$("warnings");warn.innerHTML="";
+    const n=document.createElement("div");n.className="note";n.textContent=t("dupDocs");
+    warn.appendChild(n);
+    $("medical-note").hidden=true;
+    const bb=$("breakdown-block");bb.hidden=!d;
+    if(d){const box=$("breakdown");box.innerHTML="";
+      for(const[label,amt]of dupPairs(d))if(amt!==0)box.appendChild(rowHTML(label,amt));
+      box.appendChild(rowHTML(t("total"),d.total,true));}
+    for(const id of["btn-wa","btn-copy","btn-print"])$(id).disabled=!d;
+    saveState();updateSticky();return;
+  }
+  lastDuplicate=null;
   const ready=state.parts.length>0&&state.expiry;
   let r=null;
   if(ready){try{r=licenceCalc(DATA,licenceOpts());}catch(e){r=null;}}
@@ -708,6 +943,14 @@ function quoteText(){
       fmt(licenceCalc(DATA,Object.assign(licenceOpts(y),{asOf:r.asOf})).total));
   return lines.join("\n");
 }
+function duplicateQuoteText(){
+  const r=lastDuplicate;if(!r)return "";
+  const lines=[t("quoteCat")+": "+r.parts.map(catName).join(" + "),
+    t("dupTitle"),t("quoteCalc")+": "+todayISO(),""];
+  for(const[label,amt]of dupPairs(r))if(amt!==0)lines.push(label+": "+fmt(amt));
+  lines.push(t("total")+": "+fmt(r.total));
+  return lines.join("\n");
+}
 async function copyText(text,btn){
   let ok=false;
   try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(text);ok=true;}}
@@ -736,12 +979,17 @@ const REG_CHECKS=[["whtPaid","chkWht",false],["cvtPaid","chkCvt",false],["includ
 ["lumpSum","chkLump",false],["leased","chkLeased",false],["postal","chkPostal",false],
 ["dvrs","chkDvrs",false],["dastak","chkDastak",false],["platform","rPlatform",true]];
 const TR_CHECKS=[["toForm","chkTo",true],["preReg","chkPreReg",false],["leased","chkLeased",false],
-["postal","chkPostal",false],["dastak","chkDastak",false],["platform","rPlatform",true]];
+["postal","chkPostal",false],["dastak","chkDastak",false],["cvt","chkCvtTr",false],
+["duplicateReg","chkDupReg",false],["platform","rPlatform",true]];
 function buildChecks(boxId,defs,prefix){
-  const box=$(boxId);box.innerHTML="";
+  const box=$(boxId);
+  const prev={}; /* preserve ticked boxes across language toggle */
+  box.querySelectorAll("input[type=checkbox]").forEach(cb=>{prev[cb.id]=cb.checked;});
+  box.innerHTML="";
   for(const[key,label,def]of defs){
     const lab=document.createElement("label");lab.className="checkrow";
-    const cb=document.createElement("input");cb.type="checkbox";cb.id=prefix+"-"+key;cb.checked=def;
+    const cb=document.createElement("input");cb.type="checkbox";cb.id=prefix+"-"+key;
+    cb.checked=(prefix+"-"+key)in prev?prev[prefix+"-"+key]:def;
     cb.onchange=()=>prefix==="reg"?syncReg():syncTransfer();
     const sp=document.createElement("span");sp.textContent=t(label);
     lab.append(cb,sp);box.appendChild(lab);
@@ -760,7 +1008,47 @@ function renderRows(boxId,pairs,total){
   for(const[label,amt]of pairs)if(amt!==0)box.appendChild(rowHTML(label,amt));
   box.appendChild(rowHTML(t("total"),total,true));
 }
+function regPairs(r){return[[t("rProvReg"),r.provincial_reg_fee],[t("rCard"),r.smart_card_fee],
+  [t("rToken"),r.provincial_token_fee],[t("r234"),r.sec_234_fee],[t("rProf"),r.prof_tax],
+  [t("r231b1"),r.sec_231b_fee],[t("rCvt"),r.cvt_fee],[t("rLate"),r.late_penalty],
+  [t("rHpa"),r.hpa_fee],[t("rPostal"),r.postal_fee],[t("rDvrs"),r.dvrs_fee],
+  [t("rDastak"),r.dastak_fee],[t("rPlatform"),r.platform_fee]];}
+function trPairs(r){return[[t("rProvTr"),r.provincial_transfer_fee],[t("rCard"),r.smart_card_fee],
+  [t("rTo"),r.to_form_fee],[t("rLtt"),r.ltt_transfer_fee],[t("r231b2"),r.sec_231b_fee],
+  [t("rCvtTr"),r.cvt_fee],[t("rDupReg"),r.duplicate_reg_fee],
+  [t(r.late_penalty>0?"rLateUnverified":"rLate"),r.late_penalty],[t("rBio"),r.biometric_fee],
+  [t("rHpa"),r.hpa_fee],[t("rPostal"),r.postal_fee],[t("rDastak"),r.dastak_fee],
+  [t("rPlatform"),r.platform_fee]];}
+function tokenPairs(r){return[[t("rToken"),r.token_fee],[t("rIncomeTax"),r.income_tax],
+  [t("rProf"),r.prof_tax],[t("rRebate"),r.rebate_fee],[t("rDastak"),r.dastak_fee],
+  [t("rPlatform"),r.platform_fee]];}
+function syncToken(){
+  const type=$("token-type").value,cc=intVal("token-cc"),yearsDue=intVal("token-years");
+  const o={type,cc:cc??0,value:numVal("token-value")??0,
+    isFiler:$("token-filer").value==="filer",yearsDue:yearsDue??0,
+    lifetimeUnpaid:$("token-unpaid").checked,rebate:$("token-rebate").checked,
+    dastak:$("token-dastak").checked,platform:$("token-platform").checked};
+  let r=null,err="";
+  if(cc===null||yearsDue===null||(type==="car"&&cc>1000&&numVal("token-value")===null))
+    err=t("enterValid");
+  else{try{r=tokenCalc(o);}catch(e){err=t("enterValid");}}
+  lastToken=r;lastReg=null;
+  $("reg-error").textContent=err;$("reg-error").className="err"+(err?" show":"");
+  $("reg-result").hidden=!r;
+  if(r){
+    renderRows("reg-rows",tokenPairs(r),r.total_fee);
+    const note=$("token-note");note.innerHTML="";
+    const n=document.createElement("div");n.className="note";
+    n.textContent=r.lifetime?t(o.lifetimeUnpaid?"tokenUnpaidNote":"tokenLifetimeNote"):t("tokenAnnualNote");
+    note.appendChild(n);
+    for(const w of r.warnings){const d=document.createElement("div");d.className="note";
+      d.textContent=t(w==="rebateLifetime"?"warnRebateLifetime":"warnRebateOneYear");note.appendChild(d);}
+  }
+  updateSticky();
+}
 function syncReg(){
+  if(regMode==="token"){syncToken();return;}
+  lastToken=null;$("token-note").innerHTML="";
   if(!DATA)return;
   const type=$("reg-type").value;
   $("reg-cc-wrap").hidden=["ev_car","ev_bike","commercial","machinery"].includes(type);
@@ -780,11 +1068,7 @@ function syncReg(){
   $("reg-error").textContent=err;$("reg-error").className="err"+(err?" show":"");
   $("reg-result").hidden=!r;
   if(r){
-    renderRows("reg-rows",[[t("rProvReg"),r.provincial_reg_fee],[t("rCard"),r.smart_card_fee],
-      [t("rToken"),r.provincial_token_fee],[t("r234"),r.sec_234_fee],[t("rProf"),r.prof_tax],
-      [t("r231b1"),r.sec_231b_fee],[t("rCvt"),r.cvt_fee],[t("rLate"),r.late_penalty],
-      [t("rHpa"),r.hpa_fee],[t("rPostal"),r.postal_fee],[t("rDvrs"),r.dvrs_fee],
-      [t("rDastak"),r.dastak_fee],[t("rPlatform"),r.platform_fee]],r.total_fee);
+    renderRows("reg-rows",regPairs(r),r.total_fee);
     if(r.sec_114c_warning){
       const n=document.createElement("div");n.className="note red";n.textContent=t("warn114c");
       $("reg-rows").appendChild(n);
@@ -799,7 +1083,7 @@ function syncTransfer(){
   $("tr-ev-wrap").hidden=type!=="ev_car";
   const o={type,cc:intVal("tr-cc")??0,isFiler:$("tr-filer").value==="filer",
     age:intVal("tr-age"),delayDays:intVal("tr-delay"),evKw:numVal("tr-ev-kw")??100,
-    evValue:numVal("tr-ev-value")??0,biometric:$("tr-biometric").value,
+    evValue:numVal("tr-ev-value")??0,value:numVal("tr-value")??0,biometric:$("tr-biometric").value,
     ...checkVals(TR_CHECKS,"tr")};
   let r=null,err="";
   const needsCc=["car","motorcycle","htv_ltv"].includes(type);
@@ -810,22 +1094,164 @@ function syncTransfer(){
   lastTransfer=r;
   $("tr-error").textContent=err;$("tr-error").className="err"+(err?" show":"");
   $("tr-result").hidden=!r;
-  if(r)renderRows("tr-rows",[[t("rProvTr"),r.provincial_transfer_fee],[t("rCard"),r.smart_card_fee],
-    [t("rTo"),r.to_form_fee],[t("rLtt"),r.ltt_transfer_fee],[t("r231b2"),r.sec_231b_fee],
-    [t("rLate"),r.late_penalty],[t("rBio"),r.biometric_fee],[t("rHpa"),r.hpa_fee],
-    [t("rPostal"),r.postal_fee],[t("rDastak"),r.dastak_fee],[t("rPlatform"),r.platform_fee]],r.total_fee);
+  if(r)renderRows("tr-rows",trPairs(r),r.total_fee);
   updateSticky();
 }
 function vehicleQuote(title,r,pairs){
-  const lines=["*"+title+" — "+t("disclaimer")+"*",t("quoteCalc")+": "+todayISO(),""];
+  /* Minimal copy format (like licence quote): title, date, fee rows that
+     sum to the total, total. No disclaimer/PSID text in copied output. */
+  const lines=[title,t("quoteCalc")+": "+todayISO(),""];
   for(const[label,amt]of pairs)if(amt!==0)lines.push(label+": "+fmt(amt));
-  lines.push(t("total")+": "+fmt(r.total_fee),"",t("psidBody"),t("notChallan"));
+  lines.push(t("total")+": "+fmt(r.total_fee));
   return lines.join("\n");
 }
+
+/* ---- forms & links (client-only; nothing saved or sent) ---- */
+const FORM_B=[
+["name","Full name","پورا نام","text"],["cnic","CNIC","شناختی کارڈ نمبر","text"],
+["age","Apparent age","ظاہری عمر","number"],
+["epilepsy","Epilepsy / vertigo / mental disorder","مرگی / چکر / ذہنی بیماری","yn"],
+["heartLung","Heart / lung disease","دل / پھیپھڑوں کی بیماری","yn"],
+["visionDefect","Vision defect","نظر کی خرابی","yn"],
+["spectacles","Wears spectacles","عینک لگاتے ہیں","yn"],
+["redGreen","Red-green colour blindness","سرخ سبز رنگ کی پہچان میں خرابی","yn"],
+["nightBlindness","Night blindness","رات کو کم نظر آنا","yn"],
+["deafness","Deafness","بہرا پن","yn"],
+["deformity","Physical deformity","جسمانی معذوری","yn"],
+["addiction","Addiction (alcohol / drugs)","نشے کی عادت","yn"],
+["fitnessBody","Fitness opinion — bodily","رائے — جسمانی فٹنس","text"],
+["fitnessEyes","Fitness opinion — eyesight","رائے — نظر کی فٹنس","text"],
+["idMark","Identification mark","شناختی نشان","text"],
+["pracName","Medical practitioner name","طبی معالج کا نام","text"],
+["pracDesig","Practitioner designation","معالج کا عہدہ","text"]];
+const FORM_F=[
+["fullName","Full name","پورا نام","text"],
+["fatherHusband","Father / husband name","والد / شوہر کا نام","text"],
+["postalAddr","Postal address","ڈاک کا پتہ","text"],
+["permAddr","Permanent address","مستقل پتہ","text"],
+["phone","Phone","فون نمبر","tel"],["ntn","NTN (if any)","NTN (اگر ہو)","text"],
+["cnic","CNIC","شناختی کارڈ نمبر","text"],
+["maker","Maker","بنانے والی کمپنی","text"],["make","Make / model","ماڈل","text"],
+["year","Year of manufacture","بنانے کا سال","number"],["colour","Colour","رنگ","text"],
+["chassis","Chassis number","چیسس نمبر","text"],["engine","Engine number","انجن نمبر","text"],
+["ccKw","Engine capacity (cc / kW)","انجن گنجائش (cc / kW)","text"],
+["fuel","Fuel type","ایندھن کی قسم","text"],["seating","Seating capacity","نشستوں کی تعداد","number"],
+["ownership","Ownership type","ملکیت کی قسم","text"],
+["possessor","Possessor (if financed / leased)","قبضہ دار (فنانس / لیز ہو تو)","text"],
+["prevReg","Previous registration (if any)","پچھلی رجسٹریشن (اگر ہو)","text"]];
+const OFFICIAL_LINKS=[
+["Driving licence","ڈرائیونگ لائسنس",[
+["DLIMS Punjab","DLIMS پنجاب","https://dlims.punjab.gov.pk"],
+["DLIMS fee structure","DLIMS فیس جدول","https://dlims.punjab.gov.pk/fee_structure"],
+["Track licence application","لائسنس درخواست ٹریک کریں","https://dlims.punjab.gov.pk/track"],
+["Traffic Police downloads","ٹریفک پولیس ڈاؤن لوڈز","https://trafficpolice.punjab.gov.pk/downloads"],
+["Punjab Police — DLIMS","پنجاب پولیس — DLIMS","https://punjabpolice.gov.pk/dlims"]]],
+["Vehicle registration & tax","گاڑی رجسٹریشن اور ٹیکس",[
+["Excise downloads (incl. Form F)","ایکسائز ڈاؤن لوڈز (فارم F سمیت)","https://excise.punjab.gov.pk/node/55"],
+["Vehicle registration","گاڑی رجسٹریشن","https://excise.punjab.gov.pk/vehicle_registration"],
+["Motor vehicle tax","موٹر وہیکل ٹیکس","https://excise.punjab.gov.pk/motorvehicle_tax"]]],
+["Dastak & district services","دستک اور ضلعی سروسز",[
+["Dastak Punjab","دستک پنجاب","https://dastak.punjab.gov.pk"],
+["Rawalpindi district services","راولپنڈی ضلعی سروسز","https://rawalpindi.punjab.gov.pk/services"]]]];
+const DOMICILE_LINKS=[
+["Domicile FAQ (Sheikhupura district)","ڈومیسائل سوالات (ضلع شیخوپورہ)","https://sheikhupura.punjab.gov.pk/node/115"],
+["Dastak Punjab","دستک پنجاب","https://dastak.punjab.gov.pk"],
+["Rawalpindi district services","راولپنڈی ضلعی سروسز","https://rawalpindi.punjab.gov.pk/services"]];
+const CIVIL_LINKS=[
+["Dastak Punjab","دستک پنجاب","https://dastak.punjab.gov.pk"],
+["Rawalpindi district services","راولپنڈی ضلعی سروسز","https://rawalpindi.punjab.gov.pk/services"]];
+const DUP_CHECK={en:["CNIC (original + copy)","Medical certificate — fitness, esp. age 50+ (Form B)",
+"Police diary report if the licence is lost","Old licence copy / number, if available"],
+ur:["شناختی کارڈ (اصل + کاپی)","طبی سرٹیفکیٹ — فٹنس، خاص طور پر 50 سال سے بڑی عمر (فارم B)",
+"لائسنس گم ہو تو پولیس ڈائری رپورٹ","پرانے لائسنس کی کاپی / نمبر، اگر موجود ہو"]};
+const TR_CHECK={en:["Seller + buyer CNIC","Original registration book / smart card",
+"TO form + sale deed / receipt","Biometrics of seller and buyer (Pak-ID or e-Sahulat)",
+"Token tax paid up to date"],
+ur:["بیچنے والے اور خریدار کا شناختی کارڈ","اصل رجسٹریشن بک / سمارٹ کارڈ",
+"TO فارم + فروخت نامہ / رسید","بیچنے والے اور خریدار کی بائیومیٹرک (Pak-ID یا ای سہولت)",
+"ٹوکن ٹیکس ادا شدہ ہو"]};
+const DOMICILE_DOCS={en:["CNIC / Form B","Father / husband NIC","Birth or school certificate",
+"Bank receipt (fee challan)","2 photographs","Property document / utility bill (residence proof)"],
+ur:["شناختی کارڈ / فارم B","والد / شوہر کا شناختی کارڈ","پیدائش یا اسکول سرٹیفکیٹ",
+"بینک رسید (فیس چالان)","2 تصاویر","جائیداد دستاویز / بجلی گیس بل (رہائش ثبوت)"]};
+function buildFormFields(boxId,defs,prefix){
+  const box=$(boxId),prev={};
+  box.querySelectorAll(".form-input").forEach(el=>{prev[el.id]=el.value;});
+  box.innerHTML="";
+  for(const[id,en,ur,type]of defs){
+    const lab=document.createElement("label");lab.className="fld";
+    lab.htmlFor=prefix+"-"+id;lab.textContent=lang==="ur"?ur:en;
+    let input;
+    if(type==="yn"){input=document.createElement("select");
+      for(const[v,k]of[["",""],["yes","yes"],["no","no"]]){
+        const o=document.createElement("option");o.value=v;o.textContent=k?t(k):"—";input.appendChild(o);}}
+    else{input=document.createElement("input");input.type=type==="number"?"number":type;
+      if(type==="number")input.inputMode="numeric";}
+    input.id=prefix+"-"+id;input.className="form-input";input.autocomplete="off";
+    if(prev[input.id]!==undefined)input.value=prev[input.id];
+    box.append(lab,input);
+  }
+}
+function linkRow(en,ur,url){
+  const a=document.createElement("a");a.className="linkrow";a.href=url;
+  a.target="_blank";a.rel="noopener noreferrer";
+  const sp=document.createElement("span");sp.textContent=lang==="ur"?ur:en;
+  const sm=document.createElement("small");sm.textContent=url.replace("https://","");sm.dir="ltr";
+  a.append(sp,sm);return a;
+}
+function buildLinks(){
+  const box=$("official-links");box.innerHTML="";
+  for(const[gen,gur,links]of OFFICIAL_LINKS){
+    const h=document.createElement("h3");h.textContent=lang==="ur"?gur:gen;box.appendChild(h);
+    for(const[en,ur,url]of links)box.appendChild(linkRow(en,ur,url));
+  }
+  const d=$("domicile-links");d.innerHTML="";
+  for(const[en,ur,url]of DOMICILE_LINKS)d.appendChild(linkRow(en,ur,url));
+  const c=$("civil-links");c.innerHTML="";
+  for(const[en,ur,url]of CIVIL_LINKS)c.appendChild(linkRow(en,ur,url));
+}
+function fillChecklist(id,items){
+  const ul=$(id);ul.innerHTML="";
+  for(const item of items[lang]||items.en){
+    const li=document.createElement("li");li.textContent=item;ul.appendChild(li);}
+}
+function buildForms(){
+  buildFormFields("formb-fields",FORM_B,"fb");
+  buildFormFields("formf-fields",FORM_F,"ff");
+  buildLinks();
+  fillChecklist("dup-checklist-list",DUP_CHECK);
+  fillChecklist("transfer-checklist-list",TR_CHECK);
+  fillChecklist("domicile-docs",DOMICILE_DOCS);
+}
+function printForm(title,defs,prefix,signLabel){
+  const slip=$("print-slip");slip.innerHTML="";slip.dir=lang==="ur"?"rtl":"ltr";
+  const h=document.createElement("h2");h.textContent=title;slip.appendChild(h);
+  const sub=document.createElement("div");sub.textContent=t("sampleVerify");slip.appendChild(sub);
+  for(const[id,en,ur]of defs){
+    const el=$(prefix+"-"+id);let v=el?el.value.trim():"";
+    if(v==="yes")v=t("yes");else if(v==="no")v=t("no");
+    const row=document.createElement("div");row.className="row";
+    const a=document.createElement("span");a.textContent=lang==="ur"?ur:en;
+    const b=document.createElement("b");b.textContent=v||"________________";
+    row.append(a,b);slip.appendChild(row);
+  }
+  const sig=document.createElement("div");sig.style.marginTop="36px";
+  sig.textContent=signLabel+": ________________    "+t("dateLabel")+": ________________";
+  slip.appendChild(sig);
+  window.print();
+}
+function clearForm(prefix){
+  document.querySelectorAll("#panel-forms .form-input").forEach(el=>{
+    if(el.id.startsWith(prefix+"-"))el.value="";});
+}
 /* ---- shell: language, tabs, persistence, load ---- */
+const TABS=["licence","reg","transfer","forms"];
 function updateSticky(){
+  $("sticky-bar").hidden=tab==="forms";
   const el=$("sticky-total");
-  const r=tab==="licence"?lastLicence:tab==="reg"?lastReg:lastTransfer;
+  const r=tab==="licence"?(state.mode==="duplicate"?lastDuplicate:lastLicence)
+    :tab==="reg"?(regMode==="token"?lastToken:lastReg)
+    :tab==="transfer"?lastTransfer:null;
   const total=r?(tab==="licence"?r.total:r.total_fee):null;
   if(total===null){el.textContent=t("totalEmpty");el.className="val empty";}
   else{el.textContent=fmt(total);el.className="val";el.dir="ltr";}
@@ -842,6 +1268,7 @@ function applyLang(){
     buildTypeOptions("tr-type",VEHICLE_TYPES.transfer);
     buildChecks("reg-checks",REG_CHECKS,"reg");
     buildChecks("tr-checks",TR_CHECKS,"tr");
+    buildForms();
     syncLicence();syncReg();syncTransfer();
   }else{
     $("loading").textContent=t("loading");
@@ -850,7 +1277,7 @@ function applyLang(){
 }
 function switchTab(name){
   tab=name;
-  for(const n of["licence","reg","transfer"]){
+  for(const n of TABS){
     $("tab-"+n).setAttribute("aria-selected",n===name?"true":"false");
     $("panel-"+n).hidden=n!==name;
   }
@@ -864,6 +1291,7 @@ function saveState(){
     if(state.expiry)q.set("expiry",state.expiry);
     q.set("years",state.years);q.set("channel",state.channel);
     q.set("courier",state.courier?"1":"0");q.set("duplicate",state.duplicate?"1":"0");
+    if(state.mode==="duplicate")q.set("mode","duplicate");
     if(state.intl)q.set("intl","1");
     history.replaceState(null,"","?"+q.toString());
   }catch(e){}
@@ -878,6 +1306,7 @@ function restoreState(){
     if(Number.isInteger(saved.years)&&saved.years>=1&&saved.years<=5)state.years=saved.years;
     if(saved.channel==="dastak"||saved.channel==="centre")state.channel=saved.channel;
     for(const k of["courier","duplicate","intl"])if(typeof saved[k]==="boolean")state[k]=saved[k];
+    if(saved.mode==="duplicate"||saved.mode==="renewal")state.mode=saved.mode;
   }else if((navigator.language||"").startsWith("ur"))lang="ur";
   const q=new URLSearchParams(location.search); // shareable link wins over saved
   if(q.get("cat")){try{state.parts=resolveParts(DATA,q.get("cat"));}catch(e){}}
@@ -887,22 +1316,52 @@ function restoreState(){
   if(q.get("courier")==="0"||q.get("courier")==="1")state.courier=q.get("courier")==="1";
   if(q.get("duplicate")==="0"||q.get("duplicate")==="1")state.duplicate=q.get("duplicate")==="1";
   if(q.get("intl")==="1")state.intl=true;
+  if(q.get("mode")==="duplicate")state.mode="duplicate";
   if(state.intl&&state.years>3)state.years=3;
   if(state.parts.length&&!TILES.some(p=>JSON.stringify([...p].sort())===JSON.stringify([...state.parts].sort())))
     state.moreOpen=true;
 }
+function setRegMode(m){
+  regMode=m;
+  $("reg-mode-new").setAttribute("aria-pressed",m==="new"?"true":"false");
+  $("reg-mode-token").setAttribute("aria-pressed",m==="token"?"true":"false");
+  $("reg-new-fields").hidden=m!=="new";
+  $("token-fields").hidden=m!=="token";
+  $("reg-heading").textContent=t(m==="token"?"regModeToken":"tabReg");
+  if(DATA)syncReg();else updateSticky();
+}
 function wire(){
   $("lang-btn").onclick=()=>{lang=lang==="ur"?"en":"ur";applyLang();saveState();};
-  for(const n of["licence","reg","transfer"])$("tab-"+n).onclick=()=>switchTab(n);
+  for(const n of TABS)$("tab-"+n).onclick=()=>switchTab(n);
+  $("mode-renewal").onclick=()=>{state.mode="renewal";syncLicence();};
+  $("mode-duplicate").onclick=()=>{state.mode="duplicate";syncLicence();};
+  $("reg-mode-new").onclick=()=>setRegMode("new");
+  $("reg-mode-token").onclick=()=>setRegMode("token");
+  for(const id of["token-type","token-cc","token-value","token-filer","token-years",
+      "token-unpaid","token-rebate","token-dastak","token-platform"])
+    $(id).addEventListener("input",syncReg),$(id).addEventListener("change",syncReg);
+  $("formb-print").onclick=()=>printForm(t("formBTitle"),FORM_B,"fb",t("signature"));
+  $("formf-print").onclick=()=>printForm(t("formFTitle"),FORM_F,"ff",t("signature"));
+  $("formb-clear").onclick=()=>clearForm("fb");
+  $("formf-clear").onclick=()=>clearForm("ff");
   $("expiry").onchange=e=>{state.expiry=e.target.value;syncLicence();};
   $("intl").onchange=e=>{state.intl=e.target.checked;if(state.intl&&state.years>3)state.years=3;syncLicence();};
   $("courier").onchange=e=>{state.courier=e.target.checked;syncLicence();};
   $("duplicate").onchange=e=>{state.duplicate=e.target.checked;syncLicence();};
   $("ch-dastak").onclick=()=>{state.channel="dastak";syncLicence();};
   $("ch-centre").onclick=()=>{state.channel="centre";syncLicence();};
-  $("btn-wa").onclick=()=>{if(lastLicence)window.open("https://wa.me/?text="+encodeURIComponent(quoteText()),"_blank");};
-  $("btn-copy").onclick=e=>{if(lastLicence)copyText(quoteText(),e.currentTarget);};
+  $("btn-wa").onclick=()=>{
+    const txt=state.mode==="duplicate"?duplicateQuoteText():quoteText();
+    if(txt)window.open("https://wa.me/?text="+encodeURIComponent(txt),"_blank");};
+  $("btn-copy").onclick=e=>{
+    const txt=state.mode==="duplicate"?duplicateQuoteText():quoteText();
+    if(txt)copyText(txt,e.currentTarget);};
   $("btn-print").onclick=()=>{
+    if(state.mode==="duplicate"){
+      const d=lastDuplicate;if(!d)return;
+      printSlip(t("dupTitle"),dupPairs(d),d.total,
+        d.parts.map(catName).join(" + ")+" · "+t("dupDocs"));return;
+    }
     const r=lastLicence;if(!r)return;
     printSlip(t("title"),[[t("baseFee",{r:fmt(r.rate),y:r.years,yw:r.years===1?t("year"):t("years")}),r.base],
       [t("fine"),r.fine],[t("duplicateFee"),r.duplicate],[t("dastakFee"),r.facilitator],
@@ -911,34 +1370,34 @@ function wire(){
   };
   for(const id of["reg-type","reg-cc","reg-ev-kw","reg-ev-kwh50","reg-weight","reg-value","reg-filer","reg-delay"])
     $(id).addEventListener("input",syncReg),$(id).addEventListener("change",syncReg);
-  for(const id of["tr-type","tr-cc","tr-ev-kw","tr-ev-value","tr-age","tr-filer","tr-delay","tr-biometric"])
+  for(const id of["tr-type","tr-cc","tr-ev-kw","tr-ev-value","tr-age","tr-filer","tr-delay","tr-biometric","tr-value"])
     $(id).addEventListener("input",syncTransfer),$(id).addEventListener("change",syncTransfer);
-  $("reg-copy").onclick=e=>{if(lastReg)copyText(vehicleQuote(t("tabReg"),lastReg,
-    [[t("rProvReg"),lastReg.provincial_reg_fee],[t("rCard"),lastReg.smart_card_fee],
-     [t("rToken"),lastReg.provincial_token_fee],[t("r234"),lastReg.sec_234_fee],
-     [t("r231b1"),lastReg.sec_231b_fee],[t("rCvt"),lastReg.cvt_fee],[t("rLate"),lastReg.late_penalty],
-     [t("rHpa"),lastReg.hpa_fee],[t("rPlatform"),lastReg.platform_fee]]),e.currentTarget);};
-  $("tr-copy").onclick=e=>{if(lastTransfer)copyText(vehicleQuote(t("tabTransfer"),lastTransfer,
-    [[t("rProvTr"),lastTransfer.provincial_transfer_fee],[t("rCard"),lastTransfer.smart_card_fee],
-     [t("rLtt"),lastTransfer.ltt_transfer_fee],[t("r231b2"),lastTransfer.sec_231b_fee],
-     [t("rLate"),lastTransfer.late_penalty],[t("rHpa"),lastTransfer.hpa_fee],
-     [t("rPlatform"),lastTransfer.platform_fee]]),e.currentTarget);};
-  $("reg-print").onclick=()=>{if(lastReg)printSlip(t("tabReg"),
-    [[t("rProvReg"),lastReg.provincial_reg_fee],[t("rCard"),lastReg.smart_card_fee],
-     [t("rToken"),lastReg.provincial_token_fee],[t("r234"),lastReg.sec_234_fee],
-     [t("r231b1"),lastReg.sec_231b_fee],[t("rCvt"),lastReg.cvt_fee],
-     [t("rLate"),lastReg.late_penalty],[t("rHpa"),lastReg.hpa_fee],
-     [t("rPlatform"),lastReg.platform_fee]],lastReg.total_fee,"");};
-  $("tr-print").onclick=()=>{if(lastTransfer)printSlip(t("tabTransfer"),
-    [[t("rProvTr"),lastTransfer.provincial_transfer_fee],[t("rCard"),lastTransfer.smart_card_fee],
-     [t("rLtt"),lastTransfer.ltt_transfer_fee],[t("r231b2"),lastTransfer.sec_231b_fee],
-     [t("rLate"),lastTransfer.late_penalty],[t("rHpa"),lastTransfer.hpa_fee],
-     [t("rPlatform"),lastTransfer.platform_fee]],lastTransfer.total_fee,"");};
+  $("reg-copy").onclick=e=>{
+    if(regMode==="token"){if(lastToken)copyText(vehicleQuote(t("regModeToken"),lastToken,tokenPairs(lastToken)),e.currentTarget);}
+    else if(lastReg)copyText(vehicleQuote(t("tabReg"),lastReg,regPairs(lastReg)),e.currentTarget);};
+  $("tr-copy").onclick=e=>{if(lastTransfer)copyText(vehicleQuote(t("tabTransfer"),lastTransfer,trPairs(lastTransfer)),e.currentTarget);};
+  $("reg-print").onclick=()=>{
+    if(regMode==="token"){if(lastToken)printSlip(t("regModeToken"),tokenPairs(lastToken),lastToken.total_fee,"");}
+    else if(lastReg)printSlip(t("tabReg"),regPairs(lastReg),lastReg.total_fee,"");};
+  $("tr-print").onclick=()=>{if(lastTransfer)printSlip(t("tabTransfer"),trPairs(lastTransfer),lastTransfer.total_fee,"");};
   $("reset").onclick=()=>{
     try{localStorage.removeItem("dlims.v2");}catch(e){}
-    state={parts:[],expiry:"",years:5,channel:"dastak",courier:true,duplicate:false,intl:false,moreOpen:false};
+    state={parts:[],expiry:"",years:5,channel:"dastak",courier:true,duplicate:false,intl:false,moreOpen:false,mode:"renewal"};
     history.replaceState(null,"",location.pathname);
-    syncLicence();
+    for(const id of["reg-cc","reg-ev-kw","reg-weight","reg-value","tr-cc","tr-ev-kw",
+        "tr-ev-value","tr-age","tr-value","token-cc","token-value"])
+      $(id).value="";
+    $("reg-delay").value="0";$("tr-delay").value="0";$("token-years").value="1";
+    $("reg-ev-kwh50").checked=false;
+    for(const id of["token-unpaid","token-rebate","token-dastak"])$(id).checked=false;
+    $("token-platform").checked=true;
+    $("reg-checks").innerHTML="";$("tr-checks").innerHTML="";
+    buildChecks("reg-checks",REG_CHECKS,"reg");
+    buildChecks("tr-checks",TR_CHECKS,"tr");
+    clearForm("fb");clearForm("ff");
+    setRegMode("new");
+    switchTab("licence");
+    syncLicence();syncReg();syncTransfer();
   };
 }
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){

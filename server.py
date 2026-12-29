@@ -15,8 +15,8 @@ import re
 import sys
 import urllib.parse
 
-from calculator import calculate_renewal, RATES, COURIER_FEE, FACILITATOR_FEE, PLATFORM_FEE, SYSTEM_FEE
-from vehicle_calculator import calculate_new_registration, calculate_vehicle_transfer
+from calculator import calculate_renewal, calculate_duplicate, RATES, COURIER_FEE, FACILITATOR_FEE, PLATFORM_FEE, SYSTEM_FEE
+from vehicle_calculator import calculate_new_registration, calculate_vehicle_transfer, calculate_token_renewal
 
 WEB_DIR = os.path.dirname(os.path.abspath(__file__))
 STATIC_FILES = {
@@ -27,7 +27,8 @@ STATIC_FILES = {
     "/icon.svg": ("icon.svg", "image/svg+xml"),
     "/sw.js": ("sw.js", "text/javascript; charset=utf-8"),
 }
-API_PATHS = {"/api/calculate", "/api/vehicle/register", "/api/vehicle/transfer", "/api/rates"}
+API_PATHS = {"/api/calculate", "/api/duplicate", "/api/vehicle/register",
+             "/api/vehicle/transfer", "/api/vehicle/token", "/api/rates"}
 
 
 class BadRequest(ValueError):
@@ -126,6 +127,10 @@ class DLIMSRequestHandler(http.server.BaseHTTPRequestHandler):
         try:
             if path == "/api/calculate":
                 return self._api_calculate(parsed.query)
+            if path == "/api/duplicate":
+                return self._api_duplicate(parsed.query)
+            if path == "/api/vehicle/token":
+                return self._api_vehicle_token(parsed.query)
             if path == "/api/vehicle/register":
                 return self._api_vehicle_reg(parsed.query)
             if path == "/api/vehicle/transfer":
@@ -236,7 +241,8 @@ class DLIMSRequestHandler(http.server.BaseHTTPRequestHandler):
         p = _params(query,
                     allowed={"type", "cc", "filer", "age", "delay_days", "ev_kw",
                              "ev_value", "to_form", "biometric", "pre_reg", "leased",
-                             "postal", "dastak", "platform"},
+                             "postal", "dastak", "platform", "value", "cvt",
+                             "duplicate_reg"},
                     required={"type", "age"})
         vtype = p["type"]
         if vtype in ("car", "motorcycle", "htv_ltv") and "cc" not in p:
@@ -258,6 +264,39 @@ class DLIMSRequestHandler(http.server.BaseHTTPRequestHandler):
             is_pre_reg_resale=_bool(p, "pre_reg", False),
             is_leased=_bool(p, "leased", False),
             include_postal=_bool(p, "postal", False),
+            include_dastak=_bool(p, "dastak", False),
+            include_platform=_bool(p, "platform", True),
+            vehicle_value=_num(p, "value", 0),
+            include_cvt=_bool(p, "cvt", False),
+            include_duplicate_reg=_bool(p, "duplicate_reg", False),
+        )
+        self._send_json(200, {"status": "success", "data": result})
+
+    def _api_duplicate(self, query):
+        p = _params(query,
+                    allowed={"cat", "courier", "facilitator", "system_fee"},
+                    required={"cat"})
+        result = calculate_duplicate(
+            category=p["cat"],
+            include_courier=_bool(p, "courier", True),
+            include_facilitator=_bool(p, "facilitator", False),
+            system_fee=_int(p, "system_fee", None),
+        )
+        self._send_json(200, {"status": "success", "data": result})
+
+    def _api_vehicle_token(self, query):
+        p = _params(query,
+                    allowed={"type", "cc", "value", "filer", "years_due",
+                             "lifetime_unpaid", "rebate", "dastak", "platform"},
+                    required={"type", "cc"})
+        result = calculate_token_renewal(
+            vehicle_type=p["type"],
+            cc=_int(p, "cc"),
+            value=_num(p, "value", 0),
+            is_filer=_bool(p, "filer", True),
+            years_due=_int(p, "years_due", 1),
+            lifetime_unpaid=_bool(p, "lifetime_unpaid", False),
+            apply_rebate=_bool(p, "rebate", False),
             include_dastak=_bool(p, "dastak", False),
             include_platform=_bool(p, "platform", True),
         )

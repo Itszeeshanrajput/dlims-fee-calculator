@@ -1,7 +1,7 @@
 {
-  "name": "Punjab Licence Renewal Fee — Unofficial Estimate",
-  "short_name": "Licence Fee",
-  "description": "Unofficial estimate of Punjab driving licence renewal fees. Verify before paying.",
+  "name": "Punjab Licence & Vehicle Fees — Unofficial Estimate",
+  "short_name": "Fee Estimate",
+  "description": "Unofficial estimate of Punjab licence, vehicle registration/transfer and token-tax fees. Verify before paying.",
   "id": "./index.html",
   "start_url": "./index.html",
   "scope": "./",

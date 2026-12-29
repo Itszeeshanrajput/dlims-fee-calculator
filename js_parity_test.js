@@ -9,7 +9,7 @@ const html = fs.readFileSync(path.join(here, "index.html"), "utf8");
 const m = html.match(/\/\*PURE-START\*\/([\s\S]*?)\/\*PURE-END\*\//);
 if (!m) { console.error("PURE block not found"); process.exit(1); }
 const data = JSON.parse(fs.readFileSync(path.join(here, "dlims_fee_data.json"), "utf8"));
-const api = new Function(m[1] + ";return {licenceCalc,vehicleRegCalc,vehicleTransferCalc,resolveParts,duplicateFeeFor};")();
+const api = new Function(m[1] + ";return {licenceCalc,duplicateCalc,vehicleRegCalc,vehicleTransferCalc,tokenCalc,resolveParts,duplicateFeeFor};")();
 let fails = 0;
 function eq(label, got, want) {
   if (got !== want) { console.error(`FAIL ${label}: got ${got} want ${want}`); fails++; }
@@ -54,5 +54,35 @@ eq("transfer age9 LTT", api.vehicleTransferCalc({...tr,cc:1000,age:9}).ltt_trans
 eq("ev_bike late", api.vehicleTransferCalc({...tr,type:"ev_bike",cc:0,delayDays:75}).late_penalty, 2000);
 throws("reg cc0 car", () => api.vehicleRegCalc({...reg,cc:0}));
 throws("reg unknown type", () => api.vehicleRegCalc({...reg,type:"foo"}));
+// Duplicate licence standalone (parity with calculator.calculate_duplicate)
+eq("dup bike total", api.duplicateCalc(data,{category:"M/Cycle",courier:true}).total, 595);
+eq("dup car dastak", api.duplicateCalc(data,{category:"Car/Jeep",courier:true,facilitator:true}).total, 1595);
+eq("dup invalid fee", api.duplicateCalc(data,{category:"Invalid Carriage",courier:true}).duplicate, 0);
+throws("dup unknown", () => api.duplicateCalc(data,{category:"Foo",courier:true}));
+// Token renewal (parity with vehicle_calculator.calculate_token_renewal)
+const tok={type:"car",cc:1300,value:4500000,isFiler:true,yearsDue:1,
+  lifetimeUnpaid:false,rebate:false,dastak:false,platform:true};
+eq("token bike lifetime", api.tokenCalc({...tok,type:"motorcycle",cc:125,value:0}).total_fee, 0);
+eq("token car1000 lifetime", api.tokenCalc({...tok,cc:1000,value:0}).total_fee, 0);
+eq("token car1000 unpaid", api.tokenCalc({...tok,cc:1000,value:0,lifetimeUnpaid:true}).total_fee, 20015);
+eq("token 1300 total", api.tokenCalc(tok).total_fee, 16215);
+eq("token 2000 nonfiler 2y rebate",
+  api.tokenCalc({...tok,cc:2000,value:8000000,isFiler:false,yearsDue:2,rebate:true}).total_fee, 106015);
+eq("token 2001 rate", api.tokenCalc({...tok,cc:2001,value:8000000}).token_per_year, 32000);
+throws("token car no value", () => api.tokenCalc({...tok,value:0}));
+// Transfer bike/car official fees + CVT/duplicate-reg (parity with Python)
+eq("transfer bike fee", api.vehicleTransferCalc({...tr,type:"motorcycle",cc:125,age:10,delayDays:0}).provincial_transfer_fee, 910);
+eq("transfer car1801 fee", api.vehicleTransferCalc({...tr,cc:1801,age:10}).provincial_transfer_fee, 18150);
+const trCvt=api.vehicleTransferCalc({...tr,cc:1800,age:2,value:6000000,cvt:true,duplicateReg:true,delayDays:45});
+eq("transfer cvt", trCvt.cvt_fee, 48000); eq("transfer dup reg", trCvt.duplicate_reg_fee, 500);
+eq("transfer late unverified", trCvt.late_penalty_unverified, true);
+// Vehicle copy must stay minimal and rows must sum: no disclaimer/PSID in vehicleQuote
+const vqBody = html.slice(html.indexOf("function vehicleQuote"), html.indexOf("/* ---- forms"));
+for (const bad of ['t("disclaimer")','t("psidBody")','t("notChallan")'])
+  if (vqBody.includes(bad)) { console.error("FAIL vehicleQuote contains "+bad); fails++; }
+// Forms filler must not persist/send: no localStorage/fetch in forms block
+const formsBody = html.slice(html.indexOf("/* ---- forms"), html.indexOf("/* ---- shell"));
+for (const bad of ["localStorage","fetch(","sessionStorage"])
+  if (formsBody.includes(bad)) { console.error("FAIL forms block contains "+bad); fails++; }
 if (fails) { console.error(fails + " parity failure(s)"); process.exit(1); }
 console.log("JS parity: all golden cases pass");

@@ -77,6 +77,21 @@ class TestServer(unittest.TestCase):
                 self.assertIn("application/json", headers.get("Content-Type", ""))
                 self.assertEqual(json.loads(body)["status"], "error")
 
+    def test_duplicate_and_token_api(self):
+        status, _, body = self.req("GET", "/api/duplicate?cat=Car%2FJeep")
+        self.assertEqual(status, 200)
+        self.assertEqual(json.loads(body)["data"]["total_fee"], 645)
+        status, _, body = self.req("GET", "/api/vehicle/token?type=motorcycle&cc=125")
+        self.assertEqual(json.loads(body)["data"]["total_fee"], 0)
+        q = urllib.parse.urlencode({"type": "car", "cc": 1300, "value": 4500000})
+        status, _, body = self.req("GET", "/api/vehicle/token?" + q)
+        self.assertEqual(json.loads(body)["data"]["total_fee"], 16215)
+        for path in ("/api/duplicate", "/api/duplicate?cat=Foo",
+                     "/api/vehicle/token?type=car", "/api/vehicle/token?type=car&cc=1300",
+                     "/api/vehicle/token?type=rickshaw&cc=200"):
+            status, _, body = self.req("GET", path)
+            self.assertEqual(status, 400, path)
+
     def test_methods_405_json(self):
         for method in ("POST", "PUT", "DELETE", "PATCH", "OPTIONS"):
             status, _, body = self.req(method, "/api/calculate?cat=Car/Jeep&expiry=2024-10-15")

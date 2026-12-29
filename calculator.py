@@ -336,6 +336,41 @@ def calculate_renewal(
     }
 
 
+def calculate_duplicate(category="Car/Jeep", include_courier=True,
+                        include_facilitator=False, system_fee=None):
+    """Standalone duplicate licence (original lost/damaged), no renewal.
+
+    Official DLIMS duplicate table (dlims.punjab.gov.pk/fee_structure):
+    motorcycle/rickshaw/tractor-commercial Rs. 100, car/LTV Rs. 150,
+    combinations/HTV etc. Rs. 200, Invalid Carriage free. Courier Rs. 480
+    and the Rs. 15 transaction/system fee apply as in renewal; Dastak
+    doorstep facilitator Rs. 950 is optional. Documents: CNIC, medical
+    certificate (fitness, esp. age 50+), police diary report if lost."""
+    matched = resolve_category(category)
+    _require_bool(include_courier, "include_courier")
+    _require_bool(include_facilitator, "include_facilitator")
+    dup_fee = duplicate_fee_for(matched["parts"])
+    cour_fee = COURIER_FEE if include_courier else 0
+    fac_fee = FACILITATOR_FEE if include_facilitator else 0
+    plat_fee = SYSTEM_FEE if system_fee is None else system_fee
+    if isinstance(plat_fee, bool) or not isinstance(plat_fee, int) or not 0 <= plat_fee <= 100000:
+        raise ValueError("system_fee must be a whole number between 0 and 100000")
+    return {
+        "service": "Duplicate Driving Licence",
+        "category": matched["name"],
+        "category_parts": matched["parts"],
+        "duplicate_fee": dup_fee,
+        "courier_fee": cour_fee,
+        "facilitator_fee": fac_fee,
+        "system_fee": plat_fee,
+        "platform_fee": plat_fee,
+        "rates_verified": RATES_VERIFIED,
+        "documents": ["CNIC", "Medical certificate (fitness; required esp. age 50+)",
+                      "Police diary report (if licence is lost)"],
+        "total_fee": dup_fee + cour_fee + fac_fee + plat_fee,
+    }
+
+
 def calculate_all_years_quote(service="regular", category="Car/Jeep", issue_date=None,
                               expiry_date=None, include_facilitator=True,
                               include_courier=True, include_platform=None,
