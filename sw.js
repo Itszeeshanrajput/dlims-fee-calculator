@@ -3,7 +3,7 @@
 // caches (never other projects on the same origin). /api/ is never cached.
 // Fee JSON and page: network-first with cache fallback (fresh rates online,
 // honest offline fallback; the page shows the rates-verified date).
-const CACHE_NAME = 'dlims-calc-v9-formb-2026-12-30';
+const CACHE_NAME = 'dlims-calc-v10-formb3-2026-12-30';
 const CACHE_PREFIX = 'dlims-calc-';
 const CORE = ['./', './index.html', './dlims_fee_data.json'];
 const OPTIONAL = ['./manifest.json', './icon.svg'];
