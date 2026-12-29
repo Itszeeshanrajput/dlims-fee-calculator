@@ -1,48 +1,56 @@
-const CACHE_NAME = 'dlims-calc-v5';
-const ASSETS = [
-  './',
-  './index.html',
-  './manifest.json',
-  './icon.svg',
-  './dlims_fee_data.json'
-];
+// Unofficial DLIMS fee estimator service worker.
+// Cache name is scoped/versioned; activation deletes ONLY this app's old
+// caches (never other projects on the same origin). /api/ is never cached.
+// Fee JSON and page: network-first with cache fallback (fresh rates online,
+// honest offline fallback; the page shows the rates-verified date).
+const CACHE_NAME = 'dlims-calc-v6-2026-12-30';
+const CACHE_PREFIX = 'dlims-calc-';
+const CORE = ['./', './index.html', './dlims_fee_data.json'];
+const OPTIONAL = ['./manifest.json', './icon.svg'];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
-  );
-  self.skipWaiting();
+  e.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await cache.addAll(CORE);
+    await Promise.allSettled(OPTIONAL.map((u) => cache.add(u)));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys.map((k) => {
-          if (k !== CACHE_NAME) return caches.delete(k);
-        })
-      );
-    })
-  );
-  self.clients.claim();
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys
+      .filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE_NAME)
+      .map((k) => caches.delete(k)));
+    await self.clients.claim();
+  })());
 });
 
-// Network-first so deployed rate/UI updates are fetched immediately when online,
-// falling back to offline cache when disconnected.
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
-
-  e.respondWith(
-    fetch(e.request)
-      .then((networkRes) => {
-        if (networkRes && networkRes.status === 200 && e.request.url.startsWith(self.location.origin)) {
-          const copy = networkRes.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy));
-        }
-        return networkRes;
-      })
-      .catch(() =>
-        caches.match(e.request).then((cachedRes) => cachedRes || caches.match('./index.html'))
-      )
-  );
+  const url = new URL(e.request.url);
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.includes('/api/')) return; // never cache API quotes
+  e.respondWith((async () => {
+    try {
+      const res = await Promise.race([
+        fetch(e.request),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 3500)),
+      ]);
+      if (res && res.status === 200) {
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then((c) => c.put(e.request, copy));
+      }
+      return res;
+    } catch (err) {
+      const cached = await caches.match(e.request, { ignoreSearch: e.request.mode === 'navigate' });
+      if (cached) return cached;
+      if (e.request.mode === 'navigate') {
+        const shell = await caches.match('./index.html');
+        if (shell) return shell;
+      }
+      throw err;
+    }
+  })());
 });

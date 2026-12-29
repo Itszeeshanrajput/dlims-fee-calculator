@@ -61,11 +61,14 @@ class TestRenewalCalculations(unittest.TestCase):
         self.assertEqual(res["total_fee"], 1800)
 
     def test_international_max_3_years(self):
-        # Asking for 5 years for international should clamp to 3 years
+        # International is 1-3 years; asking for 5 is an error (no silent clamping)
         future_date = (datetime.date.today() + datetime.timedelta(days=10)).strftime("%Y-%m-%d")
-        res = calculate_renewal(service="international", category="Car/Jeep", expiry_date=future_date, years=5, include_facilitator=False, include_courier=False, include_platform=False)
+        with self.assertRaises(ValueError):
+            calculate_renewal(service="international", category="Car/Jeep", expiry_date=future_date, years=5)
+        res = calculate_renewal(service="international", category="Car/Jeep", expiry_date=future_date, years=3, include_facilitator=False, include_courier=False, include_platform=False)
         self.assertEqual(res["years"], 3)
         self.assertEqual(res["base_license_fee"], 1350 * 3)
+        self.assertTrue(any("UNVERIFIED" in w for w in res["warnings"]))
 
     def test_invalid_carriage_free(self):
         # Invalid carriage is free base and free fine
@@ -195,10 +198,9 @@ class TestAccumulatingFine(unittest.TestCase):
 
     def test_pre_2024_expiry_warns(self):
         res = calculate_renewal(category="Car/Jeep", expiry_date="2023-06-01", as_of="2026-12-30", years=1)
-        self.assertEqual(len(res["warnings"]), 1)
-        self.assertIn("2024-01-16", res["warnings"][0])
+        self.assertTrue(any("2024-01-16" in w and "may NOT apply" in w for w in res["warnings"]))
         res2 = calculate_renewal(category="Car/Jeep", expiry_date="2024-01-16", as_of="2026-12-30", years=1)
-        self.assertEqual(res2["warnings"], [])
+        self.assertFalse(any("2024-01-16" in w for w in res2["warnings"]))
 
 
 if __name__ == "__main__":

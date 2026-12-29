@@ -1,7 +1,5 @@
 {
   "source_url": "https://dlims.punjab.gov.pk/fee_structure",
-  "courier_default": 480,
-  "learner_permit_fee_per_category": 500,
   "regular_license": [
     {
       "category": "M/Cycle",
@@ -352,8 +350,9 @@
       "fee_per_annum": 1350,
       "courier_fee": 480,
       "total_1yr": 1830,
-      "total_3yr_fee": 5550,
-      "total_3yr_with_courier": 4530
+      "total_3yr_fee": 4050,
+      "total_3yr_with_courier": 4530,
+      "note": "Official DLIMS page prints 5,550 here (typo: 3 x 1,350 = 4,050); total_3yr_with_courier 4,530 confirms 4,050. Corrected 2026-12-30."
     },
     {
       "category": "LTV",
@@ -428,7 +427,7 @@
       "total_3yr_with_courier": 480
     }
   ],
-  "source_retrieved": "unknown (rates recorded in repo before 2026-12-29; re-verify against source_url before relying on them)",
+  "source_retrieved": "2026-12-30",
   "disclaimer": "Unofficial estimator, not affiliated with Government of Punjab/DLIMS. Fees change by notification/finance act; confirm at source_url or the licensing office before paying.",
   "fees": {
     "courier": 480,
@@ -442,9 +441,19 @@
     "description": "Late fine ACCUMULATES per full calendar year overdue; it is NOT capped at 250%. fine = full_calendar_years_overdue x 250% of annual fee + remainder band for days after the last expiry anniversary. Annual fee is the highest category in any combination.",
     "full_year_percent": 250,
     "remainder_bands": [
-      {"remainder_days": "0-30", "percent_of_annual": 0, "note": "first month exempt, including after each anniversary"},
-      {"remainder_days": "31-90", "percent_of_annual": 50},
-      {"remainder_days": "91 to <1 year", "percent_of_annual": 100}
+      {
+        "remainder_days": "0-30",
+        "percent_of_annual": 0,
+        "note": "first month exempt, including after each anniversary"
+      },
+      {
+        "remainder_days": "31-90",
+        "percent_of_annual": 50
+      },
+      {
+        "remainder_days": "91 to <1 year",
+        "percent_of_annual": 100
+      }
     ],
     "examples": "Exactly 1y overdue = 250%; 1y+31d = 300%; exactly 2y = 500%; 2y+76d = 550% (bike+car: 2x3375+675 = 7425).",
     "feb29_anniversary": "Feb 29 expiry anniversaries fall on Feb 28 in non-leap years (chosen convention).",
@@ -524,5 +533,16 @@
     "traccom": "Tractor Commercial",
     "invalidcarriage": "Invalid Carriage",
     "m/cycle+m/car": "M/Cycle+Car/Jeep"
-  }
+  },
+  "rates_verified": "2026-12-30",
+  "provenance_notes": [
+    "Rates re-verified against source_url on 2026-12-30.",
+    "Tractor Agri renewal: official page prints 980 but fines (475/950/2,375) and total_without_fine (1,430=950+480) are 950-based; 950 used, PSID amount unverified - verify before paying.",
+    "District pages (CTP Lahore/Rawalpindi, e-Khidmat) publish older conflicting schedules; do not 'fix' rates from them - DLIMS table / PSID amount governs.",
+    "Learner Rs.500/category: CTP Lahore + CTP Rawalpindi official pages (not on DLIMS fee page). Facilitator Rs.950: Dastak doorstep listings (secondary); platform Rs.15 in some listings, verified calculation showed system fee 0.",
+    "International late fine: no official fine column found; calculator models regular fine and warns - unverified.",
+    "Duplicate add-on: DLIMS note says duplicate fee is added when original licence is unavailable at renewal; courier assumed charged once (unverified). Duplicate fees for unlisted combinations extrapolated as Rs.200 (all listed combinations are 200); standalone PSV duplicate not printed, modelled 200.",
+    "Agriculture (Rs.1,350) vs Tractor Agri (Rs.950) are separate official rows; scope difference unexplained officially.",
+    "Standalone PSV annual rate Rs.1,850 is inferred (no printed DLIMS row; all PSV combinations are 1,850)."
+  ]
 }

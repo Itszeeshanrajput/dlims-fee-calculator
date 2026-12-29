@@ -1,2987 +1,947 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Punjab Driving License Renewal Fee Calculator | Official DLIMS 2.0</title>
-  
-  <!-- SEO & Social OpenGraph Metadata -->
-  <meta name="description" content="Calculate exact Punjab Driving License & International renewal fees, late fines, Dastak Rs. 950 facilitator, and courier charges based on issue and expiry dates.">
-  <meta name="keywords" content="DLIMS Punjab, Driving License Renewal Fee, Punjab Driving License Fine, Dastak Facilitator Fee, Lahore Traffic Police License">
-  <meta property="og:title" content="Punjab Driving License Renewal Fee Calculator (Official DLIMS)">
-  <meta property="og:description" content="Instant fee & late fine calculation for Regular and International licenses. Unofficial estimate based on published Punjab DLIMS rates; verify before paying.">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://itszeeshanrajput.github.io/dlims-fee-calculator/">
-  <meta property="og:image" content="./icon.svg">
-  <meta name="twitter:card" content="summary">
-  <meta name="theme-color" content="#056839">
-
-  <!-- PWA Manifest & Icons -->
-  <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/svg+xml" href="./icon.svg">
-
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-
-    body {
-      background-color: #f1f5f9;
-      color: #0f172a;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 1.5rem 1rem;
-      transition: background-color 0.2s, color 0.2s;
-    }
-
-    body.lang-ur {
-      direction: rtl;
-    }
-
-    /* THEME DARK */
-    [data-theme="dark"] body {
-      background-color: #0b0f19;
-      color: #f8fafc;
-    }
-    [data-theme="dark"] .container {
-      background: #131c2e;
-      border-color: #283548;
-    }
-    [data-theme="dark"] select, [data-theme="dark"] input[type="date"], [data-theme="dark"] input[type="number"] {
-      background: #1e293b;
-      border-color: #334155;
-      color: #f8fafc;
-    }
-    [data-theme="dark"] .checkbox-group, [data-theme="dark"] .result-box, [data-theme="dark"] .modal-box {
-      background: #1e293b;
-      border-color: #334155;
-    }
-    [data-theme="dark"] label, [data-theme="dark"] .breakdown-row {
-      color: #cbd5e1;
-    }
-    [data-theme="dark"] .checkbox-label {
-      color: #e2e8f0;
-    }
-    [data-theme="dark"] .breakdown-row.total-row {
-      color: #f8fafc;
-      border-top-color: #334155;
-    }
-    [data-theme="dark"] .btn-secondary {
-      background: #1e293b;
-      color: #f8fafc;
-      border-color: #334155;
-    }
-    [data-theme="dark"] .modal-box h3 {
-      color: #f8fafc;
-    }
-    [data-theme="dark"] .modal-steps {
-      color: #cbd5e1;
-    }
-    [data-theme="dark"] .modal-step-item {
-      background: #0f172a;
-      border-color: #334155;
-    }
-    [data-theme="dark"] .result-title {
-      color: #94a3b8;
-      border-bottom-color: #334155;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 640px;
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
-      overflow: hidden;
-    }
-
-    /* TOP HEADER */
-    .header {
-      background: #0f172a;
-      color: #ffffff;
-      padding: 1.25rem 1.5rem;
-      border-bottom: 3px solid #059669;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-    }
-
-    .header-titles h1 {
-      font-size: 1.2rem;
-      font-weight: 700;
-      margin-bottom: 0.2rem;
-      letter-spacing: -0.01em;
-    }
-
-    .header-titles p {
-      font-size: 0.78rem;
-      color: #94a3b8;
-    }
-
-    .header-actions {
-      display: flex;
-      gap: 0.4rem;
-      align-items: center;
-    }
-
-    .btn-top {
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      color: white;
-      padding: 0.35rem 0.65rem;
-      border-radius: 6px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-top:hover {
-      background: rgba(255, 255, 255, 0.2);
-    }
-
-    /* FORM BODY */
-    .form-body {
-      padding: 1.5rem;
-      display: flex;
-      flex-direction: column;
-      gap: 1.2rem;
-    }
-
-    .form-row {
-      display: flex;
-      gap: 1rem;
-    }
-
-    @media (max-width: 540px) {
-      .form-row {
-        flex-direction: column;
-      }
-    }
-
-    .form-group {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 0.35rem;
-    }
-
-    label {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: #334155;
-    }
-
-    select, input[type="date"], input[type="number"] {
-      width: 100%;
-      padding: 0.65rem 0.75rem;
-      font-size: 0.9rem;
-      color: #0f172a;
-      background: #f8fafc;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 8px;
-      outline: none;
-    }
-
-    select:focus, input[type="date"]:focus, input[type="number"]:focus {
-      border-color: #059669;
-      background: #ffffff;
-      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15);
-    }
-
-    /* TOP SERVICE MODE TABS */
-    .mode-tabs {
-      display: flex;
-      background: #f1f5f9;
-      border-bottom: 1.5px solid #e2e8f0;
-      padding: 0.45rem 0.75rem;
-      gap: 0.4rem;
-    }
-    [data-theme="dark"] .mode-tabs {
-      background: #0f172a;
-      border-bottom-color: #283548;
-    }
-    .mode-tab {
-      flex: 1;
-      padding: 0.55rem 0.5rem;
-      font-size: 0.8rem;
-      font-weight: 700;
-      background: transparent;
-      color: #475569;
-      border: 1px solid transparent;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .mode-tab:hover {
-      background: rgba(5, 150, 105, 0.08);
-      color: #059669;
-    }
-    .mode-tab.active {
-      background: #059669;
-      color: #ffffff;
-      box-shadow: 0 2px 4px rgba(5, 150, 105, 0.25);
-    }
-    [data-theme="dark"] .mode-tab {
-      color: #94a3b8;
-    }
-    [data-theme="dark"] .mode-tab.active {
-      color: #ffffff;
-    }
-    @media (max-width: 500px) {
-      .mode-tabs {
-        flex-direction: column;
-      }
-    }
-
-    .tab-panel {
-      display: none !important;
-    }
-    .tab-panel.active {
-      display: flex !important;
-    }
-
-    .helper-note {
-      font-size: 0.73rem;
-      color: #64748b;
-      line-height: 1.35;
-      margin-top: 0.15rem;
-    }
-    [data-theme="dark"] .helper-note {
-      color: #94a3b8;
-    }
-
-    /* SHORTCUT CHIPS FOR DATES */
-    .date-shortcuts-bar {
-      display: flex;
-      gap: 0.35rem;
-      flex-wrap: wrap;
-      margin-top: 0.2rem;
-    }
-
-    .date-chip {
-      background: #f1f5f9;
-      border: 1px solid #cbd5e1;
-      border-radius: 4px;
-      padding: 0.2rem 0.5rem;
-      font-size: 0.7rem;
-      color: #475569;
-      cursor: pointer;
-      font-weight: 600;
-      user-select: none;
-    }
-
-    [data-theme="dark"] .date-chip {
-      background: #1e293b;
-      border-color: #334155;
-      color: #94a3b8;
-    }
-
-    .date-chip:hover {
-      background: #059669;
-      color: white;
-      border-color: #059669;
-    }
-
-    /* STATUS FEEDBACK BOXES */
-    .status-msg {
-      font-size: 0.8rem;
-      padding: 0.55rem 0.85rem;
-      border-radius: 6px;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 0.45rem;
-      line-height: 1.35;
-    }
-
-    .status-valid {
-      background: #ecfdf5;
-      color: #047857;
-      border: 1px solid #a7f3d0;
-    }
-
-    .status-grace {
-      background: #eff6ff;
-      color: #1d4ed8;
-      border: 1px solid #bfdbfe;
-    }
-
-    .status-fine {
-      background: #fffbeb;
-      color: #b45309;
-      border: 1px solid #fde68a;
-    }
-
-    .status-severe {
-      background: #fef2f2;
-      color: #b91c1c;
-      border: 1px solid #fecaca;
-    }
-
-    /* SPECIAL ALERTS: RE-TEST & MEDICAL */
-    .alert-box {
-      font-size: 0.78rem;
-      padding: 0.6rem 0.85rem;
-      border-radius: 6px;
-      display: flex;
-      align-items: flex-start;
-      gap: 0.5rem;
-      line-height: 1.4;
-    }
-
-    .alert-retest {
-      background: #fee2e2;
-      color: #991b1b;
-      border: 1.5px solid #ef4444;
-      font-weight: 700;
-    }
-
-    .alert-medical {
-      background: #eff6ff;
-      color: #1e40af;
-      border: 1px solid #93c5fd;
-    }
-
-    .savings-note {
-      font-size: 0.75rem;
-      color: #059669;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 0.35rem;
-      margin-top: 0.2rem;
-    }
-
-    /* CHECKBOX ADDONS */
-    .checkbox-group {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 0.85rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.65rem;
-    }
-
-    .checkbox-label {
-      display: flex;
-      align-items: flex-start;
-      gap: 0.6rem;
-      font-size: 0.82rem;
-      font-weight: 500;
-      color: #1e293b;
-      cursor: pointer;
-    }
-
-    .checkbox-label input[type="checkbox"] {
-      margin-top: 0.15rem;
-      width: 16px;
-      height: 16px;
-      accent-color: #059669;
-      cursor: pointer;
-    }
-
-    .checkbox-label strong {
-      color: #0f172a;
-    }
-
-    [data-theme="dark"] .checkbox-label strong {
-      color: #f8fafc;
-    }
-
-    /* RESULT BREAKDOWN */
-    .result-box {
-      background: #f8fafc;
-      border: 2px solid #e2e8f0;
-      border-radius: 10px;
-      padding: 1.25rem;
-    }
-
-    .result-title {
-      font-size: 0.8rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: #64748b;
-      margin-bottom: 0.75rem;
-      border-bottom: 1px solid #e2e8f0;
-      padding-bottom: 0.4rem;
-    }
-
-    .breakdown-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0.35rem 0;
-      font-size: 0.85rem;
-      color: #475569;
-    }
-
-    .breakdown-row.total-row {
-      margin-top: 0.6rem;
-      padding-top: 0.75rem;
-      border-top: 2px solid #0f172a;
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: #0f172a;
-    }
-
-    .breakdown-row.total-row .val {
-      color: #059669;
-      font-size: 1.4rem;
-      font-weight: 900;
-    }
-
-    /* BUTTONS */
-    .actions-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.6rem;
-      margin-top: 0.85rem;
-    }
-
-    @media (max-width: 480px) {
-      .actions-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    /* QUICK CATEGORY PILLS */
-    .quick-category-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.35rem;
-      margin-top: 0.4rem;
-    }
-
-    .cat-pill {
-      background: #f1f5f9;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      padding: 0.3rem 0.55rem;
-      font-size: 0.73rem;
-      font-weight: 600;
-      color: #334155;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.25rem;
-    }
-
-    .cat-pill:hover {
-      border-color: #059669;
-      background: #e2e8f0;
-    }
-
-    .cat-pill.active {
-      background: #059669;
-      color: #ffffff;
-      border-color: #059669;
-      box-shadow: 0 1px 3px rgba(5, 150, 105, 0.25);
-    }
-
-    [data-theme="dark"] .cat-pill {
-      background: #1e293b;
-      border-color: #334155;
-      color: #cbd5e1;
-    }
-
-    [data-theme="dark"] .cat-pill.active {
-      background: #059669;
-      color: #ffffff;
-      border-color: #059669;
-    }
-
-    /* CUSTOM MULTI-CATEGORY COMBO PANEL */
-    .custom-combo-panel {
-      margin-top: 0.5rem;
-      padding: 0.75rem;
-      background: #ecfdf5;
-      border: 1.5px solid #a7f3d0;
-      border-radius: 8px;
-      display: none;
-      flex-direction: column;
-      gap: 0.5rem;
-    }
-
-    [data-theme="dark"] .custom-combo-panel {
-      background: #064e3b;
-      border-color: #059669;
-    }
-
-    .custom-combo-header {
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: #047857;
-    }
-
-    [data-theme="dark"] .custom-combo-header {
-      color: #a7f3d0;
-    }
-
-    .combo-check-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.4rem;
-    }
-
-    .combo-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.3rem;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      padding: 0.3rem 0.55rem;
-      font-size: 0.74rem;
-      font-weight: 600;
-      color: #1e293b;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .combo-chip input[type="checkbox"] {
-      accent-color: #059669;
-      cursor: pointer;
-    }
-
-    [data-theme="dark"] .combo-chip {
-      background: #1e293b;
-      border-color: #334155;
-      color: #f8fafc;
-    }
-
-    .custom-combo-summary {
-      font-size: 0.74rem;
-      color: #065f46;
-      font-weight: 700;
-    }
-
-    [data-theme="dark"] .custom-combo-summary {
-      color: #d1fae5;
-    }
-
-    /* QUICK YEAR BUTTONS */
-    .years-pill-group {
-      display: flex;
-      gap: 0.4rem;
-      margin-top: 0.35rem;
-    }
-
-    .year-btn {
-      flex: 1;
-      background: #f8fafc;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 0.6rem 0.3rem;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: #334155;
-      cursor: pointer;
-      text-align: center;
-      transition: all 0.15s ease;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 0.1rem;
-    }
-
-    .year-btn:hover {
-      border-color: #059669;
-      background: #f1f5f9;
-    }
-
-    .year-btn.active {
-      background: #059669;
-      color: #ffffff;
-      border-color: #059669;
-      box-shadow: 0 2px 4px rgba(5, 150, 105, 0.25);
-    }
-
-    .year-btn.disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
-      pointer-events: none;
-    }
-
-    [data-theme="dark"] .year-btn {
-      background: #1e293b;
-      border-color: #334155;
-      color: #cbd5e1;
-    }
-
-    [data-theme="dark"] .year-btn.active {
-      background: #059669;
-      color: #ffffff;
-      border-color: #059669;
-    }
-
-    /* 1-5 YEARS ALL-IN-ONE COMPARISON CARD */
-    .all-years-card {
-      background: #f8fafc;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 10px;
-      padding: 1.1rem;
-      transition: background-color 0.2s, border-color 0.2s;
-    }
-
-    [data-theme="dark"] .all-years-card {
-      background: #131c2e;
-      border-color: #334155;
-    }
-
-    .all-years-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-
-    .all-years-title {
-      font-size: 0.84rem;
-      font-weight: 800;
-      color: #0f172a;
-      display: flex;
-      align-items: center;
-      gap: 0.3rem;
-    }
-
-    [data-theme="dark"] .all-years-title {
-      color: #f8fafc;
-    }
-
-    .all-years-subtitle {
-      font-size: 0.72rem;
-      color: #64748b;
-      margin-top: 0.15rem;
-    }
-
-    .all-years-actions {
-      display: flex;
-      gap: 0.4rem;
-      flex-wrap: wrap;
-    }
-
-    .btn-mini-action {
-      padding: 0.4rem 0.75rem;
-      font-size: 0.76rem;
-      font-weight: 700;
-      border-radius: 6px;
-      cursor: pointer;
-      border: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      transition: all 0.15s ease;
-    }
-
-    .btn-mini-copy {
-      background: #0f172a;
-      color: #ffffff;
-    }
-    .btn-mini-copy:hover {
-      background: #1e293b;
-    }
-
-    .btn-mini-wa {
-      background: #25D366;
-      color: #ffffff;
-    }
-    .btn-mini-wa:hover {
-      background: #20ba5a;
-    }
-
-    .all-years-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 0.5rem;
-      margin-top: 0.85rem;
-    }
-
-    @media (max-width: 580px) {
-      .all-years-grid {
-        grid-template-columns: repeat(3, 1fr);
-      }
-    }
-
-    @media (max-width: 380px) {
-      .all-years-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
-    .year-card {
-      background: #ffffff;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 0.65rem 0.35rem;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      user-select: none;
-    }
-
-    [data-theme="dark"] .year-card {
-      background: #1e293b;
-      border-color: #334155;
-    }
-
-    .year-card:hover {
-      border-color: #059669;
-      transform: translateY(-2px);
-      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.08);
-    }
-
-    .year-card.active {
-      border-color: #059669;
-      background: #ecfdf5;
-      box-shadow: 0 0 0 2px #059669;
-    }
-
-    [data-theme="dark"] .year-card.active {
-      background: #064e3b;
-      border-color: #10b981;
-      box-shadow: 0 0 0 2px #10b981;
-    }
-
-    .year-card-lbl {
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: #64748b;
-    }
-
-    [data-theme="dark"] .year-card-lbl {
-      color: #94a3b8;
-    }
-
-    .year-card-val {
-      font-size: 0.95rem;
-      font-weight: 900;
-      color: #0f172a;
-      margin-top: 0.2rem;
-    }
-
-    [data-theme="dark"] .year-card-val {
-      color: #f8fafc;
-    }
-
-    .year-card.active .year-card-val {
-      color: #059669;
-    }
-
-    [data-theme="dark"] .year-card.active .year-card-val {
-      color: #34d399;
-    }
-
-    .year-card-tag {
-      font-size: 0.62rem;
-      font-weight: 800;
-      color: #047857;
-      background: #d1fae5;
-      border-radius: 4px;
-      padding: 1px 5px;
-      margin-top: 0.25rem;
-    }
-
-    [data-theme="dark"] .year-card-tag {
-      background: #065f46;
-      color: #a7f3d0;
-    }
-
-    /* FLOATING TOAST NOTIFICATION */
-    .toast-notice {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%) translateY(30px);
-      background: #0f172a;
-      color: #ffffff;
-      padding: 0.75rem 1.25rem;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      z-index: 2000;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      max-width: 90%;
-      text-align: center;
-    }
-
-    .toast-notice.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    button {
-      padding: 0.7rem 0.85rem;
-      font-size: 0.85rem;
-      font-weight: 700;
-      border-radius: 8px;
-      cursor: pointer;
-      border: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.4rem;
-    }
-
-    .btn-whatsapp {
-      background: #25D366;
-      color: #ffffff;
-    }
-    .btn-whatsapp:hover {
-      background: #20ba5a;
-    }
-
-    .btn-primary {
-      background: #0f172a;
-      color: #ffffff;
-    }
-    .btn-primary:hover {
-      background: #1e293b;
-    }
-
-    .btn-secondary {
-      background: #ffffff;
-      color: #0f172a;
-      border: 1.5px solid #cbd5e1;
-    }
-    .btn-secondary:hover {
-      background: #f8fafc;
-    }
-
-    .footer {
-      margin-top: 1.5rem;
-      text-align: center;
-      font-size: 0.75rem;
-      color: #64748b;
-    }
-
-    .footer a {
-      color: #059669;
-      text-decoration: none;
-      font-weight: 600;
-    }
-
-    /* PAYMENT GUIDE MODAL */
-    .modal-overlay {
-      position: fixed;
-      top: 0; left: 0; right: 0; bottom: 0;
-      background: rgba(0, 0, 0, 0.5);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-      z-index: 1000;
-    }
-
-    .modal-box {
-      background: #ffffff;
-      max-width: 520px;
-      width: 100%;
-      border-radius: 12px;
-      padding: 1.5rem;
-      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);
-    }
-
-    .modal-box h3 {
-      font-size: 1.1rem;
-      margin-bottom: 0.75rem;
-      color: #0f172a;
-    }
-
-    .modal-steps {
-      display: flex;
-      flex-direction: column;
-      gap: 0.65rem;
-      font-size: 0.82rem;
-      color: #334155;
-      line-height: 1.4;
-    }
-
-    .modal-step-item {
-      background: #f8fafc;
-      padding: 0.6rem 0.8rem;
-      border-radius: 6px;
-      border: 1px solid #e2e8f0;
-    }
-
-    /* PRINT LAYOUT */
-    @media print {
-      body {
-        background: #fff;
-        padding: 0;
-      }
-      .container {
-        border: none;
-        box-shadow: none;
-        max-width: 100%;
-      }
-      .header-actions, .mode-tabs, .date-shortcuts-bar, .actions-grid, .footer, .btn-secondary,
-      .quick-category-pills, .custom-combo-panel, .years-pill-group, .all-years-actions, .toast-notice {
-        display: none !important;
-      }
-      .tab-panel:not(.active) {
-        display: none !important;
-      }
-      .result-box {
-        border: 2px solid #000;
-      }
-      .breakdown-row.total-row .val {
-        color: #000 !important;
-      }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Punjab Licence Renewal Fee — Unofficial Estimate</title>
+<meta name="description" content="Unofficial estimate of Punjab driving licence renewal fees and late fines. Verify on DLIMS/Dastak before paying.">
+<meta property="og:title" content="Punjab Licence Renewal Fee — Unofficial Estimate">
+<meta property="og:description" content="Estimate licence renewal fee + late fine. Unofficial — verify before paying.">
+<meta name="theme-color" content="#056839">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon.svg">
+<style>
+:root{--ink:#14201a;--muted:#44554c;--green:#056839;--tint:#e7f2ec;--bg:#f4f6f4;--line:#cfd8d2;--amber-bg:#fef3c7;--amber:#92400e;--red-bg:#fee2e2;--red:#991b1b;--wa:#0b6e4f}
+*{box-sizing:border-box}
+html{font-size:17px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+html[lang="ur"] body{font-family:"Noto Nastaliq Urdu","Noto Naskh Arabic",serif;font-size:18px;line-height:2}
+.wrap{max-width:600px;margin:0 auto;padding:12px 14px 120px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:10px 0 8px;border-bottom:3px solid var(--green)}
+h1{font-size:1.35rem;margin:0;color:var(--green);line-height:1.35}
+.sub{font-size:.88rem;color:var(--muted);margin-top:4px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.lang-btn{min-height:48px;padding:8px 16px;border:2px solid var(--green);background:#fff;color:var(--green);border-radius:10px;font-weight:700;flex:none}
+.tabs{display:flex;gap:8px;margin:14px 0 4px}
+.tab{flex:1;min-height:52px;border:2px solid var(--line);background:#fff;border-radius:12px;font-weight:600;padding:8px 4px;font-size:.95rem}
+.tab[aria-selected="true"]{background:var(--green);border-color:var(--green);color:#fff}
+section.block{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+section.block h2{font-size:1.05rem;margin:0 0 12px}
+.help{font-size:.88rem;color:var(--muted);margin:8px 0 0}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:64px;padding:10px 6px;border:2px solid var(--line);border-radius:12px;background:#fff;text-align:center;font-weight:600}
+.tile .rate{font-size:.82rem;color:var(--muted);font-weight:500}
+.tile[aria-pressed="true"]{background:var(--tint);border-color:var(--green);color:var(--green)}
+.more-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.checkrow{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;width:100%;text-align:start}
+.checkrow input{width:24px;height:24px;flex:none;accent-color:var(--green)}
+.checkrow .amt{margin-inline-start:auto;font-weight:700;white-space:nowrap}
+input[type="date"],input[type="number"],select{width:100%;min-height:52px;font-size:1rem;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+label.fld{display:block;font-weight:600;margin:12px 0 6px}
+.status{border-radius:12px;padding:12px 14px;margin-top:12px;font-weight:600;display:none}
+.status.ok{display:block;background:var(--tint);color:var(--green)}
+.status.warn{display:block;background:var(--amber-bg);color:var(--amber)}
+.status.bad{display:block;background:var(--red-bg);color:var(--red)}
+.note{border-radius:12px;padding:10px 14px;margin-top:10px;background:var(--amber-bg);color:var(--amber);font-size:.92rem}
+.note.red{background:var(--red-bg);color:var(--red)}
+.years{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.year{min-height:64px;border:2px solid var(--line);background:#fff;border-radius:12px;padding:6px 2px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.year small{font-size:.72rem;color:var(--muted);font-weight:600}
+.year[aria-pressed="true"]{background:var(--tint);border-color:var(--green);color:var(--green)}
+.year:disabled{opacity:.35;cursor:not-allowed}
+.radio-card{display:flex;gap:10px;align-items:center;width:100%;min-height:60px;padding:12px;border:2px solid var(--line);border-radius:12px;background:#fff;margin-top:10px;text-align:start}
+.radio-card[aria-pressed="true"]{background:var(--tint);border-color:var(--green)}
+.radio-card .amt{margin-inline-start:auto;font-weight:800;white-space:nowrap}
+.radio-card small{display:block;color:var(--muted);font-weight:400}
+.rows{margin-top:6px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.row b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.row.total{border-bottom:none;font-size:1.15rem;font-weight:800;color:var(--green)}
+.actions{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-top:16px}
+.btn{min-height:54px;border-radius:12px;border:2px solid var(--green);background:#fff;color:var(--green);font-weight:700;padding:8px}
+.btn.primary{background:var(--wa);border-color:var(--wa);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:14px}
+summary{font-weight:700;cursor:pointer;min-height:32px}
+.sticky{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid var(--green);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:10}
+.sticky-in{max-width:600px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sticky .lbl{font-weight:700}
+.sticky .val{font-size:1.6rem;font-weight:800;color:var(--green);font-variant-numeric:tabular-nums}
+.sticky .empty{font-size:1rem;color:var(--muted);font-weight:600}
+footer{margin-top:22px;font-size:.88rem;color:var(--muted);text-align:center}
+.reset{background:none;border:none;color:var(--green);text-decoration:underline;min-height:48px;font-weight:600}
+.err{display:none;background:var(--red-bg);color:var(--red);border-radius:12px;padding:12px 14px;margin-top:12px;font-weight:600}
+.err.show{display:block}
+.loading{text-align:center;padding:30px 10px;color:var(--muted);font-weight:600}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#print-slip{display:none}
+@media print{
+  body{background:#fff}.wrap,.sticky{display:none!important}
+  #print-slip{display:block;max-width:600px;margin:20px auto;font-size:16px;color:#000}
+  #print-slip h2{margin:0 0 4px}#print-slip .row{border-bottom:1px solid #999}
+}
+</style>
 </head>
 <body>
-
-  <div class="container">
-    <!-- HEADER -->
-    <div class="header">
-      <div class="header-titles">
-        <h1 id="ui-title">Punjab License &amp; Vehicle Fee Calculator</h1>
-        <p id="ui-subtitle">Official DLIMS, Punjab Excise &amp; FBR Fee Schedule</p>
-      </div>
-      <div class="header-actions">
-        <button class="btn-top" onclick="resetDefaults()" title="Reset to default">🔄 Reset</button>
-        <button class="btn-top" onclick="toggleLanguage()" id="btn-lang">اردو</button>
-        <button class="btn-top" onclick="toggleTheme()" id="btn-theme" title="Toggle Theme">🌙</button>
+<div class="wrap">
+  <header>
+    <div>
+      <h1 data-i18n="title"></h1>
+      <div class="sub"><span data-i18n="disclaimer"></span><br><span id="rates-line"></span></div>
+    </div>
+    <button type="button" class="lang-btn" id="lang-btn">اردو</button>
+  </header>
+  <div class="err" id="load-error" role="alert"></div>
+  <div class="loading" id="loading" data-i18n="loading"></div>
+  <div id="app" hidden>
+    <nav class="tabs" role="tablist" aria-label="Calculator">
+      <button type="button" class="tab" role="tab" id="tab-licence" aria-selected="true" data-i18n="tabLicence"></button>
+      <button type="button" class="tab" role="tab" id="tab-reg" aria-selected="false" data-i18n="tabReg"></button>
+      <button type="button" class="tab" role="tab" id="tab-transfer" aria-selected="false" data-i18n="tabTransfer"></button>
+    </nav>
+    <div id="panel-licence" role="tabpanel">
+      <section class="block"><h2 data-i18n="q1"></h2>
+        <div class="tiles" id="tiles"></div>
+        <div class="more-list" id="more-list" hidden></div>
+        <p class="help" data-i18n="moreHelp"></p>
+        <div style="margin-top:12px"><label class="checkrow"><input type="checkbox" id="intl"><span data-i18n="intl"></span></label></div>
+        <div class="note" id="medical-note" hidden></div>
+      </section>
+      <section class="block"><h2 data-i18n="q2"></h2>
+        <input type="date" id="expiry" aria-label="Expiry date">
+        <p class="help" data-i18n="expiryHelp"></p>
+        <div class="status" id="status" aria-live="polite"></div>
+        <div id="warnings"></div>
+      </section>
+      <section class="block"><h2 data-i18n="q3"></h2>
+        <div class="years" id="years"></div>
+        <p class="help" id="years-help"></p>
+      </section>
+      <section class="block"><h2 data-i18n="q4"></h2>
+        <button type="button" class="radio-card" id="ch-dastak" aria-pressed="true"><span><b data-i18n="dastak"></b><small data-i18n="dastakSub"></small></span><span class="amt" id="dastak-amt"></span></button>
+        <button type="button" class="radio-card" id="ch-centre" aria-pressed="false"><span><b data-i18n="centre"></b><small data-i18n="centreSub"></small></span><span class="amt">Rs. 0</span></button>
+        <div style="margin-top:12px;display:grid;gap:10px">
+          <label class="checkrow"><input type="checkbox" id="courier" checked><span data-i18n="courier"></span><span class="amt" id="courier-amt"></span></label>
+          <label class="checkrow"><input type="checkbox" id="duplicate"><span data-i18n="duplicate"></span><span class="amt" id="duplicate-amt"></span></label>
+        </div>
+      </section>
+      <section class="block" id="breakdown-block" hidden><h2 data-i18n="breakdown"></h2>
+        <div class="rows" id="breakdown"></div>
+      </section>
+      <details><summary data-i18n="psidTitle"></summary><p data-i18n="psidBody"></p></details>
+      <div class="actions">
+        <button type="button" class="btn primary" id="btn-wa" data-i18n="whatsapp"></button>
+        <button type="button" class="btn" id="btn-copy" data-i18n="copy"></button>
+        <button type="button" class="btn" id="btn-print" data-i18n="print"></button>
       </div>
     </div>
-
-    <!-- SERVICE MODE TABS -->
-    <div class="mode-tabs" id="mode-tabs">
-      <button type="button" class="mode-tab active" onclick="switchMode('license')" id="tab-license">🪪 License Renewal</button>
-      <button type="button" class="mode-tab" onclick="switchMode('veh_reg')" id="tab-veh-reg">🚗 New Vehicle Reg</button>
-      <button type="button" class="mode-tab" onclick="switchMode('veh_transfer')" id="tab-veh-transfer">🔄 Vehicle Transfer</button>
+    <div id="panel-reg" role="tabpanel" hidden>
+      <section class="block"><h2 data-i18n="tabReg"></h2>
+        <label class="fld" for="reg-type" data-i18n="vType"></label>
+        <select id="reg-type"></select>
+        <div id="reg-cc-wrap"><label class="fld" for="reg-cc" data-i18n="vCc"></label>
+          <input type="number" id="reg-cc" inputmode="numeric" min="1" max="10000" placeholder="1300"></div>
+        <div id="reg-ev-wrap" hidden><label class="fld" for="reg-ev-kw" data-i18n="vEvKw"></label>
+          <input type="number" id="reg-ev-kw" inputmode="decimal" min="1" max="2000" placeholder="100">
+          <div style="margin-top:10px"><label class="checkrow"><input type="checkbox" id="reg-ev-kwh50"><span data-i18n="vEvKwh"></span></label></div></div>
+        <div id="reg-weight-wrap" hidden><label class="fld" for="reg-weight" data-i18n="vWeight"></label>
+          <input type="number" id="reg-weight" inputmode="numeric" min="1" max="100000" placeholder="3000"></div>
+        <label class="fld" for="reg-value" data-i18n="vValue"></label>
+        <input type="number" id="reg-value" inputmode="numeric" min="0" placeholder="4500000">
+        <label class="fld" for="reg-filer" data-i18n="vFiler"></label>
+        <select id="reg-filer"><option value="filer" data-i18n="vFilerYes"></option><option value="non" data-i18n="vFilerNo"></option></select>
+        <label class="fld" for="reg-delay" data-i18n="vDelayReg"></label>
+        <input type="number" id="reg-delay" inputmode="numeric" min="0" value="0">
+        <div style="margin-top:12px;display:grid;gap:10px" id="reg-checks"></div>
+        <div class="err" id="reg-error" role="alert"></div>
+      </section>
+      <section class="block" id="reg-result" hidden><h2 data-i18n="breakdown"></h2>
+        <div class="rows" id="reg-rows"></div>
+        <div class="actions" style="grid-template-columns:1fr 1fr">
+          <button type="button" class="btn" id="reg-copy" data-i18n="copy"></button>
+          <button type="button" class="btn" id="reg-print" data-i18n="print"></button>
+        </div>
+      </section>
     </div>
-
-    <!-- TAB 1: DRIVING LICENSE RENEWAL -->
-    <div class="form-body tab-panel active" id="panel-license">
-
-      <!-- 1. DATES: ISSUE & EXPIRY -->
-      <div class="form-row">
-        <div class="form-group">
-          <label for="issue-date" id="lbl-issue">1. License Issue Date (تاریخ اجراء)</label>
-          <input type="date" id="issue-date" onchange="calculate()">
+    <div id="panel-transfer" role="tabpanel" hidden>
+      <section class="block"><h2 data-i18n="tabTransfer"></h2>
+        <label class="fld" for="tr-type" data-i18n="vType"></label>
+        <select id="tr-type"></select>
+        <div id="tr-cc-wrap"><label class="fld" for="tr-cc" data-i18n="vCc"></label>
+          <input type="number" id="tr-cc" inputmode="numeric" min="1" max="10000" placeholder="1300"></div>
+        <div id="tr-ev-wrap" hidden><label class="fld" for="tr-ev-kw" data-i18n="vEvKw"></label>
+          <input type="number" id="tr-ev-kw" inputmode="decimal" min="1" max="2000" placeholder="100">
+          <label class="fld" for="tr-ev-value" data-i18n="vEvValue"></label>
+          <input type="number" id="tr-ev-value" inputmode="numeric" min="0" placeholder="6000000"></div>
+        <label class="fld" for="tr-age" data-i18n="vAge"></label>
+        <input type="number" id="tr-age" inputmode="numeric" min="0" max="100" placeholder="2">
+        <p class="help" data-i18n="vAgeHelp"></p>
+        <label class="fld" for="tr-filer" data-i18n="vFilerBuyer"></label>
+        <select id="tr-filer"><option value="filer" data-i18n="vFilerYes"></option><option value="non" data-i18n="vFilerNo"></option></select>
+        <label class="fld" for="tr-delay" data-i18n="vDelayTr"></label>
+        <input type="number" id="tr-delay" inputmode="numeric" min="0" value="0">
+        <label class="fld" for="tr-biometric" data-i18n="vBiometric"></label>
+        <select id="tr-biometric"><option value="pak_id" data-i18n="vBioPak"></option><option value="esahulat" data-i18n="vBioE"></option></select>
+        <div style="margin-top:12px;display:grid;gap:10px" id="tr-checks"></div>
+        <div class="err" id="tr-error" role="alert"></div>
+      </section>
+      <section class="block" id="tr-result" hidden><h2 data-i18n="breakdown"></h2>
+        <div class="rows" id="tr-rows"></div>
+        <div class="actions" style="grid-template-columns:1fr 1fr">
+          <button type="button" class="btn" id="tr-copy" data-i18n="copy"></button>
+          <button type="button" class="btn" id="tr-print" data-i18n="print"></button>
         </div>
-
-        <div class="form-group">
-          <label for="expiry-date" id="lbl-expiry">2. License Expiry Date (تاریخ تنسیخ)</label>
-          <input type="date" id="expiry-date" onchange="calculate()">
-          <!-- QUICK DATE SHORTCUTS -->
-          <div class="date-shortcuts-bar">
-            <span class="date-chip" onclick="setShortcutDate('today')">Today (Valid)</span>
-            <span class="date-chip" onclick="setShortcutDate('45d')">Expired 45d (50% Fine)</span>
-            <span class="date-chip" onclick="setShortcutDate('6m')">Expired 6m (100% Fine)</span>
-            <span class="date-chip" onclick="setShortcutDate('1.5y')">Expired 1.5y (fine accumulates)</span>
-            <span class="date-chip" onclick="setShortcutDate('3.5y')">Expired >3y (Re-test)</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- DATE EXPIRED / FINE STATUS NOTIFICATION -->
-      <div id="status-box" class="status-msg status-valid">
-        <span id="status-icon">✓</span>
-        <span id="status-text">License is active and valid (No late fine applies).</span>
-      </div>
-
-      <!-- > 3-YEAR EXPIRED RE-TEST ALERT (MOTOR VEHICLES ORDINANCE SEC 12) -->
-      <div id="alert-retest-box" class="alert-box alert-retest" style="display: none;">
-        <span>🚨</span>
-        <div>
-          <strong>Re-Test Mandatory Under Ordinance Rules:</strong><br>
-          Your license has been expired for <strong>more than 3 years</strong>. Under Section 12 of Punjab Motor Vehicles Ordinance, a practical driving re-test is required before renewal can be issued.
-        </div>
-      </div>
-
-      <!-- 2. LICENSE TYPE & VEHICLE CATEGORY -->
-      <div class="form-row">
-        <div class="form-group">
-          <label for="license-type" id="lbl-type">3. License Type</label>
-          <select id="license-type" onchange="onTypeChange()">
-            <option value="regular" selected>Regular Driving License (ریگولر لائسنس)</option>
-            <option value="international">International Driving Permit (بین الاقوامی پرمٹ)</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label for="category" id="lbl-cat">4. Vehicle Category & Combinations</label>
-          <select id="category" onchange="onCategorySelectChange()">
-            <optgroup label="Single Vehicle Categories">
-              <option value="Car/Jeep" selected>🚗 Motor Car / Jeep (Rs. 1,350/yr)</option>
-              <option value="M/Cycle">🏍️ Motorcycle / Bike (Rs. 450/yr)</option>
-              <option value="LTV">🚐 LTV - Light Transport (Rs. 1,850/yr)</option>
-              <option value="HTV">🚛 HTV - Heavy Transport (Rs. 1,850/yr)</option>
-              <option value="Rickshaw">🛺 Rickshaw (Rs. 400/yr)</option>
-              <option value="Tractor Commercial">🚜 Tractor Commercial (Rs. 1,400/yr)</option>
-              <option value="Tractor Agri">🌾 Tractor Agriculture (Rs. 950/yr)</option>
-              <option value="Agriculture">🌱 Agriculture (Rs. 1,350/yr)</option>
-              <option value="Invalid Carriage">♿ Invalid Carriage (Free)</option>
-            </optgroup>
-            <optgroup label="Official & Common Combinations">
-              <option value="M/Cycle+Car/Jeep">🏍️+🚗 Bike + Car/Jeep (Rs. 1,350/yr)</option>
-              <option value="M/Cycle+LTV">🏍️+🚐 Bike + LTV (Rs. 1,850/yr)</option>
-              <option value="M/Cycle+HTV">🏍️+🚛 Bike + HTV (Rs. 1,850/yr)</option>
-              <option value="M/Cycle+PSV">🏍️+🚌 Bike + PSV (Rs. 1,850/yr)</option>
-              <option value="LTV + PSV">🚎 LTV + PSV Commercial (Rs. 1,850/yr)</option>
-              <option value="HTV + PSV">🚌 HTV + PSV Commercial (Rs. 1,850/yr)</option>
-              <option value="M/Cycle+LTV+Trac Com">🏍️+🚐+🚜 Bike + LTV + Tractor Com (Rs. 1,850/yr)</option>
-              <option value="M/Cycle+LTV+PSV">🏍️+🚐+🚌 Bike + LTV + PSV (Rs. 1,850/yr)</option>
-              <option value="M/Cycle+HTV+PSV">🏍️+🚛+🚌 Bike + HTV + PSV (Rs. 1,850/yr)</option>
-              <option value="Car/Jeep+LTV">🚗+🚐 Car/Jeep + LTV (Rs. 1,850/yr)</option>
-              <option value="Car/Jeep+HTV">🚗+🚛 Car/Jeep + HTV (Rs. 1,850/yr)</option>
-              <option value="M/Cycle+Car/Jeep+LTV">🏍️+🚗+🚐 Bike + Car + LTV (Rs. 1,850/yr)</option>
-              <option value="M/Cycle+Car/Jeep+HTV">🏍️+🚗+🚛 Bike + Car + HTV (Rs. 1,850/yr)</option>
-              <option value="M/Cycle+Rickshaw">🏍️+🛺 Bike + Rickshaw (Rs. 450/yr)</option>
-              <option value="M/Cycle+Tractor Agri">🏍️+🌾 Bike + Tractor Agri (Rs. 950/yr)</option>
-              <option value="M/Cycle+Tractor Commercial">🏍️+🚜 Bike + Tractor Com (Rs. 1,400/yr)</option>
-              <option value="Car/Jeep+Tractor Agri">🚗+🌾 Car/Jeep + Tractor Agri (Rs. 1,350/yr)</option>
-              <option value="Car/Jeep+Tractor Commercial">🚗+🚜 Car/Jeep + Tractor Com (Rs. 1,400/yr)</option>
-            </optgroup>
-            <optgroup label="Custom Combination">
-              <option value="CUSTOM">🧩 Custom Combination (Select Multiple...)</option>
-            </optgroup>
-          </select>
-          <!-- 1-TAP QUICK CATEGORY PILLS -->
-          <div class="quick-category-pills" id="quick-cat-pills">
-            <span class="cat-pill active" onclick="setQuickCategory('Car/Jeep')" data-cat="Car/Jeep">🚗 Car/Jeep</span>
-            <span class="cat-pill" onclick="setQuickCategory('M/Cycle')" data-cat="M/Cycle">🏍️ Bike</span>
-            <span class="cat-pill" onclick="setQuickCategory('M/Cycle+Car/Jeep')" data-cat="M/Cycle+Car/Jeep">🏍️+🚗 Bike+Car</span>
-            <span class="cat-pill" onclick="setQuickCategory('M/Cycle+LTV')" data-cat="M/Cycle+LTV">🏍️+🚐 Bike+LTV</span>
-            <span class="cat-pill" onclick="setQuickCategory('LTV')" data-cat="LTV">🚐 LTV</span>
-            <span class="cat-pill" onclick="setQuickCategory('HTV')" data-cat="HTV">🚛 HTV</span>
-            <span class="cat-pill" onclick="setQuickCategory('CUSTOM')" data-cat="CUSTOM">🧩 Custom Combo</span>
-          </div>
-          <!-- CUSTOM MULTI-CATEGORY COMBO BUILDER -->
-          <div class="custom-combo-panel" id="custom-combo-panel">
-            <div class="custom-combo-header" id="lbl-custom-combo-header">
-              Select all categories printed on the license (Highest category rate applies per DLIMS rules):
-            </div>
-            <div class="combo-check-grid" id="combo-check-grid">
-              <label class="combo-chip"><input type="checkbox" value="M/Cycle" checked onchange="onCustomComboChange(this)"> 🏍️ Bike (450)</label>
-              <label class="combo-chip"><input type="checkbox" value="Car/Jeep" onchange="onCustomComboChange(this)"> 🚗 Car/Jeep (1,350)</label>
-              <label class="combo-chip"><input type="checkbox" value="LTV" checked onchange="onCustomComboChange(this)"> 🚐 LTV (1,850)</label>
-              <label class="combo-chip"><input type="checkbox" value="HTV" onchange="onCustomComboChange(this)"> 🚛 HTV (1,850)</label>
-              <label class="combo-chip"><input type="checkbox" value="PSV" onchange="onCustomComboChange(this)"> 🚌 PSV (1,850)</label>
-              <label class="combo-chip"><input type="checkbox" value="Rickshaw" onchange="onCustomComboChange(this)"> 🛺 Rickshaw (400)</label>
-              <label class="combo-chip"><input type="checkbox" value="Tractor Commercial" onchange="onCustomComboChange(this)"> 🚜 Tractor Com (1,400)</label>
-              <label class="combo-chip"><input type="checkbox" value="Tractor Agri" onchange="onCustomComboChange(this)"> 🌾 Tractor Agri (950)</label>
-            </div>
-            <div class="custom-combo-summary" id="custom-combo-summary">
-              Active Combo: Motorcycle + LTV — Rs. 1,850/yr
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- MEDICAL CERTIFICATE ALERT IF COMMERCIAL CATEGORY -->
-      <div id="alert-medical-box" class="alert-box alert-medical" style="display: none;">
-        <span>ℹ️</span>
-        <div>
-          <strong>Medical Certificate (Form B) Required:</strong> Commercial vehicle categories (LTV, HTV, PSV) or drivers aged 50+ require a signed medical fitness certificate.
-        </div>
-      </div>
-
-      <!-- 3. RENEWAL YEARS (1, 2, 3, 4, 5) -->
-      <div class="form-group">
-        <label for="years" id="lbl-years">5. How many years do you want to renew?</label>
-        <!-- 1-TAP QUICK YEARS BUTTONS -->
-        <div class="years-pill-group" id="years-pill-group">
-          <button type="button" class="year-btn" onclick="setQuickYear(1)" data-year="1">1 Year</button>
-          <button type="button" class="year-btn" onclick="setQuickYear(2)" data-year="2">2 Years</button>
-          <button type="button" class="year-btn" onclick="setQuickYear(3)" data-year="3">3 Years</button>
-          <button type="button" class="year-btn" onclick="setQuickYear(4)" data-year="4">4 Years</button>
-          <button type="button" class="year-btn active" onclick="setQuickYear(5)" data-year="5">5 Years ⭐</button>
-        </div>
-        <select id="years" onchange="onYearSelectChange()" style="display: none;">
-          <option value="1">1 Year</option>
-          <option value="2">2 Years</option>
-          <option value="3">3 Years</option>
-          <option value="4">4 Years</option>
-          <option value="5" selected>5 Years (Standard / Recommended)</option>
-        </select>
-        <div class="savings-note" id="savings-hint">
-          💡 Renewing for 5 years saves you Rs. 1,920 in recurring courier charges over annual renewals.
-        </div>
-      </div>
-
-      <!-- 4. DASTAK FACILITATOR (950) & COURIER (480) -->
-      <div class="checkbox-group">
-        <label class="checkbox-label">
-          <input type="checkbox" id="chk-facilitator" checked onchange="calculate()">
-          <div>
-            <strong id="lbl-fac-title">Dastak Doorstep Facilitator Fee (Rs. 950)</strong>
-            <div style="font-size:0.75rem; color:#64748b;" id="lbl-fac-desc">
-              Govt authorized representative visits your home for biometrics & verification (Uncheck if applying in person at Khidmat Markaz).
-            </div>
-          </div>
-        </label>
-
-        <label class="checkbox-label">
-          <input type="checkbox" id="chk-courier" checked onchange="calculate()">
-          <div>
-            <strong id="lbl-cour-title">Smart Card Courier Delivery Fee (Rs. 480)</strong>
-            <div style="font-size:0.75rem; color:#64748b;" id="lbl-cour-desc">
-              Pakistan Post / TCS delivery of printed smart card to your home address.
-            </div>
-          </div>
-        </label>
-      </div>
-
-      <!-- 5. 1-TO-5 YEARS ALL-IN-ONE CITIZEN QUOTE CARD -->
-      <div class="all-years-card">
-        <div class="all-years-header">
-          <div>
-            <span class="all-years-title" id="lbl-all-years-title">⚡ 1–5 Years Fee Comparison (شہری فیس کوٹیشن)</span>
-            <div class="all-years-subtitle" id="lbl-all-years-sub">Tap any year to select, or copy all at once to send to the citizen.</div>
-          </div>
-          <div class="all-years-actions">
-            <button type="button" class="btn-mini-action btn-mini-copy" onclick="copyAllYearsQuote()" id="btn-copy-all-mini" title="Copy 1-5 years quote for citizen">
-              <span>📋</span> Copy All (1–5y)
-            </button>
-            <button type="button" class="btn-mini-action btn-mini-wa" onclick="shareWhatsAppAllYears()" id="btn-wa-all-mini" title="Send 1-5 years quote to citizen on WhatsApp">
-              <span>📲</span> WhatsApp All
-            </button>
-          </div>
-        </div>
-        <div class="all-years-grid" id="all-years-grid">
-          <!-- Dynamically populated with 1y, 2y, 3y, 4y, 5y cards -->
-        </div>
-      </div>
-
-      <!-- 6. FINAL CALCULATION BREAKDOWN FOR SELECTED YEAR -->
-      <div class="result-box">
-        <div class="result-title" id="lbl-breakdown-title">Selected Duration Breakdown & Final Total</div>
-
-        <div class="breakdown-row">
-          <span id="txt-cat-label">License Category:</span>
-          <strong id="val-category">Motor Car / Jeep</strong>
-        </div>
-
-        <div class="breakdown-row">
-          <span id="txt-base-label">Base Renewal Fee (5 Years):</span>
-          <strong id="val-base">Rs. 6,750</strong>
-        </div>
-
-        <div class="breakdown-row" id="row-fine" style="display:none; color:#b91c1c;">
-          <span id="txt-fine-label">Late Renewal Fine:</span>
-          <strong id="val-fine">Rs. 0</strong>
-        </div>
-
-        <div class="breakdown-row" id="row-facilitator">
-          <span id="txt-fac-label">Dastak Doorstep Facilitator Fee:</span>
-          <strong id="val-facilitator">Rs. 950</strong>
-        </div>
-
-        <div class="breakdown-row" id="row-courier">
-          <span id="txt-cour-label">Courier Delivery Fee:</span>
-          <strong id="val-courier">Rs. 480</strong>
-        </div>
-
-        <div class="breakdown-row">
-          <span id="txt-plat-label">System / Platform Fee (default Rs. 0):</span>
-          <strong id="val-platform">Rs. 0</strong>
-        </div>
-
-        <div class="breakdown-row total-row">
-          <span id="txt-total-label">Total Payable Amount:</span>
-          <span class="val" id="val-total">Rs. 8,180 PKR</span>
-        </div>
-      </div>
-
-      <!-- ACTION BUTTONS: CITIZEN QUOTE, WHATSAPP, PRINT & GUIDE -->
-      <div class="actions-grid">
-        <button class="btn-whatsapp" onclick="shareWhatsAppAllYears()" id="btn-action-wa-all">
-          <span>📲</span> WhatsApp All (1–5y)
-        </button>
-        <button class="btn-primary" onclick="copyAllYearsQuote()" id="btn-action-copy-all">
-          <span>📋</span> Copy All (1–5y) Quote
-        </button>
-        <button class="btn-secondary" onclick="shareWhatsAppSingle()" id="btn-action-wa-single">
-          <span>💬</span> WhatsApp Selected Slip
-        </button>
-        <button class="btn-secondary" onclick="copyBreakdown()" id="btn-action-copy-single">
-          <span>📄</span> Copy Selected Slip
-        </button>
-        <button class="btn-secondary" onclick="window.print()" id="btn-action-print">
-          <span>🖨️</span> Print Slip / Challan
-        </button>
-        <button class="btn-secondary" onclick="openPaymentGuide()" id="btn-action-guide">
-          <span>💳</span> PSID Payment Guide
-        </button>
-      </div>
-
+      </section>
     </div>
-
-    <!-- TAB 2: NEW VEHICLE REGISTRATION (PUNJAB EXCISE + FBR) -->
-    <div class="form-body tab-panel" id="panel-veh-reg">
-
-      <!-- 1. VEHICLE TYPE -->
-      <div class="form-group">
-        <label for="reg-type" id="lbl-reg-type">1. Vehicle Category (گاڑی کی قسم)</label>
-        <select id="reg-type" onchange="onRegTypeChange()">
-          <option value="car" selected>🚗 Private Motor Car / Jeep / SUV / Hybrid</option>
-          <option value="motorcycle">🏍️ Motorcycle / Scooter</option>
-          <option value="ev_car">⚡ Pure Electric Car / SUV (BEV — 95% Reg Exempt)</option>
-          <option value="ev_bike">🛵 Pure Electric Bike / Scooter (BEV — 95% Reg Exempt)</option>
-          <option value="commercial">🚛 Commercial LTV / HTV / Bus / Truck / Pickup</option>
-          <option value="rickshaw">🛺 Auto-Rickshaw / Qingqi</option>
-          <option value="tractor_agri">🌾 Agricultural Tractor</option>
-          <option value="tractor_com">🚜 Commercial Tractor</option>
-          <option value="machinery">🏗️ Specialized Industrial / Agri Machinery (Rs. 300 Flat)</option>
-        </select>
-        <div class="quick-category-pills" id="reg-cat-pills">
-          <span class="cat-pill active" onclick="setRegTypePill('car')" data-regcat="car">🚗 Car/Jeep</span>
-          <span class="cat-pill" onclick="setRegTypePill('motorcycle')" data-regcat="motorcycle">🏍️ Bike</span>
-          <span class="cat-pill" onclick="setRegTypePill('ev_car')" data-regcat="ev_car">⚡ EV Car</span>
-          <span class="cat-pill" onclick="setRegTypePill('ev_bike')" data-regcat="ev_bike">🛵 EV Bike</span>
-          <span class="cat-pill" onclick="setRegTypePill('commercial')" data-regcat="commercial">🚛 Commercial</span>
-          <span class="cat-pill" onclick="setRegTypePill('rickshaw')" data-regcat="rickshaw">🛺 Rickshaw</span>
-          <span class="cat-pill" onclick="setRegTypePill('tractor_agri')" data-regcat="tractor_agri">🌾 Tractor Agri</span>
-        </div>
-      </div>
-
-      <!-- 2. ENGINE CC / EV SPECS & VEHICLE VALUE -->
-      <div class="form-row">
-        <div class="form-group" id="reg-cc-group">
-          <label for="reg-cc" id="lbl-reg-cc">2. Engine Capacity (CC)</label>
-          <input type="number" id="reg-cc" value="1300" min="50" max="10000" oninput="calculateVehicleReg()">
-          <div class="date-shortcuts-bar" id="reg-cc-pills">
-            <span class="date-chip" onclick="setRegCC(70)">70cc</span>
-            <span class="date-chip" onclick="setRegCC(125)">125cc</span>
-            <span class="date-chip" onclick="setRegCC(660)">660cc</span>
-            <span class="date-chip" onclick="setRegCC(1000)">1000cc</span>
-            <span class="date-chip" onclick="setRegCC(1300)">1300cc</span>
-            <span class="date-chip" onclick="setRegCC(1500)">1500cc</span>
-            <span class="date-chip" onclick="setRegCC(1800)">1800cc</span>
-            <span class="date-chip" onclick="setRegCC(2000)">2000cc</span>
-            <span class="date-chip" onclick="setRegCC(2800)">2800cc</span>
-          </div>
-        </div>
-
-        <div class="form-group" id="reg-ev-group" style="display:none;">
-          <label for="reg-ev-kw">2. EV Motor Power (kW)</label>
-          <input type="number" id="reg-ev-kw" value="100" min="1" max="1000" oninput="calculateVehicleReg()">
-          <label class="checkbox-label" style="margin-top:0.3rem; font-size:0.76rem;">
-            <input type="checkbox" id="reg-ev-kwh50" checked onchange="calculateVehicleReg()">
-            <span>Battery &gt; 50 kWh (1% Federal CVT applies)</span>
-          </label>
-        </div>
-
-        <div class="form-group" id="reg-weight-group" style="display:none;">
-          <label for="reg-weight">2. Registered Laden Weight (kg)</label>
-          <input type="number" id="reg-weight" value="3000" min="500" max="60000" oninput="calculateVehicleReg()">
-          <div class="helper-note">Used for FY 2026–27 Commercial Token (Rs. 1,000–24,000) &amp; Sec 234 (Rs. 2.50/kg).</div>
-        </div>
-
-        <div class="form-group" id="reg-value-group">
-          <label for="reg-value" id="lbl-reg-value">3. Invoice / Import Value (PKR)</label>
-          <input type="number" id="reg-value" value="4500000" min="0" step="10000" oninput="calculateVehicleReg()">
-          <div class="date-shortcuts-bar">
-            <span class="date-chip" onclick="setRegValue(160000)">1.6 Lac (Bike)</span>
-            <span class="date-chip" onclick="setRegValue(2500000)">25 Lac</span>
-            <span class="date-chip" onclick="setRegValue(4500000)">45 Lac</span>
-            <span class="date-chip" onclick="setRegValue(6500000)">65 Lac</span>
-            <span class="date-chip" onclick="setRegValue(10000000)">1 Crore</span>
-          </div>
-          <div class="helper-note" id="lbl-reg-val-note">Local: Factory Invoice incl. GST/FED | Imported: Customs GD Value incl. duties &amp; taxes.</div>
-        </div>
-      </div>
-
-      <!-- 3. FILER STATUS & INVOICE DATE -->
-      <div class="form-row">
-        <div class="form-group">
-          <label for="reg-filer" id="lbl-reg-filer">4. FBR Tax Status (ATL Check)</label>
-          <select id="reg-filer" onchange="calculateVehicleReg()">
-            <option value="filer" selected>✓ Active Filer (On FBR ATL — 1x Rate)</option>
-            <option value="non_filer">✕ Non-Filer / Late-Filer Off-ATL (3x Sec 231B, 2x Sec 234)</option>
-          </select>
-          <div class="helper-note">Finance Act 2026 abolished the "Late-Filer" tier; off-ATL pays Non-Filer rates.</div>
-        </div>
-
-        <div class="form-group">
-          <label for="reg-invoice-date" id="lbl-reg-date">5. Invoice / Import Date (Late Penalty)</label>
-          <input type="date" id="reg-invoice-date" onchange="calculateVehicleReg()">
-          <div class="date-shortcuts-bar">
-            <span class="date-chip" onclick="setRegDelayDays(0)">On Time (0d)</span>
-            <span class="date-chip" onclick="setRegDelayDays(45)">45d Delayed</span>
-            <span class="date-chip" onclick="setRegDelayDays(90)">90d Delayed</span>
-            <span class="date-chip" onclick="setRegDelayDays(200)">&gt;180d Delayed</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- STATUS & ADVISORIES -->
-      <div id="reg-status-box" class="status-msg status-valid">
-        <span id="reg-status-icon">✓</span>
-        <span id="reg-status-text">On-time registration (No late penalty applies).</span>
-      </div>
-
-      <div id="reg-alert-114c" class="alert-box alert-retest" style="display:none;">
-        <span>🚨</span>
-        <div>
-          <strong>Section 114C Statutory Restriction (&gt; PKR 7,000,000):</strong>
-          Under Income Tax Ordinance Section 114C, ineligible persons / Non-Filers face statutory restrictions on purchasing or registering vehicles above PKR 7,000,000 (subject to Federal enforcement notification).
-        </div>
-      </div>
-
-      <!-- 4. TAX & SERVICE TOGGLES -->
-      <div class="checkbox-group">
-        <label class="checkbox-label">
-          <input type="checkbox" id="reg-chk-wht-paid" onchange="calculateVehicleReg()">
-          <div>
-            <strong>Sec 231B Advance Tax Already Paid to Dealer/Customs (u/s 231B(4))</strong>
-            <div style="font-size:0.74rem; color:#64748b;">Check this if your OEM invoice or Customs GD already includes Sec 231B WHT (avoids double charge at Excise).</div>
-          </div>
-        </label>
-        <label class="checkbox-label">
-          <input type="checkbox" id="reg-chk-cvt-paid" onchange="calculateVehicleReg()">
-          <div>
-            <strong>1% Federal CVT Already Paid at Import / OEM (&gt;1300cc / &gt;50kWh)</strong>
-            <div style="font-size:0.74rem; color:#64748b;">Check if Capital Value Tax was already collected on GD or factory invoice.</div>
-          </div>
-        </label>
-        <label class="checkbox-label">
-          <input type="checkbox" id="reg-chk-token" checked onchange="calculateVehicleReg()">
-          <div>
-            <strong>Include Initial Token Tax / Lifetime Token + Sec 234 + Prof. Tax (Rs. 200)</strong>
-            <div style="font-size:0.74rem; color:#64748b;">Includes FY 2026–27 Punjab Token Tax (0.3% / 0.4% or Rs. 20k/1.5k LTT).</div>
-          </div>
-        </label>
-        <label class="checkbox-label" id="reg-lump-row" style="display:none;">
-          <input type="checkbox" id="reg-chk-lump1000" onchange="calculateVehicleReg()">
-          <div>
-            <strong>Pay Sec 234 Lifetime Lump-Sum Instead of Annual (Cars &le;1000cc: Rs. 10k / 20k)</strong>
-          </div>
-        </label>
-        <label class="checkbox-label">
-          <input type="checkbox" id="reg-chk-leased" onchange="calculateVehicleReg()">
-          <div>
-            <strong>Bank Financed / Leased (HPA Endorsement Fee)</strong>
-          </div>
-        </label>
-        <label class="checkbox-label">
-          <input type="checkbox" id="reg-chk-postal" onchange="calculateVehicleReg()">
-          <div>
-            <strong>Pakistan Post Smart Card Dispatch (+Rs. 48)</strong>
-          </div>
-        </label>
-        <label class="checkbox-label">
-          <input type="checkbox" id="reg-chk-dvrs" onchange="calculateVehicleReg()">
-          <div>
-            <strong>Authorized Dealer DVRS Service Cap (Rs. 500 Bike / Rs. 2,000 Car)</strong>
-          </div>
-        </label>
-        <label class="checkbox-label">
-          <input type="checkbox" id="reg-chk-dastak" onchange="calculateVehicleReg()">
-          <div>
-            <strong>Maryam Ki Dastak Doorstep Service (+Rs. 950)</strong>
-          </div>
-        </label>
-      </div>
-
-      <!-- 5. REGISTRATION BREAKDOWN -->
-      <div class="result-box">
-        <div class="result-title" id="lbl-reg-res-title">New Registration PSID Breakdown &amp; Total</div>
-        <div class="breakdown-row">
-          <span id="reg-txt-prov">Provincial Registration Fee:</span>
-          <strong id="reg-val-prov">Rs. 90,000</strong>
-        </div>
-        <div class="breakdown-row">
-          <span>Data-Embedded Smart Card:</span>
-          <strong id="reg-val-card">Rs. 1,300</strong>
-        </div>
-        <div class="breakdown-row">
-          <span>Gov. Number Plate Fee:</span>
-          <strong id="reg-val-plate">Rs. 0 (Buy Private Plate)</strong>
-        </div>
-        <div class="breakdown-row" id="reg-row-token">
-          <span id="reg-txt-token">Initial Provincial Token / LTT:</span>
-          <strong id="reg-val-token">Rs. 13,500</strong>
-        </div>
-        <div class="breakdown-row" id="reg-row-234">
-          <span>FBR Sec 234 Advance Tax:</span>
-          <strong id="reg-val-234">Rs. 2,500</strong>
-        </div>
-        <div class="breakdown-row" id="reg-row-prof">
-          <span>Punjab Professional Tax:</span>
-          <strong>Rs. 200</strong>
-        </div>
-        <div class="breakdown-row" id="reg-row-231b">
-          <span>FBR Sec 231B(1) Advance Tax:</span>
-          <strong id="reg-val-231b">Rs. 67,500</strong>
-        </div>
-        <div class="breakdown-row" id="reg-row-cvt">
-          <span>Federal CVT (1%):</span>
-          <strong id="reg-val-cvt">Rs. 0</strong>
-        </div>
-        <div class="breakdown-row" id="reg-row-late" style="display:none; color:#b91c1c;">
-          <span>Late Registration Penalty:</span>
-          <strong id="reg-val-late">Rs. 0</strong>
-        </div>
-        <div class="breakdown-row" id="reg-row-hpa" style="display:none;">
-          <span>HPA Lease Endorsement:</span>
-          <strong id="reg-val-hpa">Rs. 0</strong>
-        </div>
-        <div class="breakdown-row" id="reg-row-extras" style="display:none;">
-          <span>Optional Add-ons (Post/DVRS/Dastak):</span>
-          <strong id="reg-val-extras">Rs. 0</strong>
-        </div>
-        <div class="breakdown-row">
-          <span>ePay Punjab Platform Fee:</span>
-          <strong>Rs. 15</strong>
-        </div>
-        <div class="breakdown-row total-row">
-          <span id="reg-txt-total">Total Registration Payable:</span>
-          <span class="val" id="reg-val-total">Rs. 175,015 PKR</span>
-        </div>
-      </div>
-
-      <!-- ACTION BUTTONS -->
-      <div class="actions-grid">
-        <button class="btn-whatsapp" onclick="shareVehicleRegWhatsApp()">
-          <span>📲</span> WhatsApp Reg Quote
-        </button>
-        <button class="btn-primary" onclick="copyVehicleRegQuote()">
-          <span>📋</span> Copy Reg Quote
-        </button>
-        <button class="btn-secondary" onclick="window.print()">
-          <span>🖨️</span> Print Slip / Challan
-        </button>
-        <button class="btn-secondary" onclick="openPaymentGuide()">
-          <span>💳</span> PSID Payment Guide
-        </button>
-      </div>
-
-    </div>
-
-    <!-- TAB 3: VEHICLE OWNERSHIP TRANSFER (PUNJAB EXCISE + FBR) -->
-    <div class="form-body tab-panel" id="panel-veh-transfer">
-
-      <!-- 1. VEHICLE TYPE -->
-      <div class="form-group">
-        <label for="tr-type" id="lbl-tr-type">1. Vehicle Category (منتقل ہونے والی گاڑی)</label>
-        <select id="tr-type" onchange="onTransferTypeChange()">
-          <option value="car" selected>🚗 Motor Car / Jeep / SUV / Pickup (By CC)</option>
-          <option value="motorcycle">🏍️ Motorcycle / Scooter</option>
-          <option value="ev_car">⚡ Pure Electric Car / SUV (BEV)</option>
-          <option value="htv_ltv">🚛 HTV / Bus / Truck / Tractor</option>
-          <option value="rickshaw">🛺 Auto-Rickshaw / Qingqi</option>
-        </select>
-        <div class="quick-category-pills" id="tr-cat-pills">
-          <span class="cat-pill active" onclick="setTrTypePill('car')" data-trcat="car">🚗 Car/Jeep</span>
-          <span class="cat-pill" onclick="setTrTypePill('motorcycle')" data-trcat="motorcycle">🏍️ Bike</span>
-          <span class="cat-pill" onclick="setTrTypePill('ev_car')" data-trcat="ev_car">⚡ EV Car</span>
-          <span class="cat-pill" onclick="setTrTypePill('htv_ltv')" data-trcat="htv_ltv">🚛 HTV/Tractor</span>
-          <span class="cat-pill" onclick="setTrTypePill('rickshaw')" data-trcat="rickshaw">🛺 Rickshaw</span>
-        </div>
-      </div>
-
-      <!-- 2. ENGINE CC / EV SPECS & VEHICLE AGE -->
-      <div class="form-row">
-        <div class="form-group" id="tr-cc-group">
-          <label for="tr-cc">2. Engine Capacity (CC)</label>
-          <input type="number" id="tr-cc" value="1300" min="50" max="10000" oninput="calculateVehicleTransfer()">
-          <div class="date-shortcuts-bar">
-            <span class="date-chip" onclick="setTrCC(125)">125cc</span>
-            <span class="date-chip" onclick="setTrCC(660)">660cc</span>
-            <span class="date-chip" onclick="setTrCC(1000)">1000cc</span>
-            <span class="date-chip" onclick="setTrCC(1300)">1300cc</span>
-            <span class="date-chip" onclick="setTrCC(1500)">1500cc</span>
-            <span class="date-chip" onclick="setTrCC(1800)">1800cc</span>
-            <span class="date-chip" onclick="setTrCC(2000)">2000cc</span>
-            <span class="date-chip" onclick="setTrCC(2800)">2800cc</span>
-          </div>
-        </div>
-
-        <div class="form-group" id="tr-ev-group" style="display:none;">
-          <label for="tr-ev-kw">2. EV Motor Power (kW) &amp; Value (PKR)</label>
-          <div style="display:flex; gap:0.4rem;">
-            <input type="number" id="tr-ev-kw" value="100" min="1" max="1000" oninput="calculateVehicleTransfer()" title="Motor kW">
-            <input type="number" id="tr-ev-value" value="6000000" min="0" step="100000" oninput="calculateVehicleTransfer()" title="Value PKR">
-          </div>
-          <div class="helper-note">EV &ge; PKR 5M incurs Rs. 20k/60k Sec 231B(2); confirm Punjab EV transfer slab on PSID.</div>
-        </div>
-
-        <div class="form-group">
-          <label for="tr-age">3. Years Since 1st Reg. in Pakistan</label>
-          <select id="tr-age" onchange="calculateVehicleTransfer()">
-            <option value="0">Less than 1 Year (100% Sec 231B(2) &amp; LTT)</option>
-            <option value="1">1 Completed Year (90% Rate)</option>
-            <option value="2" selected>2 Completed Years (80% Rate)</option>
-            <option value="3">3 Completed Years (70% Rate)</option>
-            <option value="4">4 Completed Years (60% Rate)</option>
-            <option value="5">5 – 9 Years (Sec 231B(2) = Rs. 0 Exempt; LTT Rebate Applies)</option>
-            <option value="10">10+ Years (Both Sec 231B(2) &amp; LTT = Rs. 0 Exempt)</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- 3. BUYER FILER STATUS & SALE / BIOMETRIC DATE -->
-      <div class="form-row">
-        <div class="form-group">
-          <label for="tr-filer">4. Buyer FBR Tax Status (ATL Check)</label>
-          <select id="tr-filer" onchange="calculateVehicleTransfer()">
-            <option value="filer" selected>✓ Active Filer (On FBR ATL — 1x Rate)</option>
-            <option value="non_filer">✕ Non-Filer / Late-Filer Off-ATL (3x Sec 231B(2))</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label for="tr-sale-date">5. Sale / Seller Biometric Date (Rule 47(3))</label>
-          <input type="date" id="tr-sale-date" onchange="calculateVehicleTransfer()">
-          <div class="date-shortcuts-bar">
-            <span class="date-chip" onclick="setTrDelayDays(10)">0–30d (On Time)</span>
-            <span class="date-chip" onclick="setTrDelayDays(45)">31–60d Late</span>
-            <span class="date-chip" onclick="setTrDelayDays(75)">61–90d Late</span>
-            <span class="date-chip" onclick="setTrDelayDays(105)">91–120d Late</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- LATE TRANSFER STATUS -->
-      <div id="tr-status-box" class="status-msg status-valid">
-        <span id="tr-status-icon">✓</span>
-        <span id="tr-status-text">Within 30-day statutory transfer window (No Rule 47(3) penalty).</span>
-      </div>
-
-      <!-- 4. BIOMETRICS & ADDONS -->
-      <div class="form-group">
-        <label for="tr-biometric">6. NADRA Biometric Method (Seller + Buyer)</label>
-        <select id="tr-biometric" onchange="calculateVehicleTransfer()">
-          <option value="pak_id" selected>📱 NADRA Pak-ID Mobile App (Rs. 0 Extra Fee)</option>
-          <option value="esahulat">🏪 NADRA e-Sahulat Franchise (~Rs. 150 × 2 = Rs. 300)</option>
-        </select>
-      </div>
-
-      <div class="checkbox-group">
-        <label class="checkbox-label">
-          <input type="checkbox" id="tr-chk-to" checked onchange="calculateVehicleTransfer()">
-          <div>
-            <strong>Transfer Deed / Form T.O. (Rs. 300)</strong>
-          </div>
-        </label>
-        <label class="checkbox-label">
-          <input type="checkbox" id="tr-chk-prereg" onchange="calculateVehicleTransfer()">
-          <div>
-            <strong>Pre-Registration Resale Within 90 Days ("Own-Money" Sec 231B(2A))</strong>
-            <div style="font-size:0.74rem; color:#64748b;">Rs. 100k / 200k / 400k (Filer) or 3x (Non-Filer) on locally assembled unit sold before 1st registration.</div>
-          </div>
-        </label>
-        <label class="checkbox-label">
-          <input type="checkbox" id="tr-chk-leased" onchange="calculateVehicleTransfer()">
-          <div>
-            <strong>Bank Financed / HPA Endorsement Fee</strong>
-          </div>
-        </label>
-        <label class="checkbox-label">
-          <input type="checkbox" id="tr-chk-postal" onchange="calculateVehicleTransfer()">
-          <div>
-            <strong>Pakistan Post Smart Card Dispatch (+Rs. 48)</strong>
-          </div>
-        </label>
-        <label class="checkbox-label">
-          <input type="checkbox" id="tr-chk-dastak" onchange="calculateVehicleTransfer()">
-          <div>
-            <strong>Maryam Ki Dastak Doorstep Service (+Rs. 950)</strong>
-          </div>
-        </label>
-      </div>
-
-      <!-- 5. TRANSFER BREAKDOWN -->
-      <div class="result-box">
-        <div class="result-title">Ownership Transfer PSID Breakdown &amp; Total</div>
-        <div class="breakdown-row">
-          <span>Provincial Transfer Fee:</span>
-          <strong id="tr-val-prov">Rs. 9,075</strong>
-        </div>
-        <div class="breakdown-row">
-          <span>Data-Embedded Smart Card:</span>
-          <strong id="tr-val-card">Rs. 1,300</strong>
-        </div>
-        <div class="breakdown-row" id="tr-row-to">
-          <span>Transfer Deed / Form T.O.:</span>
-          <strong id="tr-val-to">Rs. 300</strong>
-        </div>
-        <div class="breakdown-row" id="tr-row-ltt" style="display:none;">
-          <span>Lifetime Token Tax Transfer (`Fee Transfer LTT`):</span>
-          <strong id="tr-val-ltt">Rs. 0</strong>
-        </div>
-        <div class="breakdown-row" id="tr-row-231b">
-          <span id="tr-txt-231b-lbl">FBR Sec 231B(2) Transfer WHT (80%):</span>
-          <strong id="tr-val-231b">Rs. 6,000</strong>
-        </div>
-        <div class="breakdown-row" id="tr-row-late" style="display:none; color:#b91c1c;">
-          <span>Rule 47(3) Late Transfer Fine:</span>
-          <strong id="tr-val-late">Rs. 0</strong>
-        </div>
-        <div class="breakdown-row" id="tr-row-bio" style="display:none;">
-          <span>NADRA e-Sahulat Biometrics (2x):</span>
-          <strong id="tr-val-bio">Rs. 0</strong>
-        </div>
-        <div class="breakdown-row" id="tr-row-hpa" style="display:none;">
-          <span>HPA Lease Endorsement:</span>
-          <strong id="tr-val-hpa">Rs. 0</strong>
-        </div>
-        <div class="breakdown-row" id="tr-row-extras" style="display:none;">
-          <span>Optional Add-ons (Post / Dastak):</span>
-          <strong id="tr-val-extras">Rs. 0</strong>
-        </div>
-        <div class="breakdown-row">
-          <span>ePay Punjab Platform Fee:</span>
-          <strong>Rs. 15</strong>
-        </div>
-        <div class="breakdown-row total-row">
-          <span>Total Transfer Payable:</span>
-          <span class="val" id="tr-val-total">Rs. 16,690 PKR</span>
-        </div>
-      </div>
-
-      <!-- ACTION BUTTONS -->
-      <div class="actions-grid">
-        <button class="btn-whatsapp" onclick="shareVehicleTransferWhatsApp()">
-          <span>📲</span> WhatsApp Transfer Quote
-        </button>
-        <button class="btn-primary" onclick="copyVehicleTransferQuote()">
-          <span>📋</span> Copy Transfer Quote
-        </button>
-        <button class="btn-secondary" onclick="window.print()">
-          <span>🖨️</span> Print Slip / Challan
-        </button>
-        <button class="btn-secondary" onclick="openPaymentGuide()">
-          <span>💳</span> PSID Payment Guide
-        </button>
-      </div>
-
-    </div>
+    <footer>
+      <div data-i18n="footer"></div>
+      <button type="button" class="reset" id="reset" data-i18n="reset"></button>
+    </footer>
   </div>
-
-  <!-- FOOTER -->
-  <div class="footer">
-    Official Punjab Data: <a href="https://dlims.punjab.gov.pk/fee_structure" target="_blank" rel="noopener noreferrer">DLIMS</a> &bull; <a href="https://excise.punjab.gov.pk" target="_blank" rel="noopener noreferrer">Punjab Excise</a> &bull; <a href="https://epay.punjab.gov.pk" target="_blank" rel="noopener noreferrer">ePay Punjab</a> &bull; <a href="https://www.fbr.gov.pk" target="_blank" rel="noopener noreferrer">FBR</a>
-  </div>
-
-  <!-- PAYMENT GUIDE MODAL -->
-  <div class="modal-overlay" id="payment-modal" onclick="closePaymentGuide(event)">
-    <div class="modal-box" onclick="event.stopPropagation()">
-      <h3>How to Pay via 17-digit PSID:</h3>
-      <div class="modal-steps">
-        <div class="modal-step-item">
-          <strong>1. JazzCash / EasyPaisa:</strong><br>
-          Open App &gt; Government Payments &gt; Punjab &gt; 1Bill / DLIMS &gt; Enter 17-digit PSID voucher number &gt; Pay.
-        </div>
-        <div class="modal-step-item">
-          <strong>2. Mobile Banking (HBL, Meezan, Bank of Punjab, UBL):</strong><br>
-          Bill Payment &gt; Select 1Bill / PSID &gt; Enter 17-digit PSID &gt; Amount appears automatically &gt; Confirm.
-        </div>
-        <div class="modal-step-item">
-          <strong>3. ATM or Commercial Bank:</strong><br>
-          Walk into any 1Link ATM or commercial bank branch in Punjab with the 17-digit PSID to deposit cash.
-        </div>
-      </div>
-      <div style="margin-top:1rem; text-align:right;">
-        <button class="btn-secondary" style="display:inline-block; padding:0.4rem 1rem;" onclick="closePaymentGuide()">Close</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- TOAST NOTIFICATION -->
-  <div id="toast" class="toast-notice">
-    <span id="toast-icon">📋</span>
-    <span id="toast-text">Quote copied to clipboard!</span>
-  </div>
-
-  <script>
-    // Helper to build uniform rate entry (avoids duplicating fine tier math)
-    function makeRateEntry(rate, name, nameUr, isCommercial) {
-      return {
-        rate: rate,
-        fine50: Math.round(rate * 0.5),
-        fine100: rate,
-        fine250: Math.round(rate * 2.5),
-        name: name,
-        nameUr: nameUr,
-        isCommercial: isCommercial
-      };
+</div>
+<div class="sticky"><div class="sticky-in" aria-live="polite">
+  <span class="lbl" data-i18n="total"></span><span class="val empty" id="sticky-total"></span>
+</div></div>
+<div id="print-slip"></div>
+<script>
+"use strict";
+/*PURE-START*/
+/* Pure calculation functions (no DOM). Parity-tested against Python by
+   test_js_parity.js, which extracts this block. Keep in sync with
+   calculator.py / vehicle_calculator.py. */
+function parseISODate(s){
+  if(typeof s!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(s)) throw new Error("invalid date; expected YYYY-MM-DD");
+  const [y,m,d]=s.split("-").map(Number);
+  const dt=new Date(Date.UTC(y,m-1,d));
+  if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==m-1||dt.getUTCDate()!==d)
+    throw new Error("invalid date; expected a real YYYY-MM-DD date");
+  return dt;
+}
+function isoOf(dt){return dt.toISOString().slice(0,10);}
+function addDays(dt,n){const d=new Date(dt.getTime());d.setUTCDate(d.getUTCDate()+n);return d;}
+function anniversary(expiry,years){
+  const y=expiry.getUTCFullYear()+years,m=expiry.getUTCMonth(),d=expiry.getUTCDate();
+  const dt=new Date(Date.UTC(y,m,d));
+  if(dt.getUTCMonth()!==m) return new Date(Date.UTC(y,m+1,0)); // Feb 29 -> Feb 28
+  return dt;
+}
+function overdueSplit(expiry,today){
+  if(today<=expiry) return [0,Math.round((today-expiry)/86400000)];
+  let full=today.getUTCFullYear()-expiry.getUTCFullYear();
+  if(anniversary(expiry,full)>today) full-=1;
+  return [full,Math.round((today-anniversary(expiry,full))/86400000)];
+}
+function partMap(data){
+  const map={};
+  for(const k of Object.keys(data.base_categories)) map[k.toLowerCase().replace(/ /g,"")]=k;
+  for(const [a,t] of Object.entries(data.category_aliases||{}))
+    if(data.base_categories[t]) map[a.toLowerCase().replace(/ /g,"")]=t;
+  const extra={"motorcar":"Car/Jeep","jeep":"Car/Jeep","tractoragriculture":"Tractor Agri","agricultureother":"Agriculture"};
+  for(const [a,t] of Object.entries(extra)) if(!(a in map)) map[a]=t;
+  return map;
+}
+function resolveParts(data,category){
+  if(typeof category!=="string"||!category.trim()) throw new Error("category is required");
+  const map=partMap(data),parts=[];
+  for(const raw of category.split("+")){
+    const key=raw.trim().toLowerCase().replace(/ /g,"");
+    if(!key) throw new Error("category contains an empty part");
+    if(!(key in map)) throw new Error("unknown category part");
+    if(!parts.includes(map[key])) parts.push(map[key]);
+  }
+  return parts;
+}
+function duplicateFeeFor(data,parts){
+  const map=partMap(data);
+  const norm=parts.map(p=>p.toLowerCase().replace(/ /g,"")).sort().join("+");
+  for(const row of data.duplicate_license){
+    const rp=row.category.split("+").map(r=>{
+      const k=r.trim().toLowerCase().replace(/ /g,"");return map[k]||k;})
+      .map(p=>p.toLowerCase().replace(/ /g,"")).sort().join("+");
+    if(rp===norm) return row.duplicate_fee;
+  }
+  return 200; // unlisted combo / standalone PSV: extrapolated, documented
+}
+function licenceCalc(data,opts){
+  const service=opts.service||"regular";
+  if(service!=="regular"&&service!=="international") throw new Error("unknown service");
+  const parts=resolveParts(data,opts.category);
+  const rate=Math.max(...parts.map(p=>data.base_categories[p][1]));
+  const maxYears=service==="international"?3:5;
+  if(!Number.isInteger(opts.years)||opts.years<1||opts.years>maxYears)
+    throw new Error("years must be 1-"+maxYears);
+  for(const k of ["facilitator","courier","duplicate"])
+    if(opts[k]!==undefined&&typeof opts[k]!=="boolean") throw new Error(k+" must be true or false");
+  const expiry=parseISODate(opts.expiry);
+  const today=opts.asOf?parseISODate(opts.asOf):parseISODate(isoOf(new Date(Date.now()-new Date().getTimezoneOffset()*60000)));
+  const fine50=Math.round(rate*0.5),fine100=rate,fine250=Math.round(rate*2.5);
+  const diffDays=Math.round((today-expiry)/86400000);
+  let fine=0,full=0,remainder=0,bandPct=0,statusCode;
+  if(diffDays<=0){statusCode="valid";}
+  else{
+    [full,remainder]=overdueSplit(expiry,today);
+    let band=0;
+    if(remainder>90){bandPct=100;band=fine100;}
+    else if(remainder>30){bandPct=50;band=fine50;}
+    fine=full*fine250+band;
+    statusCode=rate===0?"free":(full===0&&bandPct===0?"grace":"fine");
+  }
+  let incDate=null,incAmount=0;
+  if(rate>0){
+    if(today<=expiry){incDate=addDays(expiry,31);incAmount=fine50;}
+    else if(remainder<=30){incDate=addDays(anniversary(expiry,full),31);incAmount=fine50;}
+    else if(remainder<=90){incDate=addDays(anniversary(expiry,full),91);incAmount=fine100-fine50;}
+    else{incDate=anniversary(expiry,full+1);incAmount=fine250-fine100;}
+  }
+  const warnings=[];
+  if(expiry<parseISODate("2024-01-16")&&today>expiry) warnings.push("pre2024");
+  if(service==="international") warnings.push("intl");
+  const retest=today>anniversary(expiry,3);
+  if(retest) warnings.push("retest");
+  const base=rate*opts.years;
+  const fac=opts.facilitator?data.fees.facilitator_dastak:0;
+  const cour=opts.courier?data.fees.courier:0;
+  const dup=opts.duplicate?duplicateFeeFor(data,parts):0;
+  const sys=opts.systemFee||0;
+  if(!Number.isInteger(sys)||sys<0||sys>100000) throw new Error("systemFee out of range");
+  return {service,parts,rate,years:opts.years,base,fine,fullYears:full,remainder,
+    bandPct,diffDays,statusCode,facilitator:fac,courier:cour,duplicate:dup,system:sys,
+    total:base+fine+fac+cour+dup+sys,warnings,retest,
+    commercial:parts.some(p=>data.base_categories[p][3]),
+    fineIncreasesOn:incDate?isoOf(incDate):null,fineIncreaseAmount:incAmount,
+    expiry:opts.expiry,asOf:isoOf(today)};
+}
+/* ---- Vehicle (mirror of vehicle_calculator.py; half-up = Math.round) ---- */
+const REG_TYPES=["car","motorcycle","ev_car","ev_bike","commercial","rickshaw","tractor_agri","tractor_com","machinery"];
+const TRANSFER_TYPES=["car","motorcycle","ev_car","ev_bike","htv_ltv","commercial","rickshaw","tractor_agri","tractor_com"];
+function vCheck(cond,msg){if(!cond) throw new Error(msg);}
+function vInt(v,label,lo,hi){vCheck(Number.isInteger(v)&&v>=lo&&v<=hi,label+" must be a whole number between "+lo+" and "+hi);}
+function vNum(v,label,lo,hi,excl){vCheck(typeof v==="number"&&Number.isFinite(v)&&(excl?v>lo:v>=lo)&&v<=hi,label+" is out of range");}
+function vBool(v,label){vCheck(typeof v==="boolean",label+" must be true or false");}
+function vCommon(o){
+  vBool(o.isFiler,"isFiler");vInt(o.delayDays,"delayDays",0,36500);
+  vNum(o.evKw,"evKw",0,2000,true);vInt(o.cc,"cc",0,10000);
+  if(["car","motorcycle","htv_ltv"].includes(o.type)) vCheck(o.cc>=1,"cc is required for this vehicle type");
+}
+function hpaFee(type,cc){
+  if(type==="motorcycle"||type==="ev_bike") return 150;
+  if(cc<=1000&&!["htv_ltv","commercial","tractor_com"].includes(type)) return 1200;
+  if(cc<=1800||["htv_ltv","commercial","tractor_com"].includes(type)) return 9075;
+  return 18150;
+}
+function slab(val,slabs){for(const s of slabs) if(val<=s[0]) return s.slice(1);return slabs[slabs.length-1].slice(1);}
+const S231B1=[[850,.005],[1000,.01],[1300,.015],[1600,.02],[1800,.03],[2000,.05],[2500,.07],[3000,.09],[Infinity,.12]];
+const S231B2=[[850,0],[1000,5000],[1300,7500],[1600,12500],[1800,18750],[2000,25000],[2500,37500],[3000,50000],[Infinity,62500]];
+const S234=[[1000,800,10000],[1199,1500,18000],[1299,1750,20000],[1499,2500,30000],[1599,3750,45000],[1999,4500,60000],[Infinity,10000,120000]];
+function sec234Car(cc,filer,lump){const[a,ls]=slab(cc,S234);const b=lump?ls:a;return filer?b:b*2;}
+function provRegFee(type,cc,value,evKw){
+  if(type==="machinery") return 300;
+  if(type==="motorcycle"||type==="ev_bike"){
+    let base; if(cc<=70)base=1000;else if(cc<=100)base=1500;else if(cc<=125)base=2000;
+    else if(cc<=150)base=2500;else base=Math.round(value*0.02);
+    return type==="ev_bike"?Math.round(base*0.05):base;
+  }
+  if(["rickshaw","tractor_agri","tractor_com","commercial"].includes(type)) return Math.round(value*0.01);
+  const eff=type==="ev_car"?Math.round(evKw*18.77):cc;
+  const pct=eff<=1000?0.01:eff<=2000?0.02:0.04;
+  const base=Math.round(value*pct);
+  return type==="ev_car"?Math.round(base*0.05):base;
+}
+function token234(type,cc,value,filer,evKw,weight,lump){
+  if(type==="motorcycle")return{prov_token:1500,sec_234:0,prof_tax:0};
+  if(type==="ev_bike")return{prov_token:Math.round(1500*0.01),sec_234:0,prof_tax:0};
+  if(type==="tractor_agri")return{prov_token:0,sec_234:0,prof_tax:0};
+  if(type==="tractor_com")return{prov_token:2600,sec_234:filer?7200:14400,prof_tax:200};
+  if(type==="rickshaw")return{prov_token:300,sec_234:0,prof_tax:0};
+  if(type==="machinery")return{prov_token:0,sec_234:0,prof_tax:0};
+  if(type==="commercial"){
+    const mvt=weight<=4060?1000:weight<=8120?6600:weight<=12000?12000:weight<=16000?18000:24000;
+    return{prov_token:mvt,sec_234:Math.round(weight*(filer?2.5:5)),prof_tax:200};
+  }
+  const eff=type==="ev_car"?Math.round(evKw*18.77):cc,isEv=type==="ev_car";
+  if(eff<=1000)return{prov_token:isEv?Math.round(20000*0.01):20000,
+    sec_234:isEv?0:sec234Car(eff,filer,lump),prof_tax:0};
+  let std;
+  if(eff<=2000){const floor=eff<=1300?1800:eff<=1500?6000:9000;std=Math.max(Math.round(value*0.003),floor);}
+  else{const floor=eff<=2500?12000:15000;std=Math.max(Math.round(value*0.004),floor);}
+  return{prov_token:isEv?Math.round(std*0.01):std,sec_234:isEv?0:sec234Car(eff,filer,false),
+    prof_tax:isEv?0:200};
+}
+function lateRegPenalty(type,regFee,delay){
+  if(delay<=0)return 0;
+  if(["motorcycle","ev_bike","rickshaw"].includes(type))return delay>30?500:0;
+  if(type==="tractor_agri"){
+    if(delay<=180)return 0;if(delay<=240)return Math.round(regFee*1.25);
+    if(delay<=360)return Math.round(regFee*1.5);return Math.round(regFee*2);
+  }
+  if(delay<=60)return 0;if(delay<=180)return 2000;return 5000;
+}
+function vehicleRegCalc(o){
+  vCheck(REG_TYPES.includes(o.type),"unknown vehicle type");vCommon(o);
+  vNum(o.value,"value",0,10000000000);vNum(o.evKwh,"evKwh",0,1000);
+  vInt(o.weight,"weight",1,100000);
+  for(const k of["whtPaid","cvtPaid","includeToken","lumpSum","leased","postal","dvrs","dastak","platform"])vBool(o[k],k);
+  const eff=o.type==="ev_car"?Math.round(o.evKw*18.77):o.cc;
+  if(o.lumpSum&&eff>1000)throw new Error("lump sum only up to 1000cc");
+  const prov=provRegFee(o.type,o.cc,o.value,o.evKw);
+  const late=lateRegPenalty(o.type,prov,o.delayDays);
+  let s231b=0;
+  if(!o.whtPaid&&!["motorcycle","ev_bike","rickshaw","tractor_agri","tractor_com","commercial","machinery"].includes(o.type)){
+    if(o.type==="ev_car"){s231b=o.value<5000000?0:Math.round(o.value*(o.isFiler?0.03:0.09));}
+    else{let r=slab(o.cc,S231B1)[0];if(!o.isFiler)r*=3;s231b=Math.round(o.value*r);}
+  }
+  let cvt=0;
+  if(!o.cvtPaid&&((o.type==="car"&&o.cc>1300)||(o.type==="ev_car"&&o.evKwh>50)))cvt=Math.round(o.value*0.01);
+  const tok=o.includeToken?token234(o.type,o.cc,o.value,o.isFiler,o.evKw,o.weight,o.lumpSum)
+    :{prov_token:0,sec_234:0,prof_tax:0};
+  const hpa=o.leased?hpaFee(o.type,eff):0;
+  const postal=o.postal?48:0,dvrs=o.dvrs?(["motorcycle","ev_bike","rickshaw"].includes(o.type)?500:2000):0;
+  const dastak=o.dastak?950:0,plat=o.platform?15:0;
+  const total=prov+1300+tok.prov_token+tok.sec_234+tok.prof_tax+s231b+cvt+late+hpa+postal+dvrs+dastak+plat;
+  return{provincial_reg_fee:prov,smart_card_fee:1300,provincial_token_fee:tok.prov_token,
+    sec_234_fee:tok.sec_234,prof_tax:tok.prof_tax,sec_231b_fee:s231b,cvt_fee:cvt,
+    late_penalty:late,hpa_fee:hpa,postal_fee:postal,dvrs_fee:dvrs,dastak_fee:dastak,
+    platform_fee:plat,sec_114c_warning:!o.isFiler&&o.value>7000000,total_fee:total};
+}
+function vehicleTransferCalc(o){
+  vCheck(TRANSFER_TYPES.includes(o.type),"unknown vehicle type");vCommon(o);
+  vInt(o.age,"age",0,100);vNum(o.evValue,"evValue",0,10000000000);
+  vCheck(["pak_id","esahulat"].includes(o.biometric),"biometric must be pak_id or esahulat");
+  for(const k of["toForm","preReg","leased","postal","dastak","platform"])vBool(o[k],k);
+  if(o.preReg&&o.age>=1)throw new Error("pre-registration resale cannot have age 1+ years");
+  const eff=o.type==="ev_car"?Math.round(o.evKw*18.77):o.cc;
+  let prov;
+  if(o.type==="motorcycle"||o.type==="ev_bike")prov=910;
+  else if(["htv_ltv","commercial","tractor_agri","tractor_com"].includes(o.type))prov=9075;
+  else if(o.type==="rickshaw"||eff<=1000)prov=4540;
+  else if(eff<=1800)prov=9075;else prov=18150;
+  let ltt=0;
+  if(o.age<10){const f=Math.max(0,1-0.10*o.age);
+    if(o.type==="motorcycle")ltt=Math.round(1500*f);
+    else if(o.type==="car"&&eff<=1000)ltt=Math.round(20000*f);}
+  let s231b=0;
+  if(!["motorcycle","ev_bike","rickshaw","htv_ltv","commercial","tractor_agri","tractor_com"].includes(o.type)){
+    if(o.preReg){const b=eff<=1000?100000:eff<=2000?200000:400000;s231b=o.isFiler?b:b*3;}
+    else if(o.age<5){
+      let base=o.type==="ev_car"?(o.evValue>=5000000?20000:0):slab(o.cc,S231B2)[0];
+      if(!o.isFiler)base*=3;
+      s231b=Math.round(base*Math.max(0,1-0.10*o.age));
     }
-
-    // Single source of truth: dlims_fee_data.json (same file calculator.py loads).
-    // Rates are NOT hardcoded here; edit the JSON only.
-    let BASE_CATEGORIES = {};
-    let RATES = {};
-    let FEES = { courier: 0, facilitator_dastak: 0, system: 0, platform: 0 };
-    // System/platform fee defaults to Rs. 0 (verified official calculation);
-    // Dastak listings report Rs. 15 - channel-dependent, never hardcoded here.
-    function systemFee() { return (FEES.system != null ? FEES.system : FEES.platform) || 0; }
-    const ratesReady = fetch('dlims_fee_data.json').then(r => {
-      if (!r.ok) throw new Error('fee data HTTP ' + r.status);
-      return r.json();
-    }).then(data => {
-      FEES = data.fees || FEES;
-      for (const [key, v] of Object.entries(data.base_categories || {})) {
-        BASE_CATEGORIES[key] = makeRateEntry(v[1], v[0], v[2], !!v[3]);
-      }
-      RATES = { ...BASE_CATEGORIES };
-      const combos = [["M/Cycle","Car/Jeep"],["M/Cycle","LTV"],["M/Cycle","HTV"],
-        ["M/Cycle","PSV"],["LTV","PSV"],["HTV","PSV"],["M/Cycle","Rickshaw"],
-        ["M/Cycle","Tractor Agri"],["M/Cycle","Tractor Commercial"],
-        ["Car/Jeep","Tractor Agri"],["Car/Jeep","Tractor Commercial"],
-        ["Car/Jeep","LTV"],["Car/Jeep","HTV"]];
-      for (const combo of combos) {
-        const parts = combo.map(c => BASE_CATEGORIES[c]).filter(Boolean);
-        if (parts.length === combo.length) {
-          RATES[combo.join('+')] = makeRateEntry(Math.max(...parts.map(p => p.rate)),
-            parts.map(p => p.name).join(' + '), parts.map(p => p.nameUr).join(' + '),
-            parts.some(p => p.isCommercial));
-        }
-      }
-      RATES["LTV + PSV"] = RATES["LTV+PSV"];
-      RATES["HTV + PSV"] = RATES["HTV+PSV"];
-      if (typeof init === 'function') init();
-    }).catch(err => {
-      document.body.insertAdjacentHTML('afterbegin',
-        '<div style="background:#fee;color:#900;padding:1rem">Fee data (dlims_fee_data.json) failed to load: ' +
-        err.message + '. Serve this folder over HTTP (python3 server.py) instead of file://, and do not rely on stale figures.</div>');
-    });
-
-    // Resolve either a preset category or an arbitrary custom checkbox combination
-    function resolveSelectedCategory() {
-      const catKey = document.getElementById("category").value;
-      if (catKey !== "CUSTOM") {
-        if (RATES[catKey]) return RATES[catKey];
-        // Generic '+' combination (incl. triples like M/Cycle+LTV+PSV):
-        // highest-category rule, same as calculator.py. Unknown parts throw.
-        const aliases = { "Trac Com": "Tractor Commercial", "M/Car": "Car/Jeep" };
-        const parts = catKey.split("+").map(x => x.trim()).map(x => aliases[x] || x);
-        const entries = parts.map(x => {
-          if (!BASE_CATEGORIES[x]) throw new Error("Unknown category part: " + x + " in " + catKey);
-          return BASE_CATEGORIES[x];
-        });
-        return makeRateEntry(Math.max(...entries.map(e => e.rate)),
-          entries.map(e => e.name).join(" + "), entries.map(e => e.nameUr).join(" + "),
-          entries.some(e => e.isCommercial));
-      }
-
-      const checkedBoxes = Array.from(document.querySelectorAll("#combo-check-grid input[type='checkbox']:checked"));
-      const selected = checkedBoxes
-        .map(cb => BASE_CATEGORIES[cb.value])
-        .filter(Boolean);
-
-      if (selected.length === 0) {
-        return BASE_CATEGORIES["M/Cycle"];
-      }
-
-      const maxRate = Math.max(...selected.map(item => item.rate));
-      const namesEn = selected.map(item => item.name.replace(" (Bike)", "").replace(" (Light Transport)", "").replace(" (Heavy Transport)", "")).join(" + ");
-      const namesUr = selected.map(item => item.nameUr).join(" + ");
-      const isComm = selected.some(item => item.isCommercial);
-
-      return makeRateEntry(maxRate, namesEn, namesUr, isComm);
+  }
+  let late=0;
+  if(o.delayDays>30){
+    if(o.type==="motorcycle"||o.type==="ev_bike")
+      late=o.delayDays<=60?1000:o.delayDays<=90?2000:4000;
+    else late=o.delayDays<=60?10000:o.delayDays<=90?20000:30000;
+  }
+  const toForm=o.toForm?300:0,bio=o.biometric==="esahulat"?300:0;
+  const hpa=o.leased?hpaFee(o.type,eff):0,postal=o.postal?48:0;
+  const dastak=o.dastak?950:0,plat=o.platform?15:0;
+  const total=prov+1300+toForm+ltt+s231b+late+bio+hpa+postal+dastak+plat;
+  return{provincial_transfer_fee:prov,smart_card_fee:1300,to_form_fee:toForm,
+    ltt_transfer_fee:ltt,sec_231b_fee:s231b,late_penalty:late,biometric_fee:bio,
+    hpa_fee:hpa,postal_fee:postal,dastak_fee:dastak,platform_fee:plat,total_fee:total};
+}
+/*PURE-END*/
+const STRINGS={
+en:{title:"Punjab Licence Renewal Fee",disclaimer:"Unofficial estimate — verify on DLIMS/Dastak before paying. This is not a challan.",
+rates:"Rates verified {d} · Calculated {t}",loading:"Loading fee data…",
+loadError:"Fee data could not be loaded. Check your internet and reload the page. No total is shown so you are not misled.",
+tabLicence:"Licence Renewal",tabReg:"New Vehicle Registration",tabTransfer:"Vehicle Transfer",
+q1:"1. Which vehicles are on your licence?",more:"More vehicles ▾",
+moreHelp:"Tick every vehicle printed on your card. The highest category fee applies.",
+intl:"International permit (maximum 3 years)",
+medical:"Medical certificate (Form B) may be required for commercial categories and drivers aged 50+.",
+q2:"2. When did your licence expire?",expiryHelp:"This date is printed on your licence card.",
+q3:"3. Renew for how many years?",year:"Year",years:"Years",best:"Best value",
+intlYears:"International permit is issued for 1 to 3 years only.",
+q4:"4. How will you apply?",dastak:"Dastak — doorstep service",dastakSub:"Facilitator comes home for biometrics",
+centre:"Go myself — Khidmat Markaz / centre",centreSub:"No facilitator fee",
+courier:"Send new card home (courier)",duplicate:"Original licence lost / damaged (duplicate fee)",
+breakdown:"Breakdown",baseFee:"Licence fee ({r} × {y} {yw})",fine:"Late fine",dastakFee:"Dastak facilitator",
+courierFee:"Courier",duplicateFee:"Duplicate fee",total:"Total",
+totalEmpty:"Your total will appear here",pickFirst:"Choose category + expiry date",
+psidTitle:"How to pay (PSID)",
+psidBody:"This calculator does not generate a PSID. A PSID is issued only after you apply on DLIMS, Dastak or ePay. Before confirming payment in JazzCash, EasyPaisa or your bank app, check that the name and amount on the screen match. Never pay a personal number or an agent.",
+whatsapp:"WhatsApp",copy:"Copy",print:"Print",copied:"Copied!",reset:"Start again / clear saved details",
+footer:"Unofficial estimator, not affiliated with Government of Punjab/DLIMS. Source: dlims.punjab.gov.pk/fee_structure",
+valid:"Your licence is still valid — no fine. ({d} days left)",
+grace:"Expired {d} days ago — no fine if you renew by {date}.",
+fineStatus:"Expired {d} days ago — late fine Rs. {f}.",
+freeStatus:"Expired {d} days ago. This category is free — no fee or fine.",
+fineGrows:"Fine increases by Rs. {a} on {date} — renew before then.",
+warnPre2024:"Expired before 16 Jan 2024: the older fine regime may apply, so this total may NOT apply. Shown as an estimate only — confirm at the licensing office before paying.",
+warnIntl:"International renewal: no official late-fine table was found, so the fine shown uses the regular-licence model and is unverified — confirm before paying.",
+warnRetest:"Expired more than 3 years ago: a driving re-test and/or medical certificate may be required (centre visit may be needed). Any test fee is not included.",
+perYear:"Rs. {r}/year",free:"Free",
+vType:"Vehicle type",vCc:"Engine capacity (cc)",vEvKw:"EV motor power (kW)",
+vEvKwh:"Battery bigger than 50 kWh (CVT applies)",vWeight:"Registered laden weight (kg)",
+vValue:"Invoice / import value (Rs.)",vFiler:"Tax status (FBR ATL)",vFilerBuyer:"Buyer tax status (FBR ATL)",
+vFilerYes:"Active filer",vFilerNo:"Non-filer / off ATL",
+vDelayReg:"Days late for registration (0 = on time)",vDelayTr:"Days since sale / seller biometric",
+vAge:"Completed years since first registration",vAgeHelp:"Write exact completed years (0, 1, 2 … 9, 10+). This changes the tax rebate.",
+vEvValue:"EV value (Rs.)",vBiometric:"Biometric method",vBioPak:"NADRA Pak-ID app (Rs. 0)",vBioE:"NADRA e-Sahulat (Rs. 300)",
+enterValid:"Please fill the required fields with valid values — no total is shown for incomplete details.",
+warn114c:"Non-filer buying above Rs. 70 lakh may face Sec. 114C restrictions — verify before purchase.",
+rProvReg:"Provincial registration fee",rCard:"Smart card",rToken:"Token tax / LTT",r234:"Sec. 234 tax",
+rProf:"Professional tax",r231b1:"Sec. 231B(1) withholding tax",rCvt:"CVT",rLate:"Late penalty",
+rHpa:"HPA (leased) fee",rPostal:"Postal delivery",rDvrs:"DVRS fee",rDastak:"Dastak doorstep",rPlatform:"ePay platform fee",
+rProvTr:"Provincial transfer fee",rTo:"TO form",rLtt:"Lifetime token tax (rebated)",r231b2:"Sec. 231B(2) withholding tax",
+rBio:"Biometric fee",
+chkWht:"Sec. 231B already paid",chkCvt:"CVT already paid",chkToken:"Include token tax",
+chkLump:"Lifetime token lump sum (≤1000cc)",chkLeased:"Leased / financed (HPA)",chkPostal:"Postal delivery",
+chkDvrs:"DVRS",chkDastak:"Dastak doorstep",chkTo:"TO form",chkPreReg:"Pre-registration resale",
+quoteHead:"PUNJAB LICENCE RENEWAL — UNOFFICIAL ESTIMATE (verify before paying)",
+quoteCat:"Category",quoteExpiry:"Expiry",quoteCalc:"Calculated on",quoteStatus:"Status",
+notChallan:"This is not a challan."},
+ur:{title:"پنجاب لائسنس تجدید فیس",disclaimer:"غیر سرکاری تخمینہ — ادائیگی سے پہلے DLIMS/دستک سے تصدیق کریں۔ یہ چالان نہیں ہے۔",
+rates:"فیس کی تصدیق: {d} · حساب کی تاریخ: {t}",loading:"فیس کی معلومات لوڈ ہو رہی ہیں…",
+loadError:"فیس کی معلومات لوڈ نہیں ہوئیں۔ انٹرنیٹ چیک کر کے صفحہ دوبارہ لوڈ کریں۔ غلط رقم سے بچنے کے لیے کل رقم نہیں دکھائی جا رہی۔",
+tabLicence:"لائسنس تجدید",tabReg:"نئی گاڑی رجسٹریشن",tabTransfer:"گاڑی ٹرانسفر",
+q1:"1۔ آپ کے لائسنس پر کون سی گاڑیاں ہیں؟",more:"مزید گاڑیاں ▾",
+moreHelp:"کارڈ پر درج تمام گاڑیوں پر نشان لگائیں۔ سب سے بڑی گاڑی کی فیس لگے گی۔",
+intl:"بین الاقوامی پرمٹ (زیادہ سے زیادہ 3 سال)",
+medical:"کمرشل گاڑیوں اور 50 سال سے بڑے ڈرائیوروں کے لیے طبی سرٹیفکیٹ (فارم B) چاہیے ہو سکتا ہے۔",
+q2:"2۔ لائسنس کب ختم ہوا؟",expiryHelp:"یہ تاریخ آپ کے لائسنس کارڈ پر لکھی ہے۔",
+q3:"3۔ کتنے سال کے لیے تجدید کروانی ہے؟",year:"سال",years:"سال",best:"بہتر انتخاب",
+intlYears:"بین الاقوامی پرمٹ صرف 1 سے 3 سال کے لیے ملتا ہے۔",
+q4:"4۔ طریقہ کار منتخب کریں",dastak:"دستک — گھر پر سہولت",dastakSub:"اہلکار گھر آ کر بائیومیٹرک کرے گا",
+centre:"خود خدمت مرکز جائیں",centreSub:"کوئی سہولت فیس نہیں",
+courier:"نیا کارڈ گھر بھیجیں (کورئیر)",duplicate:"اصل لائسنس گم / خراب ہے (ڈپلیکیٹ فیس)",
+breakdown:"تفصیل",baseFee:"بنیادی فیس ({r} × {y} {yw})",fine:"تاخیری جرمانہ",dastakFee:"دستک فیس",
+courierFee:"کورئیر فیس",duplicateFee:"ڈپلیکیٹ فیس",total:"کل رقم",
+totalEmpty:"کل رقم یہاں نظر آئے گی",pickFirst:"گاڑی اور تاریخ منتخب کریں",
+psidTitle:"ادائیگی کیسے کریں؟ (PSID)",
+psidBody:"یہ کیلکولیٹر PSID نہیں بناتا۔ PSID صرف DLIMS، دستک یا ePay پر درخواست کے بعد ملتا ہے۔ جاز کیش، ایزی پیسہ یا بینک ایپ میں ادائیگی سے پہلے اسکرین پر نام اور رقم ضرور چیک کریں۔ کبھی کسی ذاتی نمبر یا ایجنٹ کو ادائیگی نہ کریں۔",
+whatsapp:"واٹس ایپ",copy:"کاپی کریں",print:"پرنٹ کریں",copied:"کاپی ہو گیا!",reset:"دوبارہ شروع کریں / محفوظ تفصیل صاف کریں",
+footer:"غیر سرکاری تخمینہ، حکومتِ پنجاب/DLIMS سے وابستہ نہیں۔ ماخذ: dlims.punjab.gov.pk/fee_structure",
+valid:"لائسنس ابھی چل رہا ہے — کوئی جرمانہ نہیں۔ ({d} دن باقی)",
+grace:"لائسنس ختم ہوئے {d} دن ہوئے — {date} تک تجدید کریں تو جرمانہ نہیں۔",
+fineStatus:"لائسنس ختم ہوئے {d} دن ہوئے — جرمانہ {f} روپے۔",
+freeStatus:"لائسنس ختم ہوئے {d} دن ہوئے۔ یہ کیٹیگری مفت ہے — کوئی فیس یا جرمانہ نہیں۔",
+fineGrows:"{date} کے بعد جرمانہ {a} روپے بڑھ جائے گا — اس سے پہلے تجدید کریں۔",
+warnPre2024:"16 جنوری 2024 سے پہلے ختم ہوا: پرانا جرمانہ نظام لاگو ہو سکتا ہے، اس لیے یہ کل رقم لاگو نہ ہو۔ صرف تخمینہ ہے — ادائیگی سے پہلے دفتر سے تصدیق کریں۔",
+warnIntl:"بین الاقوامی تجدید: سرکاری جرمانہ جدول نہیں ملی، اس لیے جرمانہ عام لائسنس کے حساب سے لگایا گیا ہے اور غیر تصدیق شدہ ہے — ادائیگی سے پہلے تصدیق کریں۔",
+warnRetest:"تین سال سے زیادہ ہو گئے: دوبارہ ڈرائیونگ ٹیسٹ اور/یا طبی سرٹیفکیٹ دینا ہو سکتا ہے (مرکز جانا پڑ سکتا ہے)۔ ٹیسٹ فیس شامل نہیں۔",
+perYear:"{r} روپے/سال",free:"مفت",
+vType:"گاڑی کی قسم",vCc:"انجن کی گنجائش (cc)",vEvKw:"الیکٹرک موٹر پاور (kW)",
+vEvKwh:"بیٹری 50 kWh سے بڑی ہے (CVT لگے گا)",vWeight:"رجسٹرڈ وزن (کلوگرام)",
+vValue:"انوائس / درآمدی قیمت (روپے)",vFiler:"ٹیکس حیثیت (FBR ATL)",vFilerBuyer:"خریدار کی ٹیکس حیثیت (FBR ATL)",
+vFilerYes:"ایکٹو فائلر",vFilerNo:"نان فائلر / ATL سے باہر",
+vDelayReg:"رجسٹریشن میں تاخیر کے دن (0 = وقت پر)",vDelayTr:"فروخت / بائیومیٹرک کے بعد کے دن",
+vAge:"پہلی رجسٹریشن کے بعد مکمل سال",vAgeHelp:"مکمل سال لکھیں (0، 1، 2 … 9، 10+)۔ اس سے ٹیکس رعایت بدلتی ہے۔",
+vEvValue:"الیکٹرک گاڑی کی قیمت (روپے)",vBiometric:"بائیومیٹرک طریقہ",vBioPak:"نادرا Pak-ID ایپ (0 روپے)",vBioE:"نادرا ای سہولت (300 روپے)",
+enterValid:"براہ کرم ضروری خانے درست بھریں — نامکمل تفصیل پر کل رقم نہیں دکھائی جاتی۔",
+warn114c:"70 لاکھ سے مہنگی گاڑی خریدنے والے نان فائلر پر سیکشن 114C کی پابندیاں ہو سکتی ہیں — خریداری سے پہلے تصدیق کریں۔",
+rProvReg:"صوبائی رجسٹریشن فیس",rCard:"سمارٹ کارڈ",rToken:"ٹوکن ٹیکس / LTT",r234:"سیکشن 234 ٹیکس",
+rProf:"پروفیشنل ٹیکس",r231b1:"سیکشن 231B(1) ودہولڈنگ ٹیکس",rCvt:"CVT",rLate:"تاخیر جرمانہ",
+rHpa:"HPA فیس (لیز)",rPostal:"ڈاک ترسیل",rDvrs:"DVRS فیس",rDastak:"دستک گھر پر سہولت",rPlatform:"ePay پلیٹ فارم فیس",
+rProvTr:"صوبائی ٹرانسفر فیس",rTo:"TO فارم",rLtt:"لائف ٹائم ٹوکن ٹیکس (رعایت کے ساتھ)",r231b2:"سیکشن 231B(2) ودہولڈنگ ٹیکس",
+rBio:"بائیومیٹرک فیس",
+chkWht:"سیکشن 231B پہلے ادا ہے",chkCvt:"CVT پہلے ادا ہے",chkToken:"ٹوکن ٹیکس شامل کریں",
+chkLump:"لائف ٹائم ٹوکن یکمشت (≤1000cc)",chkLeased:"لیز / فنانس (HPA)",chkPostal:"ڈاک ترسیل",
+chkDvrs:"DVRS",chkDastak:"دستک گھر پر سہولت",chkTo:"TO فارم",chkPreReg:"رجسٹریشن سے پہلے دوبارہ فروخت",
+quoteHead:"پنجاب لائسنس تجدید — غیر سرکاری تخمینہ (ادائیگی سے پہلے تصدیق کریں)",
+quoteCat:"کیٹیگری",quoteExpiry:"ختم ہونے کی تاریخ",quoteCalc:"حساب کی تاریخ",quoteStatus:"صورتحال",
+notChallan:"یہ چالان نہیں ہے۔"}};
+const VEHICLE_TYPES={
+reg:[["car","Car / Jeep / SUV","کار / جیپ"],["motorcycle","Motorcycle","موٹر سائیکل"],
+["ev_car","Electric car (EV)","الیکٹرک کار"],["ev_bike","Electric bike (EV)","الیکٹرک بائیک"],
+["commercial","Commercial (truck/bus/pickup)","کمرشل گاڑی"],["rickshaw","Rickshaw","رکشہ"],
+["tractor_agri","Tractor (agriculture)","ٹریکٹر زرعی"],["tractor_com","Tractor (commercial)","ٹریکٹر کمرشل"],
+["machinery","Machinery","مشینری"]],
+transfer:[["car","Car / Jeep / SUV","کار / جیپ"],["motorcycle","Motorcycle","موٹر سائیکل"],
+["ev_car","Electric car (EV)","الیکٹرک کار"],["ev_bike","Electric bike (EV)","الیکٹرک بائیک"],
+["htv_ltv","HTV / LTV / bus / truck","ایچ ٹی وی / ایل ٹی وی"],["commercial","Commercial","کمرشل گاڑی"],
+["rickshaw","Rickshaw","رکشہ"],["tractor_agri","Tractor (agriculture)","ٹریکٹر زرعی"],
+["tractor_com","Tractor (commercial)","ٹریکٹر کمرشل"]]};
+const $=id=>document.getElementById(id);
+const fmt=n=>"Rs. "+Number(n).toLocaleString("en-PK");
+let DATA=null,lang="en",tab="licence";
+let state={parts:[],expiry:"",years:5,channel:"dastak",courier:true,duplicate:false,intl:false,moreOpen:false};
+let lastLicence=null,lastReg=null,lastTransfer=null;
+function t(k,vars){let s=(STRINGS[lang]&&STRINGS[lang][k])||STRINGS.en[k]||k;
+  if(vars)for(const[a,b]of Object.entries(vars))s=s.replaceAll("{"+a+"}",b);return s;}
+function catName(p){return lang==="ur"?DATA.base_categories[p][2]:DATA.base_categories[p][0];}
+function todayISO(){const d=new Date();return isoOf(new Date(d.getTime()-d.getTimezoneOffset()*60000));}
+/* ---- licence UI ---- */
+const TILES=[["M/Cycle"],["Car/Jeep"],["M/Cycle","Car/Jeep"],["LTV"],["HTV"]];
+function buildTiles(){
+  const box=$("tiles");box.innerHTML="";
+  for(const parts of TILES){
+    const b=document.createElement("button");b.type="button";b.className="tile";
+    const rate=Math.max(...parts.map(p=>DATA.base_categories[p][1]));
+    b.innerHTML="<span></span><span class='rate'></span>";
+    b.children[0].textContent=parts.map(catName).join(" + ");
+    b.children[1].textContent=rate===0?t("free"):t("perYear",{r:rate.toLocaleString("en-PK")});
+    b.setAttribute("aria-pressed",JSON.stringify([...state.parts].sort())===JSON.stringify([...parts].sort())?"true":"false");
+    b.onclick=()=>{state.parts=[...parts];state.moreOpen=false;syncLicence();};
+    box.appendChild(b);
+  }
+  const more=document.createElement("button");more.type="button";more.className="tile";
+  more.textContent=t("more");more.setAttribute("aria-pressed",state.moreOpen?"true":"false");
+  more.onclick=()=>{state.moreOpen=!state.moreOpen;syncLicence();};
+  box.appendChild(more);
+  const list=$("more-list");list.innerHTML="";list.hidden=!state.moreOpen;
+  if(state.moreOpen)for(const p of Object.keys(DATA.base_categories)){
+    const lab=document.createElement("label");lab.className="checkrow";
+    const cb=document.createElement("input");cb.type="checkbox";cb.checked=state.parts.includes(p);
+    cb.onchange=()=>{state.parts=cb.checked?[...state.parts,p]:state.parts.filter(x=>x!==p);syncLicence();};
+    const sp=document.createElement("span");sp.textContent=catName(p);
+    const amt=document.createElement("span");amt.className="amt";
+    const r=DATA.base_categories[p][1];amt.textContent=r===0?t("free"):t("perYear",{r:r.toLocaleString("en-PK")});
+    lab.append(cb,sp,amt);list.appendChild(lab);
+  }
+}
+function licenceOpts(years){return{service:state.intl?"international":"regular",
+  category:state.parts.join("+"),expiry:state.expiry,years:years||state.years,
+  facilitator:state.channel==="dastak",courier:state.courier,duplicate:state.duplicate};}
+function buildYears(result){
+  const box=$("years");box.innerHTML="";
+  const max=state.intl?3:5;
+  for(let y=1;y<=5;y++){
+    const b=document.createElement("button");b.type="button";b.className="year";
+    b.disabled=y>max;b.setAttribute("aria-pressed",state.years===y?"true":"false");
+    let total="—";
+    if(result&&y<=max){try{total=fmt(licenceCalc(DATA,licenceOpts(y)).total);}catch(e){}}
+    b.innerHTML="<span></span><small></small>";
+    b.children[0].textContent=y+" "+(y===1?t("year"):t("years"))+(y===max?" ⭐":"");
+    b.children[1].textContent=total;
+    b.onclick=()=>{state.years=y;syncLicence();};
+    box.appendChild(b);
+  }
+  $("years-help").textContent=state.intl?t("intlYears"):"";
+}
+function statusText(r){
+  if(r.statusCode==="valid")return t("valid",{d:Math.abs(r.diffDays)});
+  if(r.statusCode==="free")return t("freeStatus",{d:r.diffDays});
+  if(r.statusCode==="grace")return t("grace",{d:r.diffDays,date:r.fineIncreasesOn});
+  return t("fineStatus",{d:r.diffDays,f:r.fine.toLocaleString("en-PK")});
+}
+function rowHTML(label,amount,total){
+  const d=document.createElement("div");d.className="row"+(total?" total":"");
+  const a=document.createElement("span");a.textContent=label;
+  const b=document.createElement("b");b.textContent=fmt(amount);b.dir="ltr";
+  d.append(a,b);return d;
+}
+function syncLicence(){
+  if(!DATA)return;
+  buildTiles();
+  $("intl").checked=state.intl;$("courier").checked=state.courier;$("duplicate").checked=state.duplicate;
+  if($("expiry").value!==state.expiry)$("expiry").value=state.expiry;
+  $("ch-dastak").setAttribute("aria-pressed",state.channel==="dastak"?"true":"false");
+  $("ch-centre").setAttribute("aria-pressed",state.channel==="centre"?"true":"false");
+  $("dastak-amt").textContent=fmt(DATA.fees.facilitator_dastak);
+  $("courier-amt").textContent=fmt(DATA.fees.courier);
+  const dupAmt=state.parts.length?duplicateFeeFor(DATA,state.parts):0;
+  $("duplicate-amt").textContent=state.parts.length?fmt(dupAmt):"";
+  const ready=state.parts.length>0&&state.expiry;
+  let r=null;
+  if(ready){try{r=licenceCalc(DATA,licenceOpts());}catch(e){r=null;}}
+  lastLicence=r;
+  buildYears(r);
+  const st=$("status"),warn=$("warnings");warn.innerHTML="";
+  if(r){
+    st.className="status "+(r.statusCode==="valid"||r.statusCode==="free"?"ok":r.statusCode==="grace"?"warn":"bad");
+    st.textContent=statusText(r);
+    if(r.fineIncreasesOn&&r.fineIncreaseAmount>0&&r.statusCode!=="valid"){
+      const n=document.createElement("div");n.className="note";
+      n.textContent=t("fineGrows",{a:r.fineIncreaseAmount.toLocaleString("en-PK"),date:r.fineIncreasesOn});
+      warn.appendChild(n);
     }
-
-    let isUrdu = false;
-
-    // Format Date as local YYYY-MM-DD (prevents UTC midnight off-by-1-day bug in PKT)
-    function formatLocalDate(d) {
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, "0");
-      const day = String(d.getDate()).padStart(2, "0");
-      return `${y}-${m}-${day}`;
+    for(const w of r.warnings){
+      const n=document.createElement("div");n.className="note"+(w==="pre2024"?" red":"");
+      n.textContent=t(w==="pre2024"?"warnPre2024":w==="intl"?"warnIntl":"warnRetest");
+      warn.appendChild(n);
     }
-
-    function init() {
-      if (Object.keys(BASE_CATEGORIES).length === 0) return; // wait for fee-data fetch
-      // Default: today & 5 years ago
-      const today = new Date();
-      const past = new Date();
-      past.setFullYear(today.getFullYear() - 5);
-
-      document.getElementById("expiry-date").value = formatLocalDate(today);
-      document.getElementById("issue-date").value = formatLocalDate(past);
-      document.getElementById("reg-invoice-date").value = formatLocalDate(today);
-      document.getElementById("tr-sale-date").value = formatLocalDate(today);
-
-      // Register PWA service worker if supported
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      }
-
-      calculate();
-      onRegTypeChange();
-      onTransferTypeChange();
+  }else{st.className="status";st.textContent="";}
+  $("medical-note").hidden=!(r&&r.commercial);
+  $("medical-note").textContent=t("medical");
+  const bb=$("breakdown-block");bb.hidden=!r;
+  if(r){
+    const box=$("breakdown");box.innerHTML="";
+    box.appendChild(rowHTML(t("baseFee",{r:fmt(r.rate),y:r.years,yw:r.years===1?t("year"):t("years")}),r.base));
+    if(r.fine>0)box.appendChild(rowHTML(t("fine"),r.fine));
+    if(r.duplicate>0)box.appendChild(rowHTML(t("duplicateFee"),r.duplicate));
+    if(r.facilitator>0)box.appendChild(rowHTML(t("dastakFee"),r.facilitator));
+    if(r.courier>0)box.appendChild(rowHTML(t("courierFee"),r.courier));
+    box.appendChild(rowHTML(t("total"),r.total,true));
+  }
+  for(const id of["btn-wa","btn-copy","btn-print"])$(id).disabled=!r;
+  saveState();updateSticky();
+}
+function quoteText(){
+  const r=lastLicence;if(!r)return "";
+  const lines=["*"+t("quoteHead")+"*",
+    t("quoteCat")+": "+r.parts.map(catName).join(" + ")+(state.intl?" (International)":""),
+    t("quoteExpiry")+": "+r.expiry+" | "+t("quoteCalc")+": "+r.asOf,
+    t("quoteStatus")+": "+statusText(r),""];
+  const max=state.intl?3:5;
+  for(let y=1;y<=max;y++){
+    const total=licenceCalc(DATA,licenceOpts(y)).total;
+    lines.push("• "+y+" "+(y===1?t("year"):t("years"))+": "+fmt(total)+(y===state.years?" ✓":"")+(y===max?" ⭐":""));
+  }
+  lines.push("",t("psidBody"),t("notChallan")+" "+t("disclaimer"));
+  return lines.join("\n");
+}
+async function copyText(text,btn){
+  let ok=false;
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(text);ok=true;}}
+  catch(e){ok=false;}
+  if(!ok){ // non-secure HTTP / webview fallback
+    const ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    try{ok=document.execCommand("copy");}catch(e){ok=false;}
+    ta.remove();
+    if(!ok){window.prompt(t("copy"),text);return;}
+  }
+  if(btn){const old=btn.textContent;btn.textContent=t("copied");setTimeout(()=>btn.textContent=old,1500);}
+}
+function printSlip(title,rows,total,extra){
+  const slip=$("print-slip");slip.innerHTML="";
+  const h=document.createElement("h2");h.textContent=title;slip.appendChild(h);
+  const sub=document.createElement("div");sub.textContent=t("disclaimer")+" "+t("quoteCalc")+": "+todayISO();
+  slip.appendChild(sub);
+  if(extra){const e=document.createElement("div");e.textContent=extra;slip.appendChild(e);}
+  for(const[label,amt]of rows)slip.appendChild(rowHTML(label,amt));
+  slip.appendChild(rowHTML(t("total"),total,true));
+  window.print();
+}
+/* ---- vehicle UI ---- */
+const REG_CHECKS=[["whtPaid","chkWht",false],["cvtPaid","chkCvt",false],["includeToken","chkToken",true],
+["lumpSum","chkLump",false],["leased","chkLeased",false],["postal","chkPostal",false],
+["dvrs","chkDvrs",false],["dastak","chkDastak",false],["platform","rPlatform",true]];
+const TR_CHECKS=[["toForm","chkTo",true],["preReg","chkPreReg",false],["leased","chkLeased",false],
+["postal","chkPostal",false],["dastak","chkDastak",false],["platform","rPlatform",true]];
+function buildChecks(boxId,defs,prefix){
+  const box=$(boxId);box.innerHTML="";
+  for(const[key,label,def]of defs){
+    const lab=document.createElement("label");lab.className="checkrow";
+    const cb=document.createElement("input");cb.type="checkbox";cb.id=prefix+"-"+key;cb.checked=def;
+    cb.onchange=()=>prefix==="reg"?syncReg():syncTransfer();
+    const sp=document.createElement("span");sp.textContent=t(label);
+    lab.append(cb,sp);box.appendChild(lab);
+  }
+}
+function buildTypeOptions(selId,defs){
+  const sel=$(selId),cur=sel.value;sel.innerHTML="";
+  for(const[v,en,ur]of defs){const o=document.createElement("option");o.value=v;o.textContent=lang==="ur"?ur:en;sel.appendChild(o);}
+  if(cur)sel.value=cur;
+}
+function numVal(id){const v=$(id).value.trim();if(v==="")return null;const n=Number(v);return Number.isFinite(n)?n:null;}
+function intVal(id){const n=numVal(id);return n!==null&&Number.isInteger(n)?n:null;}
+function checkVals(defs,prefix){const o={};for(const[key]of defs)o[key]=$(prefix+"-"+key).checked;return o;}
+function renderRows(boxId,pairs,total){
+  const box=$(boxId);box.innerHTML="";
+  for(const[label,amt]of pairs)if(amt!==0)box.appendChild(rowHTML(label,amt));
+  box.appendChild(rowHTML(t("total"),total,true));
+}
+function syncReg(){
+  if(!DATA)return;
+  const type=$("reg-type").value;
+  $("reg-cc-wrap").hidden=["ev_car","ev_bike","commercial","machinery"].includes(type);
+  $("reg-ev-wrap").hidden=type!=="ev_car"&&type!=="ev_bike";
+  $("reg-weight-wrap").hidden=type!=="commercial";
+  const o={type,cc:intVal("reg-cc")??0,value:numVal("reg-value"),
+    isFiler:$("reg-filer").value==="filer",delayDays:intVal("reg-delay"),
+    evKw:numVal("reg-ev-kw")??100,evKwh:$("reg-ev-kwh50").checked?60:50,
+    weight:intVal("reg-weight")??3000,...checkVals(REG_CHECKS,"reg")};
+  let r=null,err="";
+  const needsCc=["car","motorcycle"].includes(type),needsEv=["ev_car","ev_bike"].includes(type);
+  if(o.value===null||o.delayDays===null||(needsCc&&intVal("reg-cc")===null)
+     ||(needsEv&&numVal("reg-ev-kw")===null)||(type==="commercial"&&intVal("reg-weight")===null))
+    err=t("enterValid");
+  else{try{r=vehicleRegCalc(o);}catch(e){err=t("enterValid");}}
+  lastReg=r;
+  $("reg-error").textContent=err;$("reg-error").className="err"+(err?" show":"");
+  $("reg-result").hidden=!r;
+  if(r){
+    renderRows("reg-rows",[[t("rProvReg"),r.provincial_reg_fee],[t("rCard"),r.smart_card_fee],
+      [t("rToken"),r.provincial_token_fee],[t("r234"),r.sec_234_fee],[t("rProf"),r.prof_tax],
+      [t("r231b1"),r.sec_231b_fee],[t("rCvt"),r.cvt_fee],[t("rLate"),r.late_penalty],
+      [t("rHpa"),r.hpa_fee],[t("rPostal"),r.postal_fee],[t("rDvrs"),r.dvrs_fee],
+      [t("rDastak"),r.dastak_fee],[t("rPlatform"),r.platform_fee]],r.total_fee);
+    if(r.sec_114c_warning){
+      const n=document.createElement("div");n.className="note red";n.textContent=t("warn114c");
+      $("reg-rows").appendChild(n);
     }
-
-    function resetDefaults() {
-      const today = new Date();
-      const past = new Date();
-      past.setFullYear(today.getFullYear() - 5);
-
-      document.getElementById("expiry-date").value = formatLocalDate(today);
-      document.getElementById("issue-date").value = formatLocalDate(past);
-      document.getElementById("license-type").value = "regular";
-      document.getElementById("category").value = "Car/Jeep";
-      document.getElementById("years").value = "5";
-      document.getElementById("chk-facilitator").checked = true;
-      document.getElementById("chk-courier").checked = true;
-
-      syncCategoryPills("Car/Jeep");
-      toggleCustomComboPanel("Car/Jeep");
-      syncYearButtons(5);
-      onTypeChange();
-
-      // Also reset vehicle tabs
-      document.getElementById("reg-type").value = "car";
-      document.getElementById("reg-cc").value = "1300";
-      document.getElementById("reg-value").value = "4500000";
-      document.getElementById("reg-filer").value = "filer";
-      document.getElementById("reg-invoice-date").value = formatLocalDate(today);
-      ["reg-chk-wht-paid", "reg-chk-cvt-paid", "reg-chk-lump1000", "reg-chk-leased", "reg-chk-postal", "reg-chk-dvrs", "reg-chk-dastak"].forEach(id => {
-        document.getElementById(id).checked = false;
-      });
-      document.getElementById("reg-chk-token").checked = true;
-      setRegTypePill("car");
-
-      document.getElementById("tr-type").value = "car";
-      document.getElementById("tr-cc").value = "1300";
-      document.getElementById("tr-age").value = "2";
-      document.getElementById("tr-filer").value = "filer";
-      document.getElementById("tr-sale-date").value = formatLocalDate(today);
-      document.getElementById("tr-biometric").value = "pak_id";
-      document.getElementById("tr-chk-to").checked = true;
-      ["tr-chk-prereg", "tr-chk-leased", "tr-chk-postal", "tr-chk-dastak"].forEach(id => {
-        document.getElementById(id).checked = false;
-      });
-      setTrTypePill("car");
-
-      showToast(isUrdu ? "تمام فارمز ری سیٹ کر دیے گئے ہیں" : "Reset all calculators to default", "🔄");
-    }
-
-    // Shortcut date chips
-    function setShortcutDate(shortcut) {
-      const today = new Date();
-      let d = new Date();
-
-      if (shortcut === 'today') {
-        d = today;
-      } else if (shortcut === '45d') {
-        d.setDate(today.getDate() - 45); // 1-3m overdue (50%)
-      } else if (shortcut === '6m') {
-        d.setMonth(today.getMonth() - 6); // 3-12m overdue (100%)
-      } else if (shortcut === '1.5y') {
-        d.setFullYear(today.getFullYear() - 1);
-        d.setMonth(today.getMonth() - 6); // 1.5y overdue: 250% + 100% remainder = 350%
-      } else if (shortcut === '3.5y') {
-        d.setFullYear(today.getFullYear() - 3);
-        d.setMonth(today.getMonth() - 6); // > 3y overdue (Re-test alert)
-      }
-
-      document.getElementById("expiry-date").value = formatLocalDate(d);
-      calculate();
-    }
-
-    // 1-Click Quick Category Pill Handler
-    function setQuickCategory(catVal) {
-      document.getElementById("category").value = catVal;
-      syncCategoryPills(catVal);
-      toggleCustomComboPanel(catVal);
-      calculate();
-    }
-
-    function onCategorySelectChange() {
-      const catVal = document.getElementById("category").value;
-      syncCategoryPills(catVal);
-      toggleCustomComboPanel(catVal);
-      calculate();
-    }
-
-    function toggleCustomComboPanel(catVal) {
-      const panel = document.getElementById("custom-combo-panel");
-      if (panel) {
-        panel.style.display = (catVal === "CUSTOM") ? "flex" : "none";
-      }
-    }
-
-    function onCustomComboChange(cb) {
-      const checkedCount = document.querySelectorAll("#combo-check-grid input[type='checkbox']:checked").length;
-      if (checkedCount === 0) {
-        cb.checked = true;
-        showToast(isUrdu ? "کم از کم ایک کیٹیگری منتخب رکھیں" : "Select at least 1 vehicle category", "⚠️");
-        return;
-      }
-      calculate();
-    }
-
-    function syncCategoryPills(catVal) {
-      const pills = document.querySelectorAll("#quick-cat-pills .cat-pill");
-      pills.forEach(pill => {
-        if (pill.getAttribute("data-cat") === catVal) {
-          pill.classList.add("active");
-        } else {
-          pill.classList.remove("active");
-        }
-      });
-    }
-
-    // 1-Click Quick Year Button Handler
-    function setQuickYear(yearNum) {
-      document.getElementById("years").value = yearNum;
-      syncYearButtons(yearNum);
-      calculate();
-    }
-
-    function onYearSelectChange() {
-      const yearNum = parseInt(document.getElementById("years").value, 10);
-      syncYearButtons(yearNum);
-      calculate();
-    }
-
-    function syncYearButtons(yearNum) {
-      const btns = document.querySelectorAll("#years-pill-group .year-btn");
-      btns.forEach(btn => {
-        const y = parseInt(btn.getAttribute("data-year"), 10);
-        if (y === yearNum) {
-          btn.classList.add("active");
-        } else {
-          btn.classList.remove("active");
-        }
-      });
-    }
-
-    function onTypeChange() {
-      const type = document.getElementById("license-type").value;
-      const yearsSel = document.getElementById("years");
-      const yearBtns = document.querySelectorAll("#years-pill-group .year-btn");
-
-      if (type === "international") {
-        if (parseInt(yearsSel.value) > 3) {
-          yearsSel.value = "3";
-          syncYearButtons(3);
-        }
-        yearsSel.options[3].disabled = true; // 4y
-        yearsSel.options[4].disabled = true; // 5y
-        yearBtns.forEach(btn => {
-          const y = parseInt(btn.getAttribute("data-year"), 10);
-          if (y > 3) {
-            btn.classList.add("disabled");
-          } else {
-            btn.classList.remove("disabled");
-          }
-        });
-      } else {
-        yearsSel.options[3].disabled = false;
-        yearsSel.options[4].disabled = false;
-        yearBtns.forEach(btn => btn.classList.remove("disabled"));
-      }
-
-      calculate();
-    }
-
-    function calculate() {
-      const cat = resolveSelectedCategory();
-      const years = parseInt(document.getElementById("years").value, 10);
-      const expiryVal = document.getElementById("expiry-date").value;
-      const isInternational = document.getElementById("license-type").value === "international";
-      const maxYears = isInternational ? 3 : 5;
-
-      // Update active category display & custom combo summary
-      const displayCatName = isUrdu ? (cat.nameUr || cat.name) : cat.name;
-      const valCatEl = document.getElementById("val-category");
-      if (valCatEl) {
-        valCatEl.textContent = displayCatName;
-      }
-      const comboSummaryEl = document.getElementById("custom-combo-summary");
-      if (comboSummaryEl) {
-        comboSummaryEl.textContent = isUrdu
-          ? `منتخب کمبینیشن: ${displayCatName} — ${cat.rate.toLocaleString()} روپے/سال`
-          : `Active Combo: ${displayCatName} — Rs. ${cat.rate.toLocaleString()}/yr`;
-      }
-
-      // 1. Base Fee
-      const baseFee = cat.rate * years;
-
-      // Commercial Medical Alert
-      const medicalBox = document.getElementById("alert-medical-box");
-      if (cat.isCommercial) {
-        medicalBox.style.display = "flex";
-      } else {
-        medicalBox.style.display = "none";
-      }
-
-      // Savings Hint
-      const savingsHint = document.getElementById("savings-hint");
-      if (years === 5 && !isInternational) {
-        savingsHint.style.display = "flex";
-        savingsHint.textContent = isUrdu 
-          ? "💡 5 سال کی تجدید سے ہر سال کی بار بار کوریئر فیس میں 1,920 روپے کی بچت ہوتی ہے۔"
-          : "💡 Renewing for 5 years saves you Rs. 1,920 in recurring courier charges over annual renewals.";
-      } else {
-        savingsHint.style.display = "none";
-      }
-
-      // 2. Late Fine calculation
-      let fine = 0;
-      let fineTier = "0%";
-      let statusClass = "status-valid";
-      let statusIcon = "✓";
-      let statusMsg = isUrdu ? "لائسنس فعال اور درست ہے (کوئی تاخیری جرمانہ نہیں)۔" : "License is active and valid (No late fine applies).";
-      let isRetestNeeded = false;
-
-      if (expiryVal) {
-        const expiry = new Date(expiryVal + "T00:00:00");
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-
-        const diffTime = today.getTime() - expiry.getTime();
-        const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
-
-        // Accumulating fine, identical to calculator.py: full calendar
-        // years overdue x 250% + remainder band after last anniversary
-        // (0-30d: 0, 31-90d: 50%, 91d-<1y: 100%). Feb 29 expiry ->
-        // Feb 28 anniversary in non-leap years.
-        const anniversary = (yrs) => {
-          const d = new Date(expiry.getFullYear() + yrs, expiry.getMonth(), expiry.getDate());
-          if (d.getMonth() !== expiry.getMonth()) d.setDate(0); // Feb 29 -> Feb 28
-          return d;
-        };
-        let fullYears = 0, remainderDays = diffDays;
-        if (diffDays > 0) {
-          fullYears = today.getFullYear() - expiry.getFullYear();
-          if (anniversary(fullYears) > today) fullYears -= 1;
-          remainderDays = Math.round((today - anniversary(fullYears)) / (1000 * 60 * 60 * 24));
-        }
-        const bandPct = remainderDays <= 30 ? 0 : (remainderDays <= 90 ? 50 : 100);
-        const bandAmount = bandPct === 50 ? cat.fine50 : (bandPct === 100 ? cat.fine100 : 0);
-        fine = diffDays <= 0 ? 0 : fullYears * cat.fine250 + bandAmount;
-        const totalPct = fullYears * 250 + bandPct;
-        fineTier = totalPct + "%";
-        isRetestNeeded = diffDays > 0 && today > anniversary(3);
-        const pre2024 = expiryVal < "2024-01-16";
-        const pre2024Note = pre2024
-          ? (isUrdu ? " ⚠️ 16 جنوری 2024 سے پہلے کی تنسیخ: پرانا جرمانہ نظام لاگو ہو سکتا ہے، یہاں شامل نہیں۔"
-                    : " ⚠️ Expiry before 2024-01-16: older fine regime may apply and is NOT modelled here.")
-          : "";
-        if (diffDays <= 0) {
-          statusClass = "status-valid"; statusIcon = "✓";
-          statusMsg = isUrdu ? `لائسنس فعال ہے (${Math.abs(diffDays)} دن باقی ہیں)` : `License is Active (${Math.abs(diffDays)} days remaining until expiry). No late fine.`;
-        } else if (fine === 0) {
-          statusClass = "status-grace"; statusIcon = "⏳";
-          statusMsg = isUrdu ? `30 دن کی رعایتی مدت میں ہے (کوئی جرمانہ نہیں)` : `Expired ${diffDays} days ago (Within 30-Day Grace Period). No late fine.`;
-          fineTier = "0% Grace";
-        } else {
-          statusClass = fullYears >= 1 ? "status-severe" : "status-fine";
-          statusIcon = fullYears >= 1 ? "🚨" : "⚠️";
-          statusMsg = isUrdu
-            ? `${diffDays} دن تاخیر: ${fullYears} مکمل سال × 250% + ${remainderDays} دن پر ${bandPct}% = ${totalPct}% جرمانہ (+Rs. ${fine.toLocaleString()})`
-            : `Expired ${diffDays} days ago: ${fullYears} full year(s) x 250% + ${remainderDays} remainder day(s) at ${bandPct}% = ${totalPct}% Fine (+Rs. ${fine.toLocaleString()}) applied. Fine accumulates per full year overdue.`;
-        }
-        statusMsg += pre2024Note;
-      }
-
-      // Update status pill
-      const statusBox = document.getElementById("status-box");
-      statusBox.className = "status-msg " + statusClass;
-      document.getElementById("status-icon").textContent = statusIcon;
-      document.getElementById("status-text").textContent = statusMsg;
-
-      // 3-Year Re-test Alert
-      document.getElementById("alert-retest-box").style.display = isRetestNeeded ? "flex" : "none";
-
-      // 3. Addons
-      const hasFacilitator = document.getElementById("chk-facilitator").checked;
-      const facilitatorFee = hasFacilitator ? FEES.facilitator_dastak : 0;
-
-      const hasCourier = document.getElementById("chk-courier").checked;
-      const courierFee = hasCourier ? FEES.courier : 0;
-
-      const platformFee = systemFee();
-
-      // 4. Grand Total for current selection
-      const grandTotal = baseFee + fine + facilitatorFee + courierFee + platformFee;
-
-      // Update Result Display
-      document.getElementById("txt-base-label").textContent = isUrdu 
-        ? `بنیادی تجدید فیس (${cat.rate} × ${years} سال):`
-        : `Base Renewal Fee (${cat.rate} × ${years}y):`;
-      document.getElementById("val-base").textContent = `Rs. ${baseFee.toLocaleString()}`;
-
-      // Fine row
-      const fineRow = document.getElementById("row-fine");
-      if (fine > 0) {
-        fineRow.style.display = "flex";
-        document.getElementById("val-fine").textContent = `Rs. ${fine.toLocaleString()}`;
-      } else {
-        fineRow.style.display = "none";
-      }
-
-      // Facilitator row
-      document.getElementById("row-facilitator").style.display = hasFacilitator ? "flex" : "none";
-      document.getElementById("val-facilitator").textContent = `Rs. ${facilitatorFee}`;
-
-      // Courier row
-      document.getElementById("row-courier").style.display = hasCourier ? "flex" : "none";
-      document.getElementById("val-courier").textContent = `Rs. ${courierFee}`;
-      document.getElementById("val-platform").textContent = `Rs. ${platformFee.toLocaleString()}`;
-
-      // Total
-      document.getElementById("val-total").textContent = `Rs. ${grandTotal.toLocaleString()} PKR`;
-
-      // 5. UPDATE ALL-YEARS (1 to 5) SCHEDULE GRID
-      renderAllYearsGrid({
-        cat,
-        maxYears,
-        activeYears: years,
-        fine,
-        facilitatorFee,
-        courierFee,
-        platformFee
-      });
-    }
-
-    // Render 1 to 5 years comparison grid
-    function renderAllYearsGrid(data) {
-      const grid = document.getElementById("all-years-grid");
-      grid.innerHTML = "";
-
-      for (let y = 1; y <= data.maxYears; y++) {
-        const yBase = data.cat.rate * y;
-        const yTotal = yBase + data.fine + data.facilitatorFee + data.courierFee + data.platformFee;
-        const isActive = (y === data.activeYears);
-
-        const card = document.createElement("div");
-        card.className = "year-card" + (isActive ? " active" : "");
-        card.onclick = () => setQuickYear(y);
-
-        const lblText = isUrdu ? `${y} سال` : `${y} Year${y > 1 ? 's' : ''}`;
-        const isBest = (y === data.maxYears);
-        const bestTag = isBest ? `<span class="year-card-tag">${isUrdu ? '⭐ تجویز کردہ' : '⭐ Best Value'}</span>` : '';
-
-        card.innerHTML = `
-          <div class="year-card-lbl">${lblText}</div>
-          <div class="year-card-val">Rs. ${yTotal.toLocaleString()}</div>
-          ${bestTag}
-        `;
-        grid.appendChild(card);
-      }
-    }
-
-    // Build formatted citizen quote text for all years
-    function generateCitizenQuoteText() {
-      const cat = resolveSelectedCategory();
-      const isInternational = document.getElementById("license-type").value === "international";
-      const maxYears = isInternational ? 3 : 5;
-
-      const hasFacilitator = document.getElementById("chk-facilitator").checked;
-      const facFee = hasFacilitator ? FEES.facilitator_dastak : 0;
-      const hasCourier = document.getElementById("chk-courier").checked;
-      const courFee = hasCourier ? FEES.courier : 0;
-      const platFee = systemFee();
-
-      // Fine from status
-      const fineRow = document.getElementById("row-fine");
-      const hasFine = fineRow && fineRow.style.display !== "none";
-      const fineAmount = hasFine ? parseInt(document.getElementById("val-fine").textContent.replace(/[^0-9]/g, ""), 10) : 0;
-      const statusText = document.getElementById("status-text").textContent;
-
-      if (isUrdu) {
-        let lines = [
-          `*پنجاب ڈرائیونگ لائسنس تجدید - غیر سرکاری تخمینہ (ادائیگی سے پہلے تصدیق کریں)*`,
-          `🚗 گاڑی کی کیٹیگری: ${cat.nameUr || cat.name}`,
-          `📅 لائسنس کی صورتحال: ${statusText}`,
-          `✅ شامل اخراجات: دستک (${hasFacilitator ? facFee + ' روپے' : 'شامل نہیں'}) | کوریئر (${hasCourier ? courFee + ' روپے' : 'شامل نہیں'}) | سسٹم (${platFee} روپے)`,
-          ``,
-          `*کل واجب الادا رقم سال کے حساب سے:*`
-        ];
-        for (let y = 1; y <= maxYears; y++) {
-          const tot = (cat.rate * y) + fineAmount + facFee + courFee + platFee;
-          const best = (y === maxYears) ? " (⭐ تجویز کردہ - کوریئر فیس کی بچت)" : "";
-          lines.push(`• ${y} سال: ${tot.toLocaleString()} روپے${best}`);
-        }
-        lines.push(``);
-        lines.push(`💳 ادائیگی کا طریقہ: جاز کیش، ایزی پیسہ یا بینک ایپ میں 17 ہندسوں کے PSID سے ادا کریں۔`);
-        lines.push(`غیر سرکاری تخمینہ • DLIMS / دستک سے تصدیق کریں`);
-        lines.push(`آن لائن کیلکولیٹر: https://itszeeshanrajput.github.io/dlims-fee-calculator/`);
-        return lines.join("\n");
-      } else {
-        let lines = [
-          `*PUNJAB DRIVING LICENSE RENEWAL - UNOFFICIAL ESTIMATE (verify before paying)*`,
-          `🚗 Vehicle Category: ${cat.name}`,
-          `📅 License Status: ${statusText}`,
-          `✅ Included: Dastak (${hasFacilitator ? 'Rs. ' + facFee : 'Excluded'}) | Courier (${hasCourier ? 'Rs. ' + courFee : 'Excluded'}) | System (Rs. ${platFee})`,
-          ``,
-          `*TOTAL PAYABLE (BY DURATION):*`
-        ];
-        for (let y = 1; y <= maxYears; y++) {
-          const tot = (cat.rate * y) + fineAmount + facFee + courFee + platFee;
-          const best = (y === maxYears) ? " (⭐ Recommended - Best Value)" : "";
-          lines.push(`• ${y} Year${y > 1 ? 's' : ''}:  Rs. ${tot.toLocaleString()}${best}`);
-        }
-        lines.push(``);
-        lines.push(`💳 Easy Payment: Pay via 17-digit PSID on JazzCash, EasyPaisa, or 1Bill Mobile Banking.`);
-        lines.push(`Unofficial estimate - verify on DLIMS Punjab / Dastak before paying`);
-        lines.push(`Verify anytime: https://itszeeshanrajput.github.io/dlims-fee-calculator/`);
-        return lines.join("\n");
-      }
-    }
-
-    // 1-Click Copy All Years Quote
-    function copyAllYearsQuote() {
-      const text = generateCitizenQuoteText();
-      navigator.clipboard.writeText(text).then(() => {
-        showToast(isUrdu ? "تمام سالوں کی کوٹیشن کاپی ہو گئی! شہری کو بھیجیں" : "All Years (1–5y) Quote copied! Ready to send to citizen.", "📋");
-      }).catch(() => {
-        prompt(isUrdu ? "کوٹیشن کاپی کریں:" : "Copy quote text:", text);
-      });
-    }
-
-    // 1-Click WhatsApp Share All Years Quote
-    function shareWhatsAppAllYears() {
-      const text = generateCitizenQuoteText();
-      const url = "https://wa.me/?text=" + encodeURIComponent(text);
-      window.open(url, "_blank");
-    }
-
-    // Helper to build selected single-year slip text (Urdu or English)
-    function getSelectedSlipText(isMarkdown) {
-      const catObj = resolveSelectedCategory();
-      const cat = isUrdu ? (catObj.nameUr || catObj.name) : catObj.name;
-      const years = document.getElementById("years").value;
-      const total = document.getElementById("val-total").textContent;
-      const base = document.getElementById("val-base").textContent;
-      const hasFine = document.getElementById("row-fine").style.display !== "none";
-      const fine = hasFine ? document.getElementById("val-fine").textContent : "Rs. 0";
-      const fac = document.getElementById("chk-facilitator").checked ? `Rs. ${FEES.facilitator_dastak}` : "Rs. 0";
-      const cour = document.getElementById("chk-courier").checked ? `Rs. ${FEES.courier}` : "Rs. 0";
-      const plat = `Rs. ${systemFee()}`;
-
-      const b = isMarkdown ? "*" : "";
-      if (isUrdu) {
-        return `${b}پنجاب ڈرائیونگ لائسنس تجدید فیس رسید${b}\n` +
-          `• کیٹیگری: ${cat}\n` +
-          `• تجدید کی مدت: ${years} سال\n` +
-          `• بنیادی فیس: ${base}\n` +
-          `• تاخیری جرمانہ: ${fine}\n` +
-          `• دستک فیسیلیٹیٹر: ${fac}\n` +
-          `• کوریئر ڈلیوری: ${cour}\n` +
-          `• سسٹم فیس: ${plat}\n` +
-          `${b}کل واجب الادا رقم: ${total}${b}\n\n` +
-          `ماخذ: https://dlims.punjab.gov.pk/fee_structure`;
-      }
-
-      return `${b}PUNJAB DRIVING LICENSE RENEWAL SUMMARY${b}\n` +
-        `• Category: ${cat}\n` +
-        `• Renewal Duration: ${years} Year(s)\n` +
-        `• Base Fee: ${base}\n` +
-        `• Late Fine: ${fine}\n` +
-        `• Dastak Facilitator: ${fac}\n` +
-        `• Courier Delivery: ${cour}\n` +
-        `• System Fee: ${plat}\n` +
-        `${b}TOTAL PAYABLE: ${total}${b}\n\n` +
-        `Calculated via: https://itszeeshanrajput.github.io/dlims-fee-calculator/`;
-    }
-
-    // Single selected year slip WhatsApp
-    function shareWhatsAppSingle() {
-      const text = getSelectedSlipText(true);
-      const url = "https://wa.me/?text=" + encodeURIComponent(text);
-      window.open(url, "_blank");
-    }
-
-    // Single selected year slip copy
-    function copyBreakdown() {
-      const txt = getSelectedSlipText(false);
-      navigator.clipboard.writeText(txt).then(() => {
-        showToast(isUrdu ? "منتخب شدہ سال کی رسید کاپی ہو گئی!" : "Selected Year Slip copied to clipboard!", "📄");
-      }).catch(() => {
-        prompt(isUrdu ? "رسید کاپی کریں:" : "Copy text:", txt);
-      });
-    }
-
-    // Floating Toast Handler
-    function showToast(msg, icon = "✅") {
-      const t = document.getElementById("toast");
-      if (!t) return;
-      document.getElementById("toast-icon").textContent = icon;
-      document.getElementById("toast-text").textContent = msg;
-      t.classList.add("show");
-      if (window.toastTimeout) clearTimeout(window.toastTimeout);
-      window.toastTimeout = setTimeout(() => {
-        t.classList.remove("show");
-      }, 2600);
-    }
-
-    function openPaymentGuide() {
-      document.getElementById("payment-modal").style.display = "flex";
-    }
-
-    function closePaymentGuide(e) {
-      if (!e || e.target.id === "payment-modal" || e.target.tagName === "BUTTON") {
-        document.getElementById("payment-modal").style.display = "none";
-      }
-    }
-
-    function toggleTheme() {
-      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-      if (isDark) {
-        document.documentElement.removeAttribute("data-theme");
-        document.getElementById("btn-theme").textContent = "🌙";
-      } else {
-        document.documentElement.setAttribute("data-theme", "dark");
-        document.getElementById("btn-theme").textContent = "☀️";
-      }
-    }
-
-    function toggleLanguage() {
-      isUrdu = !isUrdu;
-      document.body.classList.toggle("lang-ur", isUrdu);
-      document.getElementById("btn-lang").textContent = isUrdu ? "English" : "اردو";
-
-      const catPills = document.querySelectorAll("#quick-cat-pills .cat-pill");
-      const yearBtns = document.querySelectorAll("#years-pill-group .year-btn");
-
-      const textMap = isUrdu ? {
-        "ui-title": "پنجاب لائسنس اور وہیکل فیس کیلکولیٹر",
-        "ui-subtitle": "حکومت پنجاب • DLIMS، محکمہ ایکسائز اور FBR شیڈول",
-        "tab-license": "🪪 لائسنس تجدید",
-        "tab-veh-reg": "🚗 نئی گاڑی رجسٹریشن",
-        "tab-veh-transfer": "🔄 گاڑی ٹرانسفر",
-        "lbl-issue": "1. لائسنس جاری ہونے کی تاریخ (تاریخ اجراء)",
-        "lbl-expiry": "2. لائسنس کی معیاد ختم ہونے کی تاریخ (تاریخ تنسیخ)",
-        "lbl-type": "3. لائسنس کی قسم",
-        "lbl-cat": "4. گاڑی کی کیٹیگری اور کمبینیشن",
-        "lbl-custom-combo-header": "لائسنس پر درج تمام کیٹیگریز منتخب کریں (DLIMS کے مطابق سب سے بڑی کیٹیگری کا ریٹ لاگو ہوگا):",
-        "txt-cat-label": "لائسنس کیٹیگری:",
-        "lbl-years": "5. کتنے سال کے لیے تجدید کروانی ہے؟",
-        "lbl-fac-title": "دستک ڈور سٹیپ فیسیلیٹیٹر فیس (950 روپے)",
-        "lbl-cour-title": "سمارٹ کارڈ کورئیر ڈلیوری فیس (480 روپے)",
-        "lbl-all-years-title": "⚡ 1–5 سال کا مکمل فیس شیڈول (شہری کوٹیشن)",
-        "lbl-all-years-sub": "شہری کو بھیجنے کے لیے 1 کلک میں تمام سالوں کی فیس کاپی یا واٹس ایپ کریں۔",
-        "lbl-breakdown-title": "منتخب شدہ مدت کی فیس تفصیل اور کل رقم",
-        "txt-fine-label": "تاخیری تجدید جرمانہ:",
-        "txt-fac-label": "دستک ڈور سٹیپ فیسیلیٹیٹر فیس:",
-        "txt-cour-label": "کوریئر ڈلیوری فیس:",
-        "txt-plat-label": "سسٹم / پلیٹ فارم فیس (طے شدہ 0 روپے):",
-        "txt-total-label": "کل واجب الادا رقم:",
-        "lbl-reg-type": "1. گاڑی کی قسم",
-        "lbl-reg-cc": "2. انجن کی طاقت (CC)",
-        "lbl-reg-value": "3. انوائس / امپورٹ قیمت (روپے)",
-        "lbl-reg-filer": "4. FBR ٹیکس حیثیت (فائلر / نان فائلر)",
-        "lbl-reg-date": "5. انوائس / امپورٹ کی تاریخ (تاخیری جرمانہ)",
-        "lbl-reg-res-title": "نئی رجسٹریشن PSID تفصیل اور کل رقم",
-        "reg-txt-prov": "صوبائی رجسٹریشن فیس:",
-        "reg-txt-total": "کل واجب الادا رقم:",
-        "lbl-tr-type": "1. منتقل ہونے والی گاڑی کی قسم"
-      } : {
-        "ui-title": "Punjab License & Vehicle Fee Calculator",
-        "ui-subtitle": "Official DLIMS, Punjab Excise & FBR Fee Schedule",
-        "tab-license": "🪪 License Renewal",
-        "tab-veh-reg": "🚗 New Vehicle Reg",
-        "tab-veh-transfer": "🔄 Vehicle Transfer",
-        "lbl-issue": "1. License Issue Date (تاریخ اجراء)",
-        "lbl-expiry": "2. License Expiry Date (تاریخ تنسیخ)",
-        "lbl-type": "3. License Type",
-        "lbl-cat": "4. Vehicle Category & Combinations",
-        "lbl-custom-combo-header": "Select all categories printed on the license (Highest category rate applies per DLIMS rules):",
-        "txt-cat-label": "License Category:",
-        "lbl-years": "5. How many years do you want to renew?",
-        "lbl-fac-title": "Dastak Doorstep Facilitator Fee (Rs. 950)",
-        "lbl-cour-title": "Smart Card Courier Delivery Fee (Rs. 480)",
-        "lbl-all-years-title": "⚡ 1–5 Years Fee Comparison (شہری فیس کوٹیشن)",
-        "lbl-all-years-sub": "Tap any year to select, or copy all at once to send to the citizen.",
-        "lbl-breakdown-title": "Selected Duration Breakdown & Final Total",
-        "txt-fine-label": "Late Renewal Fine:",
-        "txt-fac-label": "Dastak Doorstep Facilitator Fee:",
-        "txt-cour-label": "Courier Delivery Fee:",
-        "txt-plat-label": "System / Platform Fee (default Rs. 0):",
-        "txt-total-label": "Total Payable Amount:",
-        "lbl-reg-type": "1. Vehicle Category (گاڑی کی قسم)",
-        "lbl-reg-cc": "2. Engine Capacity (CC)",
-        "lbl-reg-value": "3. Invoice / Import Value (PKR)",
-        "lbl-reg-filer": "4. FBR Tax Status (ATL Check)",
-        "lbl-reg-date": "5. Invoice / Import Date (Late Penalty)",
-        "lbl-reg-res-title": "New Registration PSID Breakdown & Total",
-        "reg-txt-prov": "Provincial Registration Fee:",
-        "reg-txt-total": "Total Registration Payable:",
-        "lbl-tr-type": "1. Vehicle Category (منتقل ہونے والی گاڑی)"
-      };
-
-      const htmlMap = isUrdu ? {
-        "btn-copy-all-mini": "<span>📋</span> تمام سال کاپی کریں",
-        "btn-wa-all-mini": "<span>📲</span> تمام سال واٹس ایپ",
-        "btn-action-wa-all": "<span>📲</span> تمام سال (1-5) واٹس ایپ",
-        "btn-action-copy-all": "<span>📋</span> تمام سال (1-5) کاپی کریں",
-        "btn-action-wa-single": "<span>💬</span> منتخب سال واٹس ایپ",
-        "btn-action-copy-single": "<span>📄</span> منتخب رسید کاپی کریں",
-        "btn-action-print": "<span>🖨️</span> پرنٹ رسید / چالان",
-        "btn-action-guide": "<span>💳</span> ادائیگی کا طریقہ (PSID)"
-      } : {
-        "btn-copy-all-mini": "<span>📋</span> Copy All (1–5y)",
-        "btn-wa-all-mini": "<span>📲</span> WhatsApp All",
-        "btn-action-wa-all": "<span>📲</span> WhatsApp All (1–5y)",
-        "btn-action-copy-all": "<span>📋</span> Copy All (1–5y) Quote",
-        "btn-action-wa-single": "<span>💬</span> WhatsApp Selected Slip",
-        "btn-action-copy-single": "<span>📄</span> Copy Selected Slip",
-        "btn-action-print": "<span>🖨️</span> Print Slip / Challan",
-        "btn-action-guide": "<span>💳</span> PSID Payment Guide"
-      };
-
-      Object.entries(textMap).forEach(([id, txt]) => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = txt;
-      });
-      Object.entries(htmlMap).forEach(([id, html]) => {
-        const el = document.getElementById(id);
-        if (el) el.innerHTML = html;
-      });
-
-      const pillLabels = isUrdu
-        ? ["🚗 کار / جیپ", "🏍️ بائیک", "🏍️+🚗 بائیک + کار", "🏍️+🚐 بائیک + ایل ٹی وی", "🚐 ایل ٹی وی", "🚛 ایچ ٹی وی", "🧩 کسٹم کمبینیشن"]
-        : ["🚗 Car/Jeep", "🏍️ Bike", "🏍️+🚗 Bike+Car", "🏍️+🚐 Bike+LTV", "🚐 LTV", "🚛 HTV", "🧩 Custom Combo"];
-      catPills.forEach((pill, i) => { if (pillLabels[i]) pill.textContent = pillLabels[i]; });
-
-      const yearLabels = isUrdu
-        ? ["1 سال", "2 سال", "3 سال", "4 سال", "5 سال ⭐"]
-        : ["1 Year", "2 Years", "3 Years", "4 Years", "5 Years ⭐"];
-      yearBtns.forEach((btn, i) => { if (yearLabels[i]) btn.textContent = yearLabels[i]; });
-
-      calculate();
-      calculateVehicleReg();
-      calculateVehicleTransfer();
-    }
-
-    // =========================================================================
-    // PUNJAB VEHICLE REGISTRATION & OWNERSHIP TRANSFER ENGINE (EXCISE + FBR)
-    // =========================================================================
-    const SEC_231B1_SLABS = [
-      [850, 0.005], [1000, 0.010], [1300, 0.015], [1600, 0.020],
-      [1800, 0.030], [2000, 0.050], [2500, 0.070], [3000, 0.090], [Infinity, 0.120]
-    ];
-
-    const SEC_231B2_SLABS = [
-      [850, 0], [1000, 5000], [1300, 7500], [1600, 12500],
-      [1800, 18750], [2000, 25000], [2500, 37500], [3000, 50000], [Infinity, 62500]
-    ];
-
-    const SEC_234_CAR_SLABS = [
-      [1000, 800, 10000], [1199, 1500, 18000], [1299, 1750, 20000],
-      [1499, 2500, 30000], [1599, 3750, 45000], [1999, 4500, 60000], [Infinity, 10000, 120000]
-    ];
-
-    function lookupSlab(val, slabs) {
-      for (const row of slabs) {
-        if (val <= row[0]) return row.length === 2 ? row[1] : row.slice(1);
-      }
-      const last = slabs[slabs.length - 1];
-      return last.length === 2 ? last[1] : last.slice(1);
-    }
-
-    function getDaysElapsed(dateStr) {
-      if (!dateStr) return 0;
-      const dt = new Date(dateStr + "T00:00:00");
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      return Math.max(0, Math.round((today.getTime() - dt.getTime()) / (1000 * 60 * 60 * 24)));
-    }
-
-    function getHPAFee(type, cc) {
-      if (type === "motorcycle" || type === "ev_bike") return 150;
-      if (cc <= 1000 && type !== "htv_ltv" && type !== "commercial" && type !== "tractor_com") return 1200;
-      if (cc <= 1800 || type === "htv_ltv" || type === "commercial" || type === "tractor_com") return 9075;
-      return 18150; // Note: Excise table displays 1,850 typo for >1800cc
-    }
-
-    function switchMode(mode) {
-      const tabs = {
-        "license": ["tab-license", "panel-license"],
-        "veh_reg": ["tab-veh-reg", "panel-veh-reg"],
-        "veh_transfer": ["tab-veh-transfer", "panel-veh-transfer"]
-      };
-      Object.entries(tabs).forEach(([k, [tabId, panelId]]) => {
-        const active = (k === mode);
-        document.getElementById(tabId).classList.toggle("active", active);
-        document.getElementById(panelId).classList.toggle("active", active);
-      });
-      if (mode === "veh_reg") calculateVehicleReg();
-      if (mode === "veh_transfer") calculateVehicleTransfer();
-    }
-
-    function syncPills(selector, attr, val) {
-      document.querySelectorAll(selector).forEach(p => {
-        p.classList.toggle("active", p.getAttribute(attr) === val);
-      });
-    }
-
-    function setToggleRow(rowId, valId, amount, labelSuffix) {
-      const row = document.getElementById(rowId);
-      if (!row) return;
-      row.style.display = amount > 0 ? "flex" : "none";
-      if (valId && amount > 0) {
-        document.getElementById(valId).textContent = `Rs. ${amount.toLocaleString()}${labelSuffix || ""}`;
-      }
-    }
-
-    function shareOrCopy(text, isWhatsApp, toastMsg, toastIcon) {
-      if (isWhatsApp) {
-        window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
-      } else {
-        navigator.clipboard.writeText(text).then(() => {
-          showToast(toastMsg, toastIcon);
-        }).catch(() => {
-          prompt("Copy text:", text);
-        });
-      }
-    }
-
-    // --- NEW VEHICLE REGISTRATION ---
-    function setRegTypePill(val) {
-      document.getElementById("reg-type").value = val;
-      onRegTypeChange();
-    }
-
-    function setRegCC(cc) {
-      document.getElementById("reg-cc").value = cc;
-      calculateVehicleReg();
-    }
-
-    function setRegValue(val) {
-      document.getElementById("reg-value").value = val;
-      calculateVehicleReg();
-    }
-
-    function setRegDelayDays(days) {
-      const d = new Date();
-      d.setDate(d.getDate() - days);
-      document.getElementById("reg-invoice-date").value = formatLocalDate(d);
-      calculateVehicleReg();
-    }
-
-    function onRegTypeChange() {
-      const type = document.getElementById("reg-type").value;
-      syncPills("#reg-cat-pills .cat-pill", "data-regcat", type);
-
-      const isEvCar = (type === "ev_car");
-      const isComm = (type === "commercial");
-      const showCC = !isEvCar && !isComm && type !== "tractor_agri" && type !== "tractor_com" && type !== "machinery";
-
-      document.getElementById("reg-cc-group").style.display = showCC ? "flex" : "none";
-      document.getElementById("reg-ev-group").style.display = isEvCar ? "flex" : "none";
-      document.getElementById("reg-weight-group").style.display = isComm ? "flex" : "none";
-
-      // Smart defaults when flipping between bike/car/tractor
-      const ccEl = document.getElementById("reg-cc");
-      const valEl = document.getElementById("reg-value");
-      if (type === "motorcycle" || type === "ev_bike") {
-        if (parseInt(ccEl.value, 10) > 250) ccEl.value = 125;
-        if (parseInt(valEl.value, 10) > 600000) valEl.value = 160000;
-      } else if (type === "car") {
-        if (parseInt(ccEl.value, 10) < 600) ccEl.value = 1300;
-        if (parseInt(valEl.value, 10) < 500000) valEl.value = 4500000;
-      } else if (type === "ev_car" && parseInt(valEl.value, 10) < 1000000) {
-        valEl.value = 6500000;
-      }
-
-      calculateVehicleReg();
-    }
-
-    function computeVehicleRegData() {
-      const type = document.getElementById("reg-type").value;
-      const cc = parseInt(document.getElementById("reg-cc").value, 10) || 1300;
-      const value = parseFloat(document.getElementById("reg-value").value) || 0;
-      const evKw = parseFloat(document.getElementById("reg-ev-kw").value) || 100;
-      const evKwh50 = document.getElementById("reg-ev-kwh50").checked;
-      const weight = parseInt(document.getElementById("reg-weight").value, 10) || 3000;
-      const isFiler = document.getElementById("reg-filer").value === "filer";
-      const delayDays = getDaysElapsed(document.getElementById("reg-invoice-date").value);
-
-      const whtPaid = document.getElementById("reg-chk-wht-paid").checked;
-      const cvtPaid = document.getElementById("reg-chk-cvt-paid").checked;
-      const includeToken = document.getElementById("reg-chk-token").checked;
-      const lump1000 = document.getElementById("reg-chk-lump1000").checked;
-      const isLeased = document.getElementById("reg-chk-leased").checked;
-      const hasPostal = document.getElementById("reg-chk-postal").checked;
-      const hasDvrs = document.getElementById("reg-chk-dvrs").checked;
-      const hasDastak = document.getElementById("reg-chk-dastak").checked;
-
-      // 1. Provincial Registration Fee
-      let provReg = 0;
-      const effCC = (type === "ev_car") ? Math.round(evKw * 18.77) : cc;
-      if (type === "machinery") {
-        provReg = 300;
-      } else if (type === "motorcycle" || type === "ev_bike") {
-        let base = cc <= 70 ? 1000 : cc <= 100 ? 1500 : cc <= 125 ? 2000 : cc <= 150 ? 2500 : Math.round(value * 0.02);
-        provReg = (type === "ev_bike") ? Math.round(base * 0.05) : base;
-      } else if (type === "rickshaw" || type === "tractor_agri" || type === "tractor_com" || type === "commercial") {
-        provReg = Math.round(value * 0.01);
-      } else {
-        const pct = effCC <= 1000 ? 0.01 : effCC <= 2000 ? 0.02 : 0.04;
-        const base = Math.round(value * pct);
-        provReg = (type === "ev_car") ? Math.round(base * 0.05) : base;
-      }
-
-      // 2. Late Registration Penalty
-      let latePenalty = 0;
-      if (type === "motorcycle" || type === "ev_bike" || type === "rickshaw") {
-        latePenalty = delayDays > 30 ? 500 : 0;
-      } else if (type === "tractor_agri") {
-        latePenalty = delayDays <= 180 ? 0 : delayDays <= 240 ? Math.round(provReg * 1.25) : delayDays <= 360 ? Math.round(provReg * 1.5) : Math.round(provReg * 2.0);
-      } else {
-        latePenalty = delayDays <= 60 ? 0 : delayDays <= 180 ? 2000 : 5000;
-      }
-
-      // 3. FBR Sec 231B(1)
-      let sec231b = 0;
-      const exempt231b = ["motorcycle", "ev_bike", "rickshaw", "tractor_agri", "tractor_com", "commercial", "machinery"].includes(type);
-      if (!whtPaid && !exempt231b) {
-        if (type === "ev_car") {
-          sec231b = value < 5000000 ? 0 : Math.round(value * (isFiler ? 0.03 : 0.09));
-        } else {
-          let r = lookupSlab(cc, SEC_231B1_SLABS);
-          if (!isFiler) r *= 3;
-          sec231b = Math.round(value * r);
-        }
-      }
-
-      // 4. Federal CVT (1% if >1300cc or EV >50 kWh)
-      let cvt = 0;
-      if (!cvtPaid) {
-        if ((type === "car" && cc > 1300) || (type === "ev_car" && evKwh50)) {
-          cvt = Math.round(value * 0.01);
-        }
-      }
-
-      // 5. Initial Token / LTT + Sec 234 + Prof. Tax
-      let provToken = 0, sec234 = 0, profTax = 0;
-      if (includeToken) {
-        if (type === "motorcycle") {
-          provToken = 1500;
-        } else if (type === "ev_bike") {
-          provToken = 15; // 99% EV exemption
-        } else if (type === "tractor_com") {
-          provToken = 2600;
-          sec234 = isFiler ? 7200 : 14400;
-          profTax = 200;
-        } else if (type === "rickshaw") {
-          provToken = 300;
-        } else if (type === "commercial") {
-          provToken = weight <= 4060 ? 1000 : weight <= 8120 ? 6600 : weight <= 12000 ? 12000 : weight <= 16000 ? 18000 : 24000;
-          sec234 = Math.round(weight * (isFiler ? 2.5 : 5.0));
-          profTax = 200;
-        } else if (type === "car" || type === "ev_car") {
-          const isEv = (type === "ev_car");
-          if (effCC <= 1000) {
-            provToken = isEv ? 200 : 20000;
-            if (!isEv) {
-              const [ann, ls] = lookupSlab(effCC, SEC_234_CAR_SLABS);
-              sec234 = (lump1000 ? ls : ann) * (isFiler ? 1 : 2);
-            }
-          } else {
-            let stdMvt = 0;
-            if (effCC <= 2000) {
-              const fl = effCC <= 1300 ? 1800 : effCC <= 1500 ? 6000 : 9000;
-              stdMvt = Math.max(Math.round(value * 0.003), fl);
-            } else {
-              const fl = effCC <= 2500 ? 12000 : 15000;
-              stdMvt = Math.max(Math.round(value * 0.004), fl);
-            }
-            provToken = isEv ? Math.round(stdMvt * 0.01) : stdMvt;
-            if (!isEv) {
-              const [ann] = lookupSlab(effCC, SEC_234_CAR_SLABS);
-              sec234 = ann * (isFiler ? 1 : 2);
-              profTax = 200;
-            }
-          }
-        }
-      }
-
-      const showLumpToggle = (type === "car" && cc <= 1000 && includeToken);
-      document.getElementById("reg-lump-row").style.display = showLumpToggle ? "flex" : "none";
-
-      const smartCard = 1300;
-      const hpa = isLeased ? getHPAFee(type, effCC) : 0;
-      const dvrsFee = hasDvrs ? ((type === "motorcycle" || type === "ev_bike" || type === "rickshaw") ? 500 : 2000) : 0;
-      const extras = (hasPostal ? 48 : 0) + dvrsFee + (hasDastak ? 950 : 0);
-      const platform = 15;
-      const total = provReg + smartCard + provToken + sec234 + profTax + sec231b + cvt + latePenalty + hpa + extras + platform;
-
-      return {
-        type, cc, effCC, weight, value, isFiler, delayDays,
-        provReg, smartCard, provToken, sec234, profTax, sec231b, cvt, latePenalty, hpa, extras, platform, total
-      };
-    }
-
-    function calculateVehicleReg() {
-      const d = computeVehicleRegData();
-      const statusBox = document.getElementById("reg-status-box");
-      const statusIcon = document.getElementById("reg-status-icon");
-      const statusText = document.getElementById("reg-status-text");
-
-      if (d.latePenalty > 0) {
-        statusBox.className = "status-msg status-fine";
-        statusIcon.textContent = "⚠️";
-        statusText.textContent = `Delayed ${d.delayDays} days: Late Registration Fine (+Rs. ${d.latePenalty.toLocaleString()}) applies.`;
-      } else {
-        statusBox.className = "status-msg status-valid";
-        statusIcon.textContent = "✓";
-        statusText.textContent = `Invoice date within grace window (${d.delayDays} days elapsed — Rs. 0 late penalty).`;
-      }
-
-      document.getElementById("reg-alert-114c").style.display = (!d.isFiler && d.value > 7000000) ? "flex" : "none";
-
-      document.getElementById("reg-val-prov").textContent = `Rs. ${d.provReg.toLocaleString()}`;
-      document.getElementById("reg-val-card").textContent = `Rs. ${d.smartCard.toLocaleString()}`;
-      setToggleRow("reg-row-token", "reg-val-token", d.provToken);
-      setToggleRow("reg-row-234", "reg-val-234", d.sec234);
-      document.getElementById("reg-row-prof").style.display = d.profTax > 0 ? "flex" : "none";
-      setToggleRow("reg-row-231b", "reg-val-231b", d.sec231b);
-      setToggleRow("reg-row-cvt", "reg-val-cvt", d.cvt);
-      setToggleRow("reg-row-late", "reg-val-late", d.latePenalty);
-      setToggleRow("reg-row-hpa", "reg-val-hpa", d.hpa);
-      setToggleRow("reg-row-extras", "reg-val-extras", d.extras);
-      document.getElementById("reg-val-total").textContent = `Rs. ${d.total.toLocaleString()} PKR`;
-    }
-
-    function buildVehicleRegQuoteText() {
-      const d = computeVehicleRegData();
-      const typeLabel = document.getElementById("reg-type").options[document.getElementById("reg-type").selectedIndex].text;
-      const specNote = (d.type === "ev_car") ? ` (${d.effCC}cc eq)`
-        : (d.type === "commercial") ? ` (${d.weight.toLocaleString()} kg)`
-        : (d.type === "car" || d.type === "motorcycle" || d.type === "ev_bike") ? ` (${d.cc}cc)`
-        : "";
-      const lines = [
-        `*PUNJAB NEW VEHICLE REGISTRATION QUOTE*`,
-        `• Vehicle: ${typeLabel}${specNote}`,
-        `• Value: Rs. ${d.value.toLocaleString()} | Status: ${d.isFiler ? "Active Filer (ATL)" : "Non-Filer (Off-ATL)"}`,
-        `• Provincial Reg Fee: Rs. ${d.provReg.toLocaleString()}`,
-        `• Smart Card: Rs. 1,300 | Gov Plate Fee: Rs. 0`,
-        d.provToken > 0 ? `• Initial Token / LTT: Rs. ${d.provToken.toLocaleString()}` : null,
-        d.sec234 > 0 ? `• FBR Sec 234 Tax: Rs. ${d.sec234.toLocaleString()}` : null,
-        d.profTax > 0 ? `• Professional Tax: Rs. 200` : null,
-        d.sec231b > 0 ? `• FBR Sec 231B(1) WHT: Rs. ${d.sec231b.toLocaleString()}` : null,
-        d.cvt > 0 ? `• Federal CVT (1%): Rs. ${d.cvt.toLocaleString()}` : null,
-        d.latePenalty > 0 ? `• Late Reg Penalty: Rs. ${d.latePenalty.toLocaleString()}` : null,
-        d.hpa > 0 ? `• HPA Lease Fee: Rs. ${d.hpa.toLocaleString()}` : null,
-        d.extras > 0 ? `• Add-ons (Post/DVRS/Dastak): Rs. ${d.extras.toLocaleString()}` : null,
-        `• ePay Platform Fee: Rs. 15`,
-        `*TOTAL PAYABLE: Rs. ${d.total.toLocaleString()} PKR*`,
-        ``,
-        `Note: Standard number plates are purchased privately (Rs. 0 Excise fee).`,
-        `Source: Punjab Excise & FBR | https://itszeeshanrajput.github.io/dlims-fee-calculator/`
-      ].filter(Boolean);
-      return lines.join("\n");
-    }
-
-    function copyVehicleRegQuote() {
-      shareOrCopy(buildVehicleRegQuoteText(), false, "New Registration Quote copied!", "📋");
-    }
-
-    function shareVehicleRegWhatsApp() {
-      shareOrCopy(buildVehicleRegQuoteText(), true);
-    }
-
-    // --- VEHICLE OWNERSHIP TRANSFER ---
-    function setTrTypePill(val) {
-      document.getElementById("tr-type").value = val;
-      onTransferTypeChange();
-    }
-
-    function setTrCC(cc) {
-      document.getElementById("tr-cc").value = cc;
-      calculateVehicleTransfer();
-    }
-
-    function setTrDelayDays(days) {
-      const d = new Date();
-      d.setDate(d.getDate() - days);
-      document.getElementById("tr-sale-date").value = formatLocalDate(d);
-      calculateVehicleTransfer();
-    }
-
-    function onTransferTypeChange() {
-      const type = document.getElementById("tr-type").value;
-      syncPills("#tr-cat-pills .cat-pill", "data-trcat", type);
-
-      const isEvCar = (type === "ev_car");
-      const showCC = (type === "car" || type === "motorcycle");
-      document.getElementById("tr-cc-group").style.display = showCC ? "flex" : "none";
-      document.getElementById("tr-ev-group").style.display = isEvCar ? "flex" : "none";
-
-      if (type === "motorcycle" && parseInt(document.getElementById("tr-cc").value, 10) > 250) {
-        document.getElementById("tr-cc").value = 125;
-      } else if (type === "car" && parseInt(document.getElementById("tr-cc").value, 10) < 600) {
-        document.getElementById("tr-cc").value = 1300;
-      }
-      calculateVehicleTransfer();
-    }
-
-    function computeVehicleTransferData() {
-      const type = document.getElementById("tr-type").value;
-      const cc = parseInt(document.getElementById("tr-cc").value, 10) || 1300;
-      const evKw = parseFloat(document.getElementById("tr-ev-kw").value) || 100;
-      const evValue = parseFloat(document.getElementById("tr-ev-value").value) || 0;
-      const age = parseInt(document.getElementById("tr-age").value, 10) || 0;
-      const isFiler = document.getElementById("tr-filer").value === "filer";
-      const delayDays = getDaysElapsed(document.getElementById("tr-sale-date").value);
-      const bioMode = document.getElementById("tr-biometric").value;
-
-      const hasToForm = document.getElementById("tr-chk-to").checked;
-      const isPreReg = document.getElementById("tr-chk-prereg").checked;
-      const isLeased = document.getElementById("tr-chk-leased").checked;
-      const hasPostal = document.getElementById("tr-chk-postal").checked;
-      const hasDastak = document.getElementById("tr-chk-dastak").checked;
-
-      const effCC = (type === "ev_car") ? Math.round(evKw * 18.77) : cc;
-
-      // 1. Provincial Transfer Fee
-      let provTransfer = 4540;
-      if (type === "motorcycle") provTransfer = 910;
-      else if (type === "htv_ltv") provTransfer = 9075;
-      else if (type === "rickshaw" || effCC <= 1000) provTransfer = 4540;
-      else if (effCC <= 1800) provTransfer = 9075;
-      else provTransfer = 18150;
-
-      // 2. Lifetime Token Tax Transfer Re-application (< 10 yrs)
-      let lttTransfer = 0;
-      if (age < 10) {
-        const f10 = Math.max(0, 1 - 0.10 * age);
-        if (type === "motorcycle") lttTransfer = Math.round(1500 * f10);
-        else if (type === "car" && effCC <= 1000) lttTransfer = Math.round(20000 * f10);
-      }
-
-      // 3. FBR Sec 231B(2) / (2A)
-      let sec231b = 0;
-      let whtPctLabel = "0%";
-      if (type !== "motorcycle" && type !== "rickshaw" && type !== "htv_ltv") {
-        if (isPreReg) {
-          const basePre = effCC <= 1000 ? 100000 : effCC <= 2000 ? 200000 : 400000;
-          sec231b = isFiler ? basePre : basePre * 3;
-          whtPctLabel = "Pre-Reg 90d";
-        } else if (type === "car" && cc <= 850) {
-          whtPctLabel = "Exempt <=850cc";
-        } else if (age < 5) {
-          let baseWht = (type === "ev_car") ? (evValue >= 5000000 ? 20000 : 0) : lookupSlab(cc, SEC_231B2_SLABS);
-          if (!isFiler) baseWht *= 3;
-          const taper = Math.max(0, 1 - 0.10 * age);
-          sec231b = Math.round(baseWht * taper);
-          whtPctLabel = (type === "ev_car" && evValue < 5000000) ? "EV <5M Exempt" : `${Math.round(taper * 100)}%`;
-        } else {
-          whtPctLabel = ">5 Yrs Exempt";
-        }
-      }
-
-      // 4. Rule 47(3) Late Transfer Penalty
-      let latePenalty = 0;
-      if (delayDays > 30) {
-        if (type === "motorcycle") {
-          latePenalty = delayDays <= 60 ? 1000 : delayDays <= 90 ? 2000 : 4000;
-        } else {
-          latePenalty = delayDays <= 60 ? 10000 : delayDays <= 90 ? 20000 : 30000;
-        }
-      }
-
-      const smartCard = 1300;
-      const toForm = hasToForm ? 300 : 0;
-      const bioFee = (bioMode === "esahulat") ? 300 : 0;
-      const hpa = isLeased ? getHPAFee(type, effCC) : 0;
-      const extras = (hasPostal ? 48 : 0) + (hasDastak ? 950 : 0);
-      const platform = 15;
-      const total = provTransfer + smartCard + toForm + lttTransfer + sec231b + latePenalty + bioFee + hpa + extras + platform;
-
-      return {
-        type, cc, effCC, age, isFiler, delayDays, whtPctLabel,
-        provTransfer, smartCard, toForm, lttTransfer, sec231b, latePenalty, bioFee, hpa, extras, platform, total
-      };
-    }
-
-    function calculateVehicleTransfer() {
-      const d = computeVehicleTransferData();
-      const statusBox = document.getElementById("tr-status-box");
-      const statusIcon = document.getElementById("tr-status-icon");
-      const statusText = document.getElementById("tr-status-text");
-
-      if (d.delayDays > 120) {
-        statusBox.className = "status-msg status-severe";
-        statusIcon.textContent = "🚨";
-        statusText.textContent = `Delayed ${d.delayDays} days (>120d): Maximum Rule 47(3) Fine (Rs. ${d.latePenalty.toLocaleString()}) + Seller/Buyer Biometric Expires!`;
-      } else if (d.latePenalty > 0) {
-        statusBox.className = "status-msg status-fine";
-        statusIcon.textContent = "⚠️";
-        statusText.textContent = `Delayed ${d.delayDays} days: Rule 47(3) Late Transfer Fine (+Rs. ${d.latePenalty.toLocaleString()}) applies.`;
-      } else {
-        statusBox.className = "status-msg status-valid";
-        statusIcon.textContent = "✓";
-        statusText.textContent = `Within 30-day statutory window (${d.delayDays} days elapsed — Rs. 0 late penalty).`;
-      }
-
-      document.getElementById("tr-val-prov").textContent = `Rs. ${d.provTransfer.toLocaleString()}`;
-      document.getElementById("tr-val-card").textContent = `Rs. ${d.smartCard.toLocaleString()}`;
-      setToggleRow("tr-row-to", "tr-val-to", d.toForm);
-      setToggleRow("tr-row-ltt", "tr-val-ltt", d.lttTransfer);
-      document.getElementById("tr-txt-231b-lbl").textContent = `FBR Sec 231B(2) WHT (${d.whtPctLabel}):`;
-      document.getElementById("tr-val-231b").textContent = `Rs. ${d.sec231b.toLocaleString()}`;
-      setToggleRow("tr-row-late", "tr-val-late", d.latePenalty);
-      setToggleRow("tr-row-bio", "tr-val-bio", d.bioFee);
-      setToggleRow("tr-row-hpa", "tr-val-hpa", d.hpa);
-      setToggleRow("tr-row-extras", "tr-val-extras", d.extras);
-      document.getElementById("tr-val-total").textContent = `Rs. ${d.total.toLocaleString()} PKR`;
-    }
-
-    function buildVehicleTransferQuoteText() {
-      const d = computeVehicleTransferData();
-      const typeLabel = document.getElementById("tr-type").options[document.getElementById("tr-type").selectedIndex].text;
-      const specNote = (d.type === "ev_car") ? ` (${d.effCC}cc eq)`
-        : (d.type === "car" || d.type === "motorcycle") ? ` (${d.cc}cc)`
-        : "";
-      const lines = [
-        `*PUNJAB VEHICLE OWNERSHIP TRANSFER QUOTE*`,
-        `• Vehicle: ${typeLabel}${specNote}`,
-        `• Age: ${d.age >= 10 ? "10+ Years" : d.age + " Year(s)"} | Buyer: ${d.isFiler ? "Active Filer (ATL)" : "Non-Filer (Off-ATL)"}`,
-        `• Provincial Transfer Fee: Rs. ${d.provTransfer.toLocaleString()}`,
-        `• Smart Card: Rs. 1,300`,
-        d.toForm > 0 ? `• Form T.O. / Transfer Deed: Rs. ${d.toForm.toLocaleString()}` : null,
-        d.lttTransfer > 0 ? `• Lifetime Token Re-application (LTT): Rs. ${d.lttTransfer.toLocaleString()}` : null,
-        `• FBR Sec 231B(2) Tax (${d.whtPctLabel}): Rs. ${d.sec231b.toLocaleString()}`,
-        d.latePenalty > 0 ? `• Rule 47(3) Late Transfer Fine: Rs. ${d.latePenalty.toLocaleString()}` : null,
-        d.bioFee > 0 ? `• NADRA e-Sahulat Biometrics (2x): Rs. ${d.bioFee.toLocaleString()}` : `• NADRA Pak-ID Biometrics: Rs. 0`,
-        d.hpa > 0 ? `• HPA Lease Fee: Rs. ${d.hpa.toLocaleString()}` : null,
-        d.extras > 0 ? `• Add-ons (Post/Dastak): Rs. ${d.extras.toLocaleString()}` : null,
-        `• ePay Platform Fee: Rs. 15`,
-        `*TOTAL PAYABLE: Rs. ${d.total.toLocaleString()} PKR*`,
-        ``,
-        `Source: Punjab Excise & FBR | https://itszeeshanrajput.github.io/dlims-fee-calculator/`
-      ].filter(Boolean);
-      return lines.join("\n");
-    }
-
-    function copyVehicleTransferQuote() {
-      shareOrCopy(buildVehicleTransferQuoteText(), false, "Ownership Transfer Quote copied!", "📋");
-    }
-
-    function shareVehicleTransferWhatsApp() {
-      shareOrCopy(buildVehicleTransferQuoteText(), true);
-    }
-
-    window.addEventListener("DOMContentLoaded", init);
-  </script>
+  }
+  updateSticky();
+}
+function syncTransfer(){
+  if(!DATA)return;
+  const type=$("tr-type").value;
+  $("tr-cc-wrap").hidden=["ev_car","ev_bike","rickshaw","tractor_agri","tractor_com","commercial"].includes(type);
+  $("tr-ev-wrap").hidden=type!=="ev_car";
+  const o={type,cc:intVal("tr-cc")??0,isFiler:$("tr-filer").value==="filer",
+    age:intVal("tr-age"),delayDays:intVal("tr-delay"),evKw:numVal("tr-ev-kw")??100,
+    evValue:numVal("tr-ev-value")??0,biometric:$("tr-biometric").value,
+    ...checkVals(TR_CHECKS,"tr")};
+  let r=null,err="";
+  const needsCc=["car","motorcycle","htv_ltv"].includes(type);
+  if(o.age===null||o.delayDays===null||(needsCc&&intVal("tr-cc")===null)
+     ||(type==="ev_car"&&(numVal("tr-ev-kw")===null||numVal("tr-ev-value")===null)))
+    err=t("enterValid");
+  else{try{r=vehicleTransferCalc(o);}catch(e){err=t("enterValid");}}
+  lastTransfer=r;
+  $("tr-error").textContent=err;$("tr-error").className="err"+(err?" show":"");
+  $("tr-result").hidden=!r;
+  if(r)renderRows("tr-rows",[[t("rProvTr"),r.provincial_transfer_fee],[t("rCard"),r.smart_card_fee],
+    [t("rTo"),r.to_form_fee],[t("rLtt"),r.ltt_transfer_fee],[t("r231b2"),r.sec_231b_fee],
+    [t("rLate"),r.late_penalty],[t("rBio"),r.biometric_fee],[t("rHpa"),r.hpa_fee],
+    [t("rPostal"),r.postal_fee],[t("rDastak"),r.dastak_fee],[t("rPlatform"),r.platform_fee]],r.total_fee);
+  updateSticky();
+}
+function vehicleQuote(title,r,pairs){
+  const lines=["*"+title+" — "+t("disclaimer")+"*",t("quoteCalc")+": "+todayISO(),""];
+  for(const[label,amt]of pairs)if(amt!==0)lines.push(label+": "+fmt(amt));
+  lines.push(t("total")+": "+fmt(r.total_fee),"",t("psidBody"),t("notChallan"));
+  return lines.join("\n");
+}
+/* ---- shell: language, tabs, persistence, load ---- */
+function updateSticky(){
+  const el=$("sticky-total");
+  const r=tab==="licence"?lastLicence:tab==="reg"?lastReg:lastTransfer;
+  const total=r?(tab==="licence"?r.total:r.total_fee):null;
+  if(total===null){el.textContent=t("totalEmpty");el.className="val empty";}
+  else{el.textContent=fmt(total);el.className="val";el.dir="ltr";}
+}
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang==="ur"?"rtl":"ltr";
+  document.title=t("title")+" — "+(lang==="ur"?"غیر سرکاری تخمینہ":"Unofficial Estimate");
+  document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=t(el.dataset.i18n);});
+  $("lang-btn").textContent=lang==="ur"?"English":"اردو";
+  if(DATA){
+    $("rates-line").textContent=t("rates",{d:DATA.rates_verified||DATA.source_retrieved,t:todayISO()});
+    buildTypeOptions("reg-type",VEHICLE_TYPES.reg);
+    buildTypeOptions("tr-type",VEHICLE_TYPES.transfer);
+    buildChecks("reg-checks",REG_CHECKS,"reg");
+    buildChecks("tr-checks",TR_CHECKS,"tr");
+    syncLicence();syncReg();syncTransfer();
+  }else{
+    $("loading").textContent=t("loading");
+    updateSticky();
+  }
+}
+function switchTab(name){
+  tab=name;
+  for(const n of["licence","reg","transfer"]){
+    $("tab-"+n).setAttribute("aria-selected",n===name?"true":"false");
+    $("panel-"+n).hidden=n!==name;
+  }
+  updateSticky();
+}
+function saveState(){
+  try{localStorage.setItem("dlims.v2",JSON.stringify({lang,...state}));}catch(e){}
+  try{
+    const q=new URLSearchParams();
+    if(state.parts.length)q.set("cat",state.parts.join("+"));
+    if(state.expiry)q.set("expiry",state.expiry);
+    q.set("years",state.years);q.set("channel",state.channel);
+    q.set("courier",state.courier?"1":"0");q.set("duplicate",state.duplicate?"1":"0");
+    if(state.intl)q.set("intl","1");
+    history.replaceState(null,"","?"+q.toString());
+  }catch(e){}
+}
+function restoreState(){
+  let saved=null;
+  try{saved=JSON.parse(localStorage.getItem("dlims.v2")||"null");}catch(e){}
+  if(saved&&typeof saved==="object"){
+    if(saved.lang==="ur"||saved.lang==="en")lang=saved.lang;
+    if(Array.isArray(saved.parts))state.parts=saved.parts.filter(p=>DATA.base_categories[p]);
+    if(typeof saved.expiry==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(saved.expiry))state.expiry=saved.expiry;
+    if(Number.isInteger(saved.years)&&saved.years>=1&&saved.years<=5)state.years=saved.years;
+    if(saved.channel==="dastak"||saved.channel==="centre")state.channel=saved.channel;
+    for(const k of["courier","duplicate","intl"])if(typeof saved[k]==="boolean")state[k]=saved[k];
+  }else if((navigator.language||"").startsWith("ur"))lang="ur";
+  const q=new URLSearchParams(location.search); // shareable link wins over saved
+  if(q.get("cat")){try{state.parts=resolveParts(DATA,q.get("cat"));}catch(e){}}
+  if(q.get("expiry")&&/^\d{4}-\d{2}-\d{2}$/.test(q.get("expiry")))state.expiry=q.get("expiry");
+  const y=Number(q.get("years"));if(Number.isInteger(y)&&y>=1&&y<=5)state.years=y;
+  if(q.get("channel")==="dastak"||q.get("channel")==="centre")state.channel=q.get("channel");
+  if(q.get("courier")==="0"||q.get("courier")==="1")state.courier=q.get("courier")==="1";
+  if(q.get("duplicate")==="0"||q.get("duplicate")==="1")state.duplicate=q.get("duplicate")==="1";
+  if(q.get("intl")==="1")state.intl=true;
+  if(state.intl&&state.years>3)state.years=3;
+  if(state.parts.length&&!TILES.some(p=>JSON.stringify([...p].sort())===JSON.stringify([...state.parts].sort())))
+    state.moreOpen=true;
+}
+function wire(){
+  $("lang-btn").onclick=()=>{lang=lang==="ur"?"en":"ur";applyLang();saveState();};
+  for(const n of["licence","reg","transfer"])$("tab-"+n).onclick=()=>switchTab(n);
+  $("expiry").onchange=e=>{state.expiry=e.target.value;syncLicence();};
+  $("intl").onchange=e=>{state.intl=e.target.checked;if(state.intl&&state.years>3)state.years=3;syncLicence();};
+  $("courier").onchange=e=>{state.courier=e.target.checked;syncLicence();};
+  $("duplicate").onchange=e=>{state.duplicate=e.target.checked;syncLicence();};
+  $("ch-dastak").onclick=()=>{state.channel="dastak";syncLicence();};
+  $("ch-centre").onclick=()=>{state.channel="centre";syncLicence();};
+  $("btn-wa").onclick=()=>{if(lastLicence)window.open("https://wa.me/?text="+encodeURIComponent(quoteText()),"_blank");};
+  $("btn-copy").onclick=e=>{if(lastLicence)copyText(quoteText(),e.currentTarget);};
+  $("btn-print").onclick=()=>{
+    const r=lastLicence;if(!r)return;
+    printSlip(t("title"),[[t("baseFee",{r:fmt(r.rate),y:r.years,yw:r.years===1?t("year"):t("years")}),r.base],
+      [t("fine"),r.fine],[t("duplicateFee"),r.duplicate],[t("dastakFee"),r.facilitator],
+      [t("courierFee"),r.courier]],r.total,
+      r.parts.map(catName).join(" + ")+" · "+t("quoteExpiry")+": "+r.expiry+" · "+statusText(r));
+  };
+  for(const id of["reg-type","reg-cc","reg-ev-kw","reg-ev-kwh50","reg-weight","reg-value","reg-filer","reg-delay"])
+    $(id).addEventListener("input",syncReg),$(id).addEventListener("change",syncReg);
+  for(const id of["tr-type","tr-cc","tr-ev-kw","tr-ev-value","tr-age","tr-filer","tr-delay","tr-biometric"])
+    $(id).addEventListener("input",syncTransfer),$(id).addEventListener("change",syncTransfer);
+  $("reg-copy").onclick=e=>{if(lastReg)copyText(vehicleQuote(t("tabReg"),lastReg,
+    [[t("rProvReg"),lastReg.provincial_reg_fee],[t("rCard"),lastReg.smart_card_fee],
+     [t("rToken"),lastReg.provincial_token_fee],[t("r234"),lastReg.sec_234_fee],
+     [t("r231b1"),lastReg.sec_231b_fee],[t("rCvt"),lastReg.cvt_fee],[t("rLate"),lastReg.late_penalty],
+     [t("rHpa"),lastReg.hpa_fee],[t("rPlatform"),lastReg.platform_fee]]),e.currentTarget);};
+  $("tr-copy").onclick=e=>{if(lastTransfer)copyText(vehicleQuote(t("tabTransfer"),lastTransfer,
+    [[t("rProvTr"),lastTransfer.provincial_transfer_fee],[t("rCard"),lastTransfer.smart_card_fee],
+     [t("rLtt"),lastTransfer.ltt_transfer_fee],[t("r231b2"),lastTransfer.sec_231b_fee],
+     [t("rLate"),lastTransfer.late_penalty],[t("rHpa"),lastTransfer.hpa_fee],
+     [t("rPlatform"),lastTransfer.platform_fee]]),e.currentTarget);};
+  $("reg-print").onclick=()=>{if(lastReg)printSlip(t("tabReg"),
+    [[t("rProvReg"),lastReg.provincial_reg_fee],[t("rCard"),lastReg.smart_card_fee],
+     [t("rToken"),lastReg.provincial_token_fee],[t("r234"),lastReg.sec_234_fee],
+     [t("r231b1"),lastReg.sec_231b_fee],[t("rCvt"),lastReg.cvt_fee],
+     [t("rLate"),lastReg.late_penalty],[t("rHpa"),lastReg.hpa_fee],
+     [t("rPlatform"),lastReg.platform_fee]],lastReg.total_fee,"");};
+  $("tr-print").onclick=()=>{if(lastTransfer)printSlip(t("tabTransfer"),
+    [[t("rProvTr"),lastTransfer.provincial_transfer_fee],[t("rCard"),lastTransfer.smart_card_fee],
+     [t("rLtt"),lastTransfer.ltt_transfer_fee],[t("r231b2"),lastTransfer.sec_231b_fee],
+     [t("rLate"),lastTransfer.late_penalty],[t("rHpa"),lastTransfer.hpa_fee],
+     [t("rPlatform"),lastTransfer.platform_fee]],lastTransfer.total_fee,"");};
+  $("reset").onclick=()=>{
+    try{localStorage.removeItem("dlims.v2");}catch(e){}
+    state={parts:[],expiry:"",years:5,channel:"dastak",courier:true,duplicate:false,intl:false,moreOpen:false};
+    history.replaceState(null,"",location.pathname);
+    syncLicence();
+  };
+}
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
+  navigator.serviceWorker.register("./sw.js").catch(e=>console.warn("SW registration failed",e));
+}
+(async function init(){
+  wire();applyLang();
+  try{
+    const ctrl=new AbortController();
+    const timer=setTimeout(()=>ctrl.abort(),6000);
+    const res=await fetch("./dlims_fee_data.json",{signal:ctrl.signal,cache:"no-cache"});
+    clearTimeout(timer);
+    if(!res.ok)throw new Error("HTTP "+res.status);
+    DATA=await res.json();
+    if(!DATA.base_categories||!DATA.fees)throw new Error("bad fee data");
+  }catch(e){
+    $("loading").hidden=true;
+    const err=$("load-error");err.textContent=t("loadError");err.className="err show";
+    updateSticky();return;
+  }
+  restoreState();
+  $("loading").hidden=true;$("app").hidden=false;
+  applyLang();
+})();
+</script>
 </body>
 </html>
