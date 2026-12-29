@@ -82,7 +82,7 @@
       "renewal_fee_1yr": 450,
       "fine_1_to_3m": 225,
       "fine_3m_to_1y": 450,
-      "fine_over_1y": 1125,
+      "fine_per_full_year_overdue": 1125,
       "courier_fee": 480,
       "total_without_fine": 930
     },
@@ -91,7 +91,7 @@
       "renewal_fee_1yr": 1400,
       "fine_1_to_3m": 700,
       "fine_3m_to_1y": 1400,
-      "fine_over_1y": 3500,
+      "fine_per_full_year_overdue": 3500,
       "courier_fee": 480,
       "total_without_fine": 1880
     },
@@ -100,7 +100,7 @@
       "renewal_fee_1yr": 400,
       "fine_1_to_3m": 200,
       "fine_3m_to_1y": 400,
-      "fine_over_1y": 1000,
+      "fine_per_full_year_overdue": 1000,
       "courier_fee": 480,
       "total_without_fine": 880
     },
@@ -109,7 +109,7 @@
       "renewal_fee_1yr": 1350,
       "fine_1_to_3m": 675,
       "fine_3m_to_1y": 1350,
-      "fine_over_1y": 3375,
+      "fine_per_full_year_overdue": 3375,
       "courier_fee": 480,
       "total_without_fine": 1830
     },
@@ -118,7 +118,7 @@
       "renewal_fee_1yr": 1350,
       "fine_1_to_3m": 675,
       "fine_3m_to_1y": 1350,
-      "fine_over_1y": 3375,
+      "fine_per_full_year_overdue": 3375,
       "courier_fee": 480,
       "total_without_fine": 1830
     },
@@ -127,7 +127,7 @@
       "renewal_fee_1yr": 1350,
       "fine_1_to_3m": 675,
       "fine_3m_to_1y": 1350,
-      "fine_over_1y": 3375,
+      "fine_per_full_year_overdue": 3375,
       "courier_fee": 480,
       "total_without_fine": 1830
     },
@@ -136,7 +136,7 @@
       "renewal_fee_1yr": 1850,
       "fine_1_to_3m": 925,
       "fine_3m_to_1y": 1850,
-      "fine_over_1y": 4625,
+      "fine_per_full_year_overdue": 4625,
       "courier_fee": 480,
       "total_without_fine": 2330
     },
@@ -145,7 +145,7 @@
       "renewal_fee_1yr": 1850,
       "fine_1_to_3m": 925,
       "fine_3m_to_1y": 1850,
-      "fine_over_1y": 4625,
+      "fine_per_full_year_overdue": 4625,
       "courier_fee": 480,
       "total_without_fine": 2330
     },
@@ -154,7 +154,7 @@
       "renewal_fee_1yr": 1850,
       "fine_1_to_3m": 925,
       "fine_3m_to_1y": 1850,
-      "fine_over_1y": 4625,
+      "fine_per_full_year_overdue": 4625,
       "courier_fee": 480,
       "total_without_fine": 2330
     },
@@ -163,7 +163,7 @@
       "renewal_fee_1yr": 1850,
       "fine_1_to_3m": 925,
       "fine_3m_to_1y": 1850,
-      "fine_over_1y": 4625,
+      "fine_per_full_year_overdue": 4625,
       "courier_fee": 480,
       "total_without_fine": 2330
     },
@@ -172,7 +172,7 @@
       "renewal_fee_1yr": 1850,
       "fine_1_to_3m": 925,
       "fine_3m_to_1y": 1850,
-      "fine_over_1y": 4625,
+      "fine_per_full_year_overdue": 4625,
       "courier_fee": 480,
       "total_without_fine": 2330
     },
@@ -181,7 +181,7 @@
       "renewal_fee_1yr": 1850,
       "fine_1_to_3m": 925,
       "fine_3m_to_1y": 1850,
-      "fine_over_1y": 4625,
+      "fine_per_full_year_overdue": 4625,
       "courier_fee": 480,
       "total_without_fine": 2330
     },
@@ -190,16 +190,17 @@
       "renewal_fee_1yr": 1850,
       "fine_1_to_3m": 925,
       "fine_3m_to_1y": 1850,
-      "fine_over_1y": 4625,
+      "fine_per_full_year_overdue": 4625,
       "courier_fee": 480,
       "total_without_fine": 2330
     },
     {
       "category": "Tractor Agri",
-      "renewal_fee_1yr": 980,
+      "renewal_fee_1yr": 950,
+      "note": "Official DLIMS page prints 980 for this row, but its fines (475/950/2375) and total_without_fine (1430 = 950+480) are all based on 950; aligned to 950 here - verify this category before paying.",
       "fine_1_to_3m": 475,
       "fine_3m_to_1y": 950,
-      "fine_over_1y": 2375,
+      "fine_per_full_year_overdue": 2375,
       "courier_fee": 480,
       "total_without_fine": 1430
     },
@@ -208,7 +209,7 @@
       "renewal_fee_1yr": 0,
       "fine_1_to_3m": 0,
       "fine_3m_to_1y": 0,
-      "fine_over_1y": 0,
+      "fine_per_full_year_overdue": 0,
       "courier_fee": 480,
       "total_without_fine": 480
     }
@@ -426,5 +427,102 @@
       "total_3yr_fee": 0,
       "total_3yr_with_courier": 480
     }
-  ]
+  ],
+  "source_retrieved": "unknown (rates recorded in repo before 2026-12-29; re-verify against source_url before relying on them)",
+  "disclaimer": "Unofficial estimator, not affiliated with Government of Punjab/DLIMS. Fees change by notification/finance act; confirm at source_url or the licensing office before paying.",
+  "fees": {
+    "courier": 480,
+    "facilitator_dastak": 950,
+    "system": 0,
+    "platform": 0,
+    "system_fee_note": "Default Rs. 0: the verified official calculation showed system fee 0. Dastak listings report a Rs. 15 platform fee for driving-licence services, so it is channel-dependent - opt in explicitly (CLI --system-fee 15 / API system_fee=15) if your channel charges it; never assume it.",
+    "learner_per_category": 500
+  },
+  "fine_model": {
+    "description": "Late fine ACCUMULATES per full calendar year overdue; it is NOT capped at 250%. fine = full_calendar_years_overdue x 250% of annual fee + remainder band for days after the last expiry anniversary. Annual fee is the highest category in any combination.",
+    "full_year_percent": 250,
+    "remainder_bands": [
+      {"remainder_days": "0-30", "percent_of_annual": 0, "note": "first month exempt, including after each anniversary"},
+      {"remainder_days": "31-90", "percent_of_annual": 50},
+      {"remainder_days": "91 to <1 year", "percent_of_annual": 100}
+    ],
+    "examples": "Exactly 1y overdue = 250%; 1y+31d = 300%; exactly 2y = 500%; 2y+76d = 550% (bike+car: 2x3375+675 = 7425).",
+    "feb29_anniversary": "Feb 29 expiry anniversaries fall on Feb 28 in non-leap years (chosen convention).",
+    "boundary_note": "Exact boundary inclusivity (30/90/anniversary days) is not stated on the official DLIMS page; day bands above follow the best-supported evidence - verify near a boundary.",
+    "pre_2024_01_16_expiries": "NOT modelled: licences expired before 2024-01-16 may fall under the older fine regime. Calculators warn instead of silently applying this formula."
+  },
+  "base_categories": {
+    "M/Cycle": [
+      "Motorcycle (M/Cycle)",
+      450,
+      "موٹر سائیکل (بائیک)",
+      false
+    ],
+    "Car/Jeep": [
+      "Motor Car / Jeep",
+      1350,
+      "موٹر کار / جیپ",
+      false
+    ],
+    "LTV": [
+      "LTV (Light Transport)",
+      1850,
+      "ایل ٹی وی (لائٹ ٹرانسپورٹ)",
+      true
+    ],
+    "HTV": [
+      "HTV (Heavy Transport)",
+      1850,
+      "ایچ ٹی وی (ہیوی ٹرانسپورٹ)",
+      true
+    ],
+    "PSV": [
+      "PSV Commercial",
+      1850,
+      "پی ایس وی کمرشل",
+      true
+    ],
+    "Rickshaw": [
+      "Rickshaw",
+      400,
+      "رکشہ",
+      false
+    ],
+    "Tractor Commercial": [
+      "Tractor Commercial",
+      1400,
+      "ٹریکٹر کمرشل",
+      true
+    ],
+    "Tractor Agri": [
+      "Tractor Agriculture",
+      950,
+      "ٹریکٹر زرعی",
+      false
+    ],
+    "Agriculture": [
+      "Agriculture (Other)",
+      1350,
+      "ایگریکلچر",
+      false
+    ],
+    "Invalid Carriage": [
+      "Invalid Carriage",
+      0,
+      "معذور افراد گاڑی",
+      false
+    ]
+  },
+  "category_aliases": {
+    "motorcycle": "M/Cycle",
+    "bike": "M/Cycle",
+    "car": "Car/Jeep",
+    "m/car": "Car/Jeep",
+    "tractoragri": "Tractor Agri",
+    "tracagri": "Tractor Agri",
+    "tractorcommercial": "Tractor Commercial",
+    "traccom": "Tractor Commercial",
+    "invalidcarriage": "Invalid Carriage",
+    "m/cycle+m/car": "M/Cycle+Car/Jeep"
+  }
 }

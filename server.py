@@ -10,7 +10,7 @@ import json
 import os
 import sys
 
-from calculator import calculate_renewal, RATES, COURIER_FEE, FACILITATOR_FEE, PLATFORM_FEE
+from calculator import calculate_renewal, RATES, COURIER_FEE, FACILITATOR_FEE, PLATFORM_FEE, SYSTEM_FEE
 from vehicle_calculator import calculate_new_registration, calculate_vehicle_transfer
 
 PORT = int(os.environ.get("PORT", 8080))
@@ -27,7 +27,7 @@ class DLIMSRequestHandler(http.server.SimpleHTTPRequestHandler):
         body = json.dumps(payload, indent=2).encode("utf-8")
         self.send_response(status_code)
         self.send_header("Content-Type", "application/json")
-        self.send_header("Access-Control-Allow-Origin", "*")
+        # No wildcard CORS: this is a local tool; set a proxy if you deploy it.
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
@@ -54,6 +54,11 @@ class DLIMSRequestHandler(http.server.SimpleHTTPRequestHandler):
 
     def handle_api_calculate(self, query):
         try:
+            # service is validated in calculator (regular/international only).
+            # as_of/today pin the calculation date; system_fee (alias
+            # platform_fee) defaults to Rs. 0 - pass 15 only if the channel
+            # actually charges the Dastak platform fee.
+            system_raw = query.get("system_fee", query.get("platform_fee", [None]))[0]
             result = calculate_renewal(
                 service=query.get("service", ["regular"])[0].lower(),
                 category=query.get("cat", ["Car/Jeep"])[0],
@@ -62,6 +67,8 @@ class DLIMSRequestHandler(http.server.SimpleHTTPRequestHandler):
                 years=int(query.get("years", [5])[0]),
                 include_facilitator=_parse_bool(query, "facilitator", "true"),
                 include_courier=_parse_bool(query, "courier", "true"),
+                system_fee=int(system_raw) if system_raw is not None else None,
+                as_of=query.get("as_of", query.get("today", [None]))[0],
             )
             self._send_json(200, {"status": "success", "data": result})
         except Exception as e:
@@ -117,6 +124,7 @@ class DLIMSRequestHandler(http.server.SimpleHTTPRequestHandler):
             "rates": RATES,
             "courier_fee": COURIER_FEE,
             "facilitator_fee": FACILITATOR_FEE,
+            "system_fee": SYSTEM_FEE,
             "platform_fee": PLATFORM_FEE,
             "source": "https://dlims.punjab.gov.pk/fee_structure & https://excise.punjab.gov.pk"
         }
@@ -124,7 +132,7 @@ class DLIMSRequestHandler(http.server.SimpleHTTPRequestHandler):
 
 def run_server(port=PORT):
     socketserver.TCPServer.allow_reuse_address = True
-    with socketserver.TCPServer(("", port), DLIMSRequestHandler) as httpd:
+    with socketserver.TCPServer((os.environ.get("HOST", "127.0.0.1"), port), DLIMSRequestHandler) as httpd:
         print(f"Server listening on http://localhost:{port}")
         try:
             httpd.serve_forever()

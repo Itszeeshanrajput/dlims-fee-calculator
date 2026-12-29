@@ -6,7 +6,7 @@ Tests renewal logic, date parsing, late fines, Dastak facilitator, and courier f
 
 import unittest
 import datetime
-from calculator import calculate_renewal, calculate_all_years_quote, format_citizen_quote, get_fine_from_expiry_date, RATES
+from calculator import calculate_renewal, calculate_all_years_quote, format_citizen_quote, get_fine_from_expiry_date, resolve_category, RATES
 
 class TestRenewalCalculations(unittest.TestCase):
 
@@ -14,22 +14,23 @@ class TestRenewalCalculations(unittest.TestCase):
         # Expiry 30 days in future -> 0 fine
         future_date = (datetime.date.today() + datetime.timedelta(days=30)).strftime("%Y-%m-%d")
         res = calculate_renewal(service="regular", category="Car/Jeep", expiry_date=future_date, years=5, include_facilitator=True, include_courier=True, include_platform=True)
-        # Base: 1350 * 5 = 6750, Fine: 0, Fac: 950, Courier: 480, Plat: 15 -> Total: 8195
+        # Base: 1350 * 5 = 6750, Fine: 0, Fac: 950, Courier: 480, System: 0 -> Total: 8180
         self.assertEqual(res["base_license_fee"], 6750)
         self.assertEqual(res["fine_amount"], 0)
         self.assertEqual(res["facilitator_fee"], 950)
         self.assertEqual(res["courier_fee"], 480)
-        self.assertEqual(res["platform_fee"], 15)
-        self.assertEqual(res["total_fee"], 8195)
+        self.assertEqual(res["platform_fee"], 0)
+        self.assertEqual(res["system_fee"], 0)
+        self.assertEqual(res["total_fee"], 8180)
 
     def test_grace_period_no_fine(self):
         # Expired 15 days ago -> within 30-day grace period -> 0 fine
         grace_date = (datetime.date.today() - datetime.timedelta(days=15)).strftime("%Y-%m-%d")
         res = calculate_renewal(service="regular", category="M/Cycle", expiry_date=grace_date, years=1, include_facilitator=False, include_courier=True, include_platform=True)
-        # Base: 450 * 1 = 450, Fine: 0, Courier: 480, Plat: 15 -> Total: 945
+        # Base: 450 * 1 = 450, Fine: 0, Courier: 480, System: 0 -> Total: 930
         self.assertEqual(res["base_license_fee"], 450)
         self.assertEqual(res["fine_amount"], 0)
-        self.assertEqual(res["total_fee"], 945)
+        self.assertEqual(res["total_fee"], 930)
 
     def test_fine_1_to_3_months(self):
         # Expired 45 days ago -> 50% fine
@@ -50,13 +51,14 @@ class TestRenewalCalculations(unittest.TestCase):
         self.assertEqual(res["total_fee"], 7400)
 
     def test_fine_over_1_year(self):
-        # Expired 400 days ago -> 250% fine
-        expired_date = (datetime.date.today() - datetime.timedelta(days=400)).strftime("%Y-%m-%d")
-        res = calculate_renewal(service="regular", category="M/Cycle", expiry_date=expired_date, years=1, include_facilitator=False, include_courier=False, include_platform=False)
-        # Motorcycle: 450, Fine: 1125 -> Total: 1575
+        # 400 days overdue = 1 full year + 35 remainder days -> 250% + 50%.
+        # (The old flat-cap model wrongly charged 250% = 1125 here.)
+        res = calculate_renewal(service="regular", category="M/Cycle", expiry_date="2024-10-15",
+                                as_of="2025-11-19", years=1, include_facilitator=False, include_courier=False)
+        # Motorcycle: 450, Fine: 1125 + 225 = 1350 -> Total: 1800
         self.assertEqual(res["base_license_fee"], 450)
-        self.assertEqual(res["fine_amount"], 1125)
-        self.assertEqual(res["total_fee"], 1575)
+        self.assertEqual(res["fine_amount"], 1350)
+        self.assertEqual(res["total_fee"], 1800)
 
     def test_international_max_3_years(self):
         # Asking for 5 years for international should clamp to 3 years
@@ -77,19 +79,19 @@ class TestRenewalCalculations(unittest.TestCase):
         future_date = (datetime.date.today() + datetime.timedelta(days=30)).strftime("%Y-%m-%d")
         quote = calculate_all_years_quote(service="regular", category="Car/Jeep", expiry_date=future_date, include_facilitator=True, include_courier=True, include_platform=True)
         self.assertEqual(len(quote["years_breakdown"]), 5)
-        # Year 1: 1350 + 950 + 480 + 15 = 2795
-        self.assertEqual(quote["years_breakdown"][0]["total_fee"], 2795)
-        # Year 5: 6750 + 950 + 480 + 15 = 8195
-        self.assertEqual(quote["years_breakdown"][4]["total_fee"], 8195)
+        # Year 1: 1350 + 950 + 480 + system 0 = 2780
+        self.assertEqual(quote["years_breakdown"][0]["total_fee"], 2780)
+        # Year 5: 6750 + 950 + 480 + system 0 = 8180
+        self.assertEqual(quote["years_breakdown"][4]["total_fee"], 8180)
         # Citizen quote string
         txt = format_citizen_quote(quote, is_urdu=False)
-        self.assertIn("• 1 Year:  Rs. 2,795", txt)
-        self.assertIn("• 5 Years:  Rs. 8,195", txt)
+        self.assertIn("• 1 Year:  Rs. 2,780", txt)
+        self.assertIn("• 5 Years:  Rs. 8,180", txt)
 
         # Urdu citizen quote string
         txt_ur = format_citizen_quote(quote, is_urdu=True)
-        self.assertIn("1 سال: Rs. 2,795", txt_ur)
-        self.assertIn("5 سال: Rs. 8,195", txt_ur)
+        self.assertIn("1 سال: Rs. 2,780", txt_ur)
+        self.assertIn("5 سال: Rs. 8,180", txt_ur)
 
     def test_official_and_custom_combinations(self):
         future_date = (datetime.date.today() + datetime.timedelta(days=10)).strftime("%Y-%m-%d")
@@ -112,6 +114,92 @@ class TestRenewalCalculations(unittest.TestCase):
         res_trac = calculate_renewal(category="Car/Jeep + Tractor Commercial", expiry_date=future_date, years=1, include_facilitator=False, include_courier=False, include_platform=False)
         self.assertEqual(res_trac["rate_per_annum"], 1400)
         self.assertEqual(res_trac["total_fee"], 1400)
+
+class TestAccumulatingFine(unittest.TestCase):
+    """Fine = full calendar years x 250% + remainder band (0-30d: 0,
+    31-90d: 50%, 91d-<1y: 100%), pinned with as_of for reproducibility."""
+
+    def fine(self, expiry, as_of, category="Car/Jeep"):
+        res = calculate_renewal(category=category, expiry_date=expiry, as_of=as_of,
+                                years=1, include_facilitator=False, include_courier=False)
+        return res["fine_amount"]
+
+    def test_ground_truth_official_case(self):
+        # Bike+car, expiry 2024-10-15, calc 2026-12-30, 5y, facilitator 950,
+        # courier 480, system 0: base 6750, fine 2x3375+675=7425, total 15605.
+        res = calculate_renewal(category="M/Cycle+Car/Jeep", expiry_date="2024-10-15",
+                                as_of="2026-12-30", years=5)
+        self.assertEqual(res["base_license_fee"], 6750)
+        self.assertEqual(res["fine_amount"], 7425)
+        self.assertEqual(res["facilitator_fee"], 950)
+        self.assertEqual(res["courier_fee"], 480)
+        self.assertEqual(res["system_fee"], 0)
+        self.assertEqual(res["total_fee"], 15605)
+        self.assertEqual(res["warnings"], [])
+
+    def test_boundaries_car_1350(self):
+        cases = [
+            ("2024-11-14", 0),      # 30d: grace
+            ("2024-11-15", 675),    # 31d: 50%
+            ("2025-01-13", 675),    # 90d: 50%
+            ("2025-01-14", 1350),   # 91d: 100%
+            ("2025-10-15", 3375),   # exactly 1y: 250%
+            ("2025-11-14", 3375),   # 1y+30d: 250% (remainder grace)
+            ("2025-11-15", 4050),   # 1y+31d: 300%
+            ("2026-10-15", 6750),   # exactly 2y: 500%
+            ("2026-12-30", 7425),   # 2y+76d: 550%
+            ("2027-10-15", 10125),  # exactly 3y: 750%
+        ]
+        for as_of, expected in cases:
+            with self.subTest(as_of=as_of):
+                self.assertEqual(self.fine("2024-10-15", as_of), expected)
+
+    def test_leap_span_exactly_one_year(self):
+        # 2023-12-31 -> 2024-12-31 is 366 days but exactly 1 calendar year.
+        self.assertEqual(self.fine("2023-12-31", "2024-12-31"), 3375)
+        self.assertEqual(self.fine("2023-12-31", "2024-12-30"), 1350)
+
+    def test_feb29_anniversary_is_feb28(self):
+        # Documented convention: Feb 29 expiry -> Feb 28 anniversary.
+        self.assertEqual(self.fine("2024-02-29", "2025-02-28"), 3375)  # 1 full year
+        self.assertEqual(self.fine("2024-02-29", "2025-02-27"), 1350)  # 364d remainder band
+
+    def test_bike_only_accumulates(self):
+        # 2y+76d bike-only: 2x1125 + 225 = 2475
+        self.assertEqual(self.fine("2024-10-15", "2026-12-30", "M/Cycle"), 2475)
+
+    def test_system_fee_default_zero_and_opt_in(self):
+        res = calculate_renewal(category="Car/Jeep", expiry_date="2027-01-01", as_of="2026-12-30", years=1)
+        self.assertEqual(res["system_fee"], 0)
+        res15 = calculate_renewal(category="Car/Jeep", expiry_date="2027-01-01", as_of="2026-12-30",
+                                  years=1, system_fee=15)
+        self.assertEqual(res15["system_fee"], 15)
+        self.assertEqual(res15["total_fee"], res["total_fee"] + 15)
+        with self.assertRaises(ValueError):
+            calculate_renewal(category="Car/Jeep", expiry_date="2027-01-01", system_fee=-1)
+
+    def test_unknown_combo_part_errors(self):
+        with self.assertRaises(ValueError):
+            resolve_category("Car/Jeep+Foo")
+        with self.assertRaises(ValueError):
+            calculate_renewal(category="M/Cycle+Nope", expiry_date="2024-10-15", as_of="2026-12-30")
+        # Triple combos resolve via highest category.
+        self.assertEqual(resolve_category("M/Cycle+LTV+PSV")["rate_1yr"], 1850)
+
+    def test_invalid_service_errors(self):
+        for bad in ("learner", "duplicate", "", "renewal"):
+            with self.subTest(service=bad), self.assertRaises(ValueError):
+                calculate_renewal(service=bad, category="Car/Jeep", expiry_date="2024-10-15", as_of="2026-12-30")
+        with self.assertRaises(ValueError):
+            calculate_all_years_quote(service="learner", category="Car/Jeep", expiry_date="2024-10-15")
+
+    def test_pre_2024_expiry_warns(self):
+        res = calculate_renewal(category="Car/Jeep", expiry_date="2023-06-01", as_of="2026-12-30", years=1)
+        self.assertEqual(len(res["warnings"]), 1)
+        self.assertIn("2024-01-16", res["warnings"][0])
+        res2 = calculate_renewal(category="Car/Jeep", expiry_date="2024-01-16", as_of="2026-12-30", years=1)
+        self.assertEqual(res2["warnings"], [])
+
 
 if __name__ == "__main__":
     unittest.main()
